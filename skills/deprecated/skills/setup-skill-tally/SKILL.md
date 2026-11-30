@@ -2,6 +2,7 @@
 name: setup-skill-tally
 description: Install an async hook that counts every skill invocation in ~/.claude/skill-tally.json.
 disable-model-invocation: true
+deprecated: 2026-11-30
 ---
 
 # Setup Skill Tally
