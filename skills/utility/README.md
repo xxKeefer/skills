@@ -1,6 +1,6 @@
 # Utility
 
-Dev-environment setup skills — pre-commit hooks, skill-usage tallying, and statusline install.
+Dev-environment setup skills — pre-commit hooks, the status line, and rules install.
 
 ## Skills
 

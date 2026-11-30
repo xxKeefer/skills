@@ -19,14 +19,11 @@ secretary/PA tone.
 ## Workflow
 
 ```
-/yearly -> /monthly -> /weekly -> /daily -> /reflect
+/yearly -> /monthly -> /weekly -> /daily
 ```
 
 Goals cascade down: yearly feeds monthly, monthly feeds weekly, weekly feeds daily. Each skill
 reads its parent's goals and prompts you to pull items down.
-
-`/reflect` works on any file level -- fixes wikilinks, bubbles patterns from child reflections,
-and surfaces incomplete items for carry-forward.
 
 ## Installation
 
