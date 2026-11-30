@@ -38,6 +38,10 @@ of the plan, then loops a test step and a review step until the branch is ready 
 When the bare name opens the built-in, type `/engineering:review` or `/engineering:plan`. The
 [engineering README](skills/engineering/README.md) holds the full table of commands and skills.
 
+## External dependencies
+
+Some skills run tools that this repo does not ship, such as `gh`, `jq`, and `wt`. [`docs/dependencies.md`](docs/dependencies.md) lists each one, the skills that need it, and what happens without it.
+
 ## Setup
 
 ### Install as a local marketplace

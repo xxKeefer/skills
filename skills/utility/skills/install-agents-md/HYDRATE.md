@@ -19,6 +19,8 @@ Read the machine, not the repo. Never write a value into a file in this repo.
 | `editor_notes` | The path of a file with editor rules, or `none` | `~/.claude/tools/` |
 | `complexity_tool` | The CLI that measures complexity for each function, and its install command, such as `lizard --csv`, install with `pipx install lizard`. Write `none` when the machine has none. `/visualise-pr` reads it | The installed CLIs: `command -v lizard` |
 | `complexity_notes` | The path of a file with complexity rules, or `none` | `~/.claude/tools/` |
+| `web_reader_command` | A shell command that takes a URL and prints clean Markdown, such as `defuddle parse <url> --md`. Write `none` when the machine has none. `/look-up` reads it | The installed CLIs: `command -v defuddle` |
+| `web_reader_notes` | The path of a file with web reader rules, or `none` | `~/.claude/tools/` |
 
 When the existing `~/.claude/AGENTS.md` already holds a tool table, take the values from it.
 

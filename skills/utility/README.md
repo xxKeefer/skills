@@ -7,6 +7,7 @@ Dev-environment setup skills — pre-commit hooks, skill-usage tallying, and sta
 | Skill | Purpose |
 |---|---|
 | `/setup-pre-commit` | Detect language/toolchain and configure pre-commit hooks (format, type-check, test) |
+| `/check-dependencies` | List the command-line tools that the skills use, mark each as present or missing, and give an install command for each missing one |
 | `/setup-skill-tally` | Tally every skill invocation into `~/.claude/skill-tally.json` via a zero-latency hook |
 | `/setup-statusline` | Install the self-contained, version-controlled status line to `~/.claude/` and wire it into settings |
 | `/setup-no-ai-attribution` | Install a hook that denies a git commit whose message credits an AI tool, globally or per project |

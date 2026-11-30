@@ -13,3 +13,4 @@ When a role says none, skip the step and say so.
 | Notifier  | {{notifier_command}} | {{notifier_notes}}   |
 | Editor    | {{editor_tool}}     | {{editor_notes}}     |
 | Complexity | {{complexity_tool}} | {{complexity_notes}} |
+| Web reader | {{web_reader_command}} | {{web_reader_notes}} |
