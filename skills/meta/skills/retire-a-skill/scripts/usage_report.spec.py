@@ -154,7 +154,7 @@ class Cli(unittest.TestCase):
         for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
             cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
             if cells:
-                rows[cells[0]] = cells[1:]
+                rows[cells[1]] = [cells[0], *cells[2:]]
         return html, rows
 
     def run_tool(self, *extra):
@@ -284,9 +284,9 @@ class Cli(unittest.TestCase):
     def test_third_party_table_lists_installed_skills_with_7_and_30_day_counts(self):
         self.third_party_fixture()
         html, rows = self.third_party_rows()
-        self.assertEqual(rows["tools:sharp"], ["1", "2"])
-        self.assertEqual(rows["tools:dull"], ["0", "0"])
-        self.assertEqual(rows["handy"], ["1", "1"])
+        self.assertEqual(rows["tools:sharp"][1:], ["1", "2"])
+        self.assertEqual(rows["tools:dull"][1:], ["0", "0"])
+        self.assertEqual(rows["handy"][1:], ["1", "1"])
         self.assertIn("<th", html)
         self.assertIn("Last 7 days", html)
         self.assertIn("Last 30 days", html)
@@ -314,7 +314,7 @@ class Cli(unittest.TestCase):
     def test_a_bare_call_that_a_loose_skill_owns_does_not_count_for_mine(self):
         self.third_party_fixture()
         _, rows = self.third_party_rows()
-        self.assertEqual(rows["plan"], ["1", "1"])
+        self.assertEqual(rows["plan"][1:], ["1", "1"])
         used = next(v["html"] for v in self.data()["run"]["visuals"] if v["question"] == "Used Skills")
         self.assertRegex(used, r"<td[^>]*>1</td><td[^>]*>plan</td>")
         self.assertNotRegex(used, r"<td[^>]*>2</td><td[^>]*>plan</td>")
@@ -328,7 +328,31 @@ class Cli(unittest.TestCase):
         self.third_party_fixture()
         self.call("dull", days_ago(1))
         _, rows = self.third_party_rows()
-        self.assertEqual(rows["tools:dull"], ["1", "1"])
+        self.assertEqual(rows["tools:dull"][1:], ["1", "1"])
+
+    def test_dots_follow_recent_and_regular_use(self):
+        self.fixture()
+        self.plugin("edge", "other-market", ["zero", "old", "light", "often"])
+        self.call("edge:old", days_ago(20))
+        for _ in range(report.REGULAR_USE - 1):
+            self.call("edge:light", days_ago(2 if _ == 0 else 15))
+        for _ in range(report.REGULAR_USE):
+            self.call("edge:often", days_ago(2 if _ == 0 else 15))
+        _, rows = self.third_party_rows()
+        self.assertEqual(rows["edge:zero"][0], "🔴")
+        self.assertEqual(rows["edge:old"][0], "🟡")
+        self.assertEqual(rows["edge:light"][0], "🔵")
+        self.assertEqual(rows["edge:often"][0], "🟢")
+
+    def test_the_regular_use_line_is_a_setting_near_the_top_of_the_file(self):
+        top = SCRIPT.read_text().splitlines()[:30]
+        self.assertTrue(any(line.startswith("REGULAR_USE = ") for line in top))
+        self.assertEqual(report.REGULAR_USE, 5)
+
+    def test_third_party_table_has_a_dot_column_first(self):
+        self.third_party_fixture()
+        html, _ = self.third_party_rows()
+        self.assertRegex(html, r"<th[^>]*></th><th[^>]*>Skill</th>")
 
     def test_no_third_party_skills_gives_no_third_party_section(self):
         self.fixture()

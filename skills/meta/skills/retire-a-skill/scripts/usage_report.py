@@ -13,6 +13,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+REGULAR_USE = 5
+
 HERE = Path(__file__).resolve().parent
 DEFAULT_ROOT = HERE.parents[4]
 DEFAULT_WRITER = HERE.parents[3] / "primitives" / "skills" / "write-report" / "scripts" / "write_report.py"
@@ -195,6 +197,14 @@ def route(skill, mine, third, loose):
     return ("third", f"{owners[0][0]}:{skill}") if len(owners) == 1 else None
 
 
+def use_dot(last7, last30):
+    if not last30:
+        return "🔴"
+    if not last7:
+        return "🟡"
+    return "🟢" if last30 >= REGULAR_USE else "🔵"
+
+
 def third_masthead(names, calls, today):
     last7 = sum(1 for n in names if count_in(calls[n], *period(today, 7, 0)))
     last30 = sum(1 for n in names if count_in(calls[n], *period(today, 30, 0)))
@@ -308,11 +318,14 @@ def build(root, events, today, plugins_file, user_dir):
             third_names,
             key=lambda n: (-count_in(third_calls[n], *w30), n),
         )
-        rows = [[n, count_in(third_calls[n], *w7), count_in(third_calls[n], *w30)] for n in ranked]
+        rows = []
+        for n in ranked:
+            last7, last30 = count_in(third_calls[n], *w7), count_in(third_calls[n], *w30)
+            rows.append([use_dot(last7, last30), n, last7, last30])
         visuals.append(
             {
                 "question": "Which third party skills did you use?",
-                "html": table(["Skill", "Last 7 days", "Last 30 days"], rows, {0}),
+                "html": table(["", "Skill", "Last 7 days", "Last 30 days"], rows, {1}),
             }
         )
 
