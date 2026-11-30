@@ -2,6 +2,7 @@
 name: reflect
 description: Fill the reflect section of any journal file, fix its prev/next links, bubble up themes, and carry forward open items.
 disable-model-invocation: true
+deprecated: 2026-11-30
 ---
 
 # Reflect
