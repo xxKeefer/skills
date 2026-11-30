@@ -7,7 +7,6 @@ Personal skills awaiting a keep/kill decision. Disable freely; delete once confi
 | Skill | Purpose |
 |---|---|
 | `/reflect` | Fill a journal file's reflect section, fix its prev/next links, and carry open items forward |
-| `/setup-skill-tally` | Tally every skill call into `~/.claude/skill-tally.json` via a hook. Superseded by `usage_report.py` |
 
 ## Installation
 
