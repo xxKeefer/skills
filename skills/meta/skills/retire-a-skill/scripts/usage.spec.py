@@ -165,6 +165,15 @@ class Usage(unittest.TestCase):
         row = self.rows(self.run_tool())["plan"]
         self.assertEqual(row["all"], "1")
 
+    def test_store_lines_that_are_not_events_are_skipped(self):
+        self.skill("engineering", "plan")
+        self.transcript("a.jsonl", [self.tool("2026-11-25T00:00:00Z", "plan")])
+        with open(self.store, "w") as f:
+            f.write("[1, 2]\n{}\n}}garbage\n")
+        r = self.run_tool()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.rows(r)["plan"]["all"], "1")
+
 
 if __name__ == "__main__":
     unittest.main()

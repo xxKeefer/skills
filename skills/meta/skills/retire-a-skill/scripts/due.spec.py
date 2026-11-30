@@ -10,9 +10,10 @@ SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "due.py")
 TODAY = "2026-12-31"
 
 
-def run(root, tally, today=TODAY):
+def run(root, store, today=TODAY, projects=None):
+    projects = projects or tempfile.mkdtemp()
     return subprocess.run(
-        ["python3", SCRIPT, "--root", root, "--tally", tally, "--today", today],
+        ["python3", SCRIPT, "--root", root, "--store", store, "--projects", projects, "--today", today],
         capture_output=True,
         text=True,
         env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
@@ -22,7 +23,7 @@ def run(root, tally, today=TODAY):
 class Due(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp()
-        self.tally = os.path.join(self.root, "skill-tally.json")
+        self.store = os.path.join(self.root, "skill-usage.jsonl")
 
     def skill(self, name, deprecated=None):
         path = os.path.join(self.root, "skills", "deprecated", "skills", name)
@@ -35,44 +36,76 @@ class Due(unittest.TestCase):
             f.write("\n".join(lines))
         return os.path.join(path, "SKILL.md")
 
-    def write_tally(self, data):
-        with open(self.tally, "w") as f:
-            f.write(data if isinstance(data, str) else json.dumps(data))
+    def write_store(self, data):
+        with open(self.store, "w") as f:
+            if isinstance(data, str):
+                f.write(data)
+                return
+            n = 0
+            for skill, count in data.items():
+                for _ in range(count):
+                    n += 1
+                    f.write(json.dumps({"id": f"e{n}", "ts": "2026-11-20T00:00:00Z", "session": "s", "skill": skill, "kind": "model"}) + "\n")
 
     # C1
     def test_30_days_is_not_due_and_31_days_is_due(self):
         self.skill("thirty", "2026-12-01")
         self.skill("thirtyone", "2026-11-30")
-        self.write_tally({})
-        r = run(self.root, self.tally)
+        self.write_store({})
+        r = run(self.root, self.store)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout, "thirtyone\t2026-11-30\t31\t0\n")
 
     def test_due_skills_are_listed_oldest_first(self):
         self.skill("newer", "2026-11-01")
         self.skill("older", "2026-10-01")
-        self.write_tally({})
-        r = run(self.root, self.tally)
+        self.write_store({})
+        r = run(self.root, self.store)
         names = [line.split("\t")[0] for line in r.stdout.splitlines()]
         self.assertEqual(names, ["older", "newer"])
 
     # C2
-    def test_due_skill_shows_its_tally_count_and_unknown_shows_zero(self):
+    def test_due_skill_shows_its_call_count_and_unknown_shows_zero(self):
         self.skill("used", "2026-10-01")
         self.skill("unused", "2026-10-02")
-        self.write_tally({"used": 7, "other": 3})
-        r = run(self.root, self.tally)
+        self.write_store({"used": 7, "other": 3})
+        r = run(self.root, self.store)
         self.assertEqual(
             r.stdout,
             "used\t2026-10-01\t91\t7\nunused\t2026-10-02\t90\t0\n",
         )
 
+    def test_calls_under_a_plugin_prefix_count_for_the_bare_name(self):
+        self.skill("used", "2026-10-01")
+        self.write_store({"engineering:used": 2, "used": 1})
+        r = run(self.root, self.store)
+        self.assertEqual(r.stdout, "used\t2026-10-01\t91\t3\n")
+
+    def test_new_calls_in_the_transcripts_are_added_to_the_store_first(self):
+        self.skill("used", "2026-10-01")
+        self.write_store({"used": 1})
+        projects = tempfile.mkdtemp()
+        os.makedirs(os.path.join(projects, "p"))
+        record = {
+            "type": "assistant",
+            "timestamp": "2026-12-01T00:00:00Z",
+            "sessionId": "s",
+            "uuid": "u1",
+            "message": {"content": [{"type": "tool_use", "id": "toolu_new", "name": "Skill", "input": {"skill": "used"}}]},
+        }
+        with open(os.path.join(projects, "p", "a.jsonl"), "w") as f:
+            f.write(json.dumps(record) + "\n")
+        r = run(self.root, self.store, projects=projects)
+        self.assertEqual(r.stdout, "used\t2026-10-01\t91\t2\n")
+        with open(self.store) as f:
+            self.assertEqual(len(f.read().splitlines()), 2)
+
     # C3
     def test_skill_with_no_deprecated_key_is_an_error_line(self):
         path = self.skill("undated")
         self.skill("dated", "2026-10-01")
-        self.write_tally({})
-        r = run(self.root, self.tally)
+        self.write_store({})
+        r = run(self.root, self.store)
         self.assertEqual(r.returncode, 1)
         self.assertEqual(
             r.stderr,
@@ -83,35 +116,35 @@ class Due(unittest.TestCase):
     def test_skill_with_bad_deprecated_date_is_an_error_line(self):
         path = self.skill("tbd", "TBD")
         self.skill("dated", "2026-10-01")
-        self.write_tally({})
-        r = run(self.root, self.tally)
+        self.write_store({})
+        r = run(self.root, self.store)
         self.assertEqual(r.returncode, 1)
         self.assertEqual(r.stderr, f"error: {path}: bad deprecated: date 'TBD'\n")
         self.assertEqual(r.stdout, "dated\t2026-10-01\t91\t0\n")
 
     # C4
-    def test_missing_tally_file_gives_zero_counts(self):
+    def test_missing_store_gives_zero_counts(self):
         self.skill("gone", "2026-10-01")
-        r = run(self.root, self.tally)
+        r = run(self.root, self.store)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout, "gone\t2026-10-01\t91\t0\n")
 
-    def test_broken_tally_file_gives_zero_counts(self):
+    def test_broken_store_gives_zero_counts(self):
         self.skill("gone", "2026-10-01")
-        self.write_tally("}}garbage")
-        r = run(self.root, self.tally)
+        self.write_store("}}garbage\n")
+        r = run(self.root, self.store)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout, "gone\t2026-10-01\t91\t0\n")
 
-    def test_tally_that_is_not_an_object_gives_zero_counts(self):
+    def test_store_lines_that_are_not_events_give_zero_counts(self):
         self.skill("gone", "2026-10-01")
-        self.write_tally([1, 2])
-        r = run(self.root, self.tally)
+        self.write_store("[1, 2]\n{}\n")
+        r = run(self.root, self.store)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout, "gone\t2026-10-01\t91\t0\n")
 
     def test_no_deprecated_skills_lists_nothing(self):
-        r = run(self.root, self.tally)
+        r = run(self.root, self.store)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout, "")
 
@@ -119,9 +152,9 @@ class Due(unittest.TestCase):
 # C5
 class DueOnRealRepo(unittest.TestCase):
     def test_default_root_is_the_repo_and_every_line_has_four_fields(self):
-        tally = os.path.join(tempfile.mkdtemp(), "skill-tally.json")
+        store = os.path.join(tempfile.mkdtemp(), "skill-usage.jsonl")
         r = subprocess.run(
-            ["python3", SCRIPT, "--tally", tally, "--today", "2099-01-01"],
+            ["python3", SCRIPT, "--store", store, "--projects", tempfile.mkdtemp(), "--today", "2099-01-01"],
             capture_output=True,
             text=True,
             env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},

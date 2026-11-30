@@ -34,11 +34,11 @@ Read and analyze:
 - `~/.claude/CLAUDE.md` and any `@`-referenced files
 - All skills in `~/.claude/skills/` (read every SKILL.md)
 - All plugin skills. Read `~/.claude/plugins/installed_plugins.json`. Take the `installPath` of each entry with scope `user`, and of each entry whose `projectPath` is the working directory. Read every `skills/*/SKILL.md` under each path.
-- `~/.claude/skill-tally.json`, if it exists: the use count of each skill
+- `~/.claude/skill-usage.jsonl`, if it exists: one JSON line for each skill call, with `skill`, `ts`, and `kind` (`typed` or `model`). Run `python3 "$SKILL_DIR/../retire-a-skill/scripts/usage.py"` first to refresh it from the transcripts, then count the lines for each skill
 - Memory files in `~/.claude/projects/<project>/memory/`, where `<project>` is the folder for the working directory
 - `AGENTS.md` files in the repo root and app directories
 
-Look for: redundancy between CLAUDE.md and skills, missing memory entries, skills with few or no uses in the tally, skill pipeline gaps, CLAUDE.md bloat (apply the "would removing this cause mistakes?" test to each line).
+Look for: redundancy between CLAUDE.md and skills, missing memory entries, skills with few or no calls in the usage store, skill pipeline gaps, CLAUDE.md bloat (apply the "would removing this cause mistakes?" test to each line).
 
 ### Agent 2 - Codebase Health
 

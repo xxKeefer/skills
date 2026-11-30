@@ -40,7 +40,7 @@ human decision:
   out of use, run `skills/meta/skills/retire-a-skill/scripts/usage_report.py`. It builds an HTML
   report of skill use from the transcripts.
 - **Delete:** run `skills/meta/skills/retire-a-skill/scripts/due.py`. It lists each deprecated
-  skill that is more than 30 days old, with its count from the skill tally. Delete a listed skill
+  skill that is more than 30 days old, with its call count from the skill usage store. Delete a listed skill
   with `/retire-a-skill`. Git history is the archive.
 
 ## North Star

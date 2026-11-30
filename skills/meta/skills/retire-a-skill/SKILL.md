@@ -55,7 +55,7 @@ Then branch on the current domain:
    description into context.
 2. **Date it.** In the same frontmatter, add `deprecated: <today>`, with today as `YYYY-MM-DD`.
    [`scripts/due.py`](scripts/due.py) reads this date. It lists each deprecated skill that is more
-   than 30 days old, with its count from the skill tally. Those are the skills to delete.
+   than 30 days old, with its call count from the usage store. Those are the skills to delete.
 3. **Delegate the move.** This is exactly a migration into the `deprecated` domain — don't
    reimplement it. Run `/migrate-a-skill <skill-name> deprecated`, which handles the `git mv`,
    the skill tables in both domains' `README.md`, version bumps, and a single `chore(...)`

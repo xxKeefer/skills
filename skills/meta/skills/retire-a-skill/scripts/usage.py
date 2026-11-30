@@ -43,9 +43,11 @@ def read_store(path):
         with open(path) as f:
             for line in f:
                 try:
-                    events.append(json.loads(line))
+                    event = json.loads(line)
                 except ValueError:
                     continue
+                if isinstance(event, dict) and isinstance(event.get("id"), str) and isinstance(event.get("skill"), str):
+                    events.append(event)
     except OSError:
         pass
     return events
