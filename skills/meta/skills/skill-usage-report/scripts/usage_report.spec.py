@@ -112,6 +112,18 @@ class Cli(unittest.TestCase):
         with open(os.path.join(self.projects, "a.jsonl"), "a") as f:
             f.write(json.dumps(record) + "\n")
 
+    def read(self, path, date):
+        self.n += 1
+        record = {
+            "type": "assistant",
+            "timestamp": f"{date}T01:00:00Z",
+            "sessionId": "s",
+            "uuid": f"u{self.n}",
+            "message": {"content": [{"type": "tool_use", "id": f"t{self.n}", "name": "Read", "input": {"file_path": path}}]},
+        }
+        with open(os.path.join(self.projects, "a.jsonl"), "a") as f:
+            f.write(json.dumps(record) + "\n")
+
     def plugin(self, name, market, skills, installed=True):
         install = Path(self.dir, "cache", market, name)
         for skill in skills:
@@ -207,13 +219,15 @@ class Cli(unittest.TestCase):
     def test_answer_counts_skills_called_in_each_window(self):
         self.fixture()
         answer = self.data()["run"]["answer"]
-        self.assertIn("2 of 4 skills in the last 7 days", answer)
+        self.assertIn("2 of 5 skills in the last 7 days", answer)
         self.assertIn("and 2 in the last 30", answer)
 
-    def test_persona_and_principle_skills_are_left_out(self):
+    def test_persona_and_principle_skills_are_counted(self):
         self.fixture()
+        self.read("/x/skills/engineering/skills/persona-a11y/SKILL.md", days_ago(1))
         text = json.dumps(self.data())
-        self.assertNotIn("persona-a11y", text)
+        self.assertIn("persona-a11y", text)
+        self.assertIn("3 of 5 skills in the last 7 days", self.data()["run"]["answer"])
 
     def test_each_domain_gets_a_masthead_largest_domain_first(self):
         self.fixture()

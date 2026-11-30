@@ -58,6 +58,18 @@ class Usage(unittest.TestCase):
             "message": {"content": f"<command-message>x</command-message>\n<command-name>/{skill}</command-name>"},
         }
 
+    def read(self, ts, path, sid="s1"):
+        self.n += 1
+        return {
+            "type": "assistant",
+            "timestamp": ts,
+            "sessionId": sid,
+            "uuid": f"u{self.n}",
+            "message": {
+                "content": [{"type": "tool_use", "id": f"toolu_{self.n}", "name": "Read", "input": {"file_path": path}}]
+            },
+        }
+
     def run_tool(self, *extra):
         return subprocess.run(
             [
@@ -101,6 +113,25 @@ class Usage(unittest.TestCase):
         self.assertEqual(row["typed"], "1")
         self.assertEqual(row["model"], "2")
         self.assertEqual(row["domain"], "engineering")
+
+    def test_reading_a_persona_or_principle_skill_file_counts_as_a_read(self):
+        self.skill("engineering", "persona-naming")
+        self.skill("engineering", "principle-small-steps")
+        self.skill("engineering", "plan")
+        self.transcript(
+            "a.jsonl",
+            [
+                self.read("2026-11-20T01:00:00Z", "/x/skills/engineering/skills/persona-naming/SKILL.md"),
+                self.read("2026-11-21T01:00:00Z", "/cache/engineering/3.9.0/skills/persona-naming/SKILL.md"),
+                self.read("2026-11-22T01:00:00Z", "/x/skills/engineering/skills/principle-small-steps/SKILL.md"),
+                self.read("2026-11-22T02:00:00Z", "/x/skills/engineering/skills/plan/SKILL.md"),
+                self.read("2026-11-22T03:00:00Z", "/x/skills/engineering/skills/persona-naming/NOTES.md"),
+            ],
+        )
+        rows = self.rows(self.run_tool())
+        self.assertEqual((rows["persona-naming"]["all"], rows["persona-naming"]["read"]), ("2", "2"))
+        self.assertEqual(rows["principle-small-steps"]["read"], "1")
+        self.assertEqual(rows["plan"]["all"], "0")
 
     def test_skill_with_no_use_is_listed_with_zero(self):
         self.skill("engineering", "idle")

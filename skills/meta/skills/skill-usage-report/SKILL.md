@@ -25,8 +25,8 @@ in 7 days, 🟢 used in 7 days and `REGULAR_USE` calls or more in 30 (set at the
 and the pies need at least two months of history to compare. [`../retire-a-skill/scripts/usage.py`](../retire-a-skill/scripts/usage.py) prints the same counts as a TSV, one
 row for each skill.
 
-A skill with no calls is not always dead. A skill that another skill reads by path leaves no call
-in the transcripts. The report leaves out the `persona-` and `principle-` skills for this reason.
+A `persona-` or `principle-` skill that another skill reads by path leaves no `Skill` call. The
+script counts each `Read` of its `SKILL.md` as a use, so these skills show in the report.
 
 To retire a stale skill, run `/retire-a-skill`.
 

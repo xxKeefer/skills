@@ -18,7 +18,6 @@ REGULAR_USE = 5
 HERE = Path(__file__).resolve().parent
 DEFAULT_ROOT = HERE.parents[4]
 DEFAULT_WRITER = HERE.parents[3] / "primitives" / "skills" / "write-report" / "scripts" / "write_report.py"
-LEFT_OUT = re.compile(r"^(persona|principle)-")
 NAME = re.compile(r"^name:\s*(\S+)", re.M)
 DESCRIPTION = re.compile(r"^description:\s*(>[-+]?|\|[-+]?)?\s*(.*?)(?=^\S|\Z)", re.S | re.M)
 
@@ -218,7 +217,7 @@ def third_masthead(names, calls, today):
 
 
 def build(root, events, today, plugins_file, user_dir):
-    domains_of = {n: d for n, d in usage.repo_skills(root).items() if not LEFT_OUT.match(n)}
+    domains_of = dict(usage.repo_skills(root))
     third, loose = installed_skills(plugins_file, user_dir, own_marketplace(root))
     third_names = loose + [f"{plugin}:{name}" for plugin, name in third]
     third_calls = collections.defaultdict(list)
@@ -329,7 +328,7 @@ def build(root, events, today, plugins_file, user_dir):
             }
         )
 
-    meta = {"Skills": f"{len(names)}, persona and principle skills left out"}
+    meta = {"Skills": str(len(names))}
     if first is not None and first > p30[0]:
         meta = {"Data gap": f"No calls before {first.isoformat()}, so the 30 days before is thin", **meta}
     head = subprocess.run(["git", "-C", str(root), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
