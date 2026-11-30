@@ -14,6 +14,7 @@ Skills about skills -- writing, auditing, and lifecycle management.
 | `/write-a-rule` | Write a path-scoped rule for one directory: language, layout, patterns, invariants |
 | `/migrate-a-skill` | Move a skill between domains, syncing docs, versions, and git history |
 | `/retire-a-skill` | Deprecate a skill, or delete it for good if already deprecated |
+| `/skill-usage-report` | Build an HTML report of skill use from the transcripts: used, stale, and third party skills |
 | `/writing-great-skills` | Reference on skill-authoring principles |
 | `/zsh-insights` | Mine the zsh history for aliases, functions, and scripts, show them in an HTML report, then write the picks to `~/.config/zsh/` |
 

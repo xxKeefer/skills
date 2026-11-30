@@ -31,7 +31,7 @@ SLICES = [
 DOT = {("Existing", True): "🟢", ("Added", True): "🔵", ("Existing", False): "🔴", ("Added", False): "🟠"}
 DOT_ORDER = {dot: i for i, dot in enumerate(DOT.values())}
 
-spec = importlib.util.spec_from_file_location("usage", HERE / "usage.py")
+spec = importlib.util.spec_from_file_location("usage", HERE.parents[1] / "retire-a-skill" / "scripts" / "usage.py")
 usage = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(usage)
 
