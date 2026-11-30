@@ -131,7 +131,7 @@ bullets and their text in a reflect section.
 
 On a Sunday, add `## 🗓️ Weekly Reflect` after `## 🤔 Reflect`. Under it, copy the three bullets
 of the `## 🗓️ Weekly Reflect` section of [templates/daily.md](../../templates/daily.md). The user writes
-the week's reflect there, and `/weekly` and `/reflect` copy it into the weekly file. On other
+the week's reflect there, and `/weekly` copies it into the weekly file. On other
 days, leave the section out.
 
 ## Step 6: Done
