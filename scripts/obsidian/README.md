@@ -1,8 +1,8 @@
 # journal-obsidian-scripts
 
 Templater user scripts and templates for the journal domain. Manual redundancy for when agents
-aren't available (mobile, offline, Obsidian-only sessions). Produces files that `/reflect` and
-other journal skills can operate on without modification.
+aren't available (mobile, offline, Obsidian-only sessions). Produces files that the
+journal skills can operate on without modification.
 
 ## Setup
 

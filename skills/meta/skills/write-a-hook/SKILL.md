@@ -47,8 +47,8 @@ Before scaffolding:
 1. **Check existing holders** in `skills/utility/skills/` -- does this duplicate an existing hook's
    job? tool-policy already covers runner-redirection and command-blocking via config; prefer
    adding a rule there over a new holder.
-2. **Check the lighter pattern** -- `setup-skill-tally` ships one static script with no config or
-   README. If the hook is trivial and static, that pattern may fit better than a full holder.
+2. **Check the lighter pattern** -- `setup-no-ai-attribution` ships one static script with no
+   config. If the hook is trivial and static, that pattern may fit better than a full holder.
 3. **Naming**:
    - Holder dir: `skills/utility/skills/setup-<name>/`
    - Installer skill inside it: `setup-<name>` (the SKILL.md `name`)

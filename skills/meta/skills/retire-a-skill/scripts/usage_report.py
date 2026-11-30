@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+import argparse
+import collections
+import datetime
+import html as htmllib
+import importlib.util
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+REGULAR_USE = 5
+
+HERE = Path(__file__).resolve().parent
+DEFAULT_ROOT = HERE.parents[4]
+DEFAULT_WRITER = HERE.parents[3] / "primitives" / "skills" / "write-report" / "scripts" / "write_report.py"
+LEFT_OUT = re.compile(r"^(persona|principle)-")
+NAME = re.compile(r"^name:\s*(\S+)", re.M)
+DESCRIPTION = re.compile(r"^description:\s*(>[-+]?|\|[-+]?)?\s*(.*?)(?=^\S|\Z)", re.S | re.M)
+
+SLICES = [
+    ("Existing, used", ("Existing", True), "#15803d"),
+    ("Added, used", ("Added", True), "#1d4ed8"),
+    ("Existing, not used", ("Existing", False), "#b91c1c"),
+    ("Added, not used", ("Added", False), "#b45309"),
+]
+DOT = {("Existing", True): "🟢", ("Added", True): "🔵", ("Existing", False): "🔴", ("Added", False): "🟠"}
+DOT_ORDER = {dot: i for i, dot in enumerate(DOT.values())}
+
+spec = importlib.util.spec_from_file_location("usage", HERE / "usage.py")
+usage = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(usage)
+
+
+def ago(date, today):
+    days = (today - date).days
+    if days >= 30:
+        return "No"
+    if days == 0:
+        return "today"
+    return f"{days} day ago" if days == 1 else f"{days} days ago"
+
+
+def period(today, days, back):
+    end = today - datetime.timedelta(days=back * days)
+    return end - datetime.timedelta(days=days - 1), end
+
+
+def split_counts(names, born, calls, start, end):
+    counts = collections.Counter()
+    for name in names:
+        if born[name] > end:
+            continue
+        kind = "Existing" if born[name] < start else "Added"
+        counts[(kind, any(start <= d <= end for d in calls[name]))] += 1
+    return counts
+
+
+def git_dates(root, *args):
+    out = subprocess.run(["git", "-C", str(root), "log", "--format=%as", *args], capture_output=True, text=True).stdout.split()
+    return [datetime.date.fromisoformat(d) for d in out]
+
+
+def purpose(root, domain, name):
+    text = (Path(root) / "skills" / domain / "skills" / name / "SKILL.md").read_text().split("---")[1]
+    match = DESCRIPTION.search(text)
+    words = re.split(r"\s+Use when", " ".join(match.group(2).split()))[0].split() if match else []
+    return " ".join(words[:20]) + ("..." if len(words) > 20 else "")
+
+
+def pie(counts):
+    total = sum(counts.values())
+    live = [(n, counts[key], color) for n, key, color in SLICES if counts[key]]
+    parts = []
+    angle = -math.pi / 2
+    if len(live) == 1:
+        parts.append(f'<circle cx="0" cy="0" r="1" fill="{live[0][2]}"/>')
+    else:
+        for _, n, color in live:
+            sweep = 2 * math.pi * n / total
+            x1, y1 = math.cos(angle), math.sin(angle)
+            x2, y2 = math.cos(angle + sweep), math.sin(angle + sweep)
+            large = 1 if sweep > math.pi else 0
+            parts.append(
+                f'<path d="M0 0 L{x1:.4f} {y1:.4f} A1 1 0 {large} 1 {x2:.4f} {y2:.4f} Z" '
+                f'fill="{color}" stroke="#ffffff" stroke-width="0.02"/>'
+            )
+            angle += sweep
+    return f'<svg viewBox="-1.05 -1.05 2.1 2.1" class="mx-auto w-44">{"".join(parts)}</svg>'
+
+
+def legend(counts):
+    items = "".join(
+        f'<li class="flex items-center gap-2"><span class="inline-block h-3 w-3" style="background:{color}"></span>'
+        f'{name}<span class="ml-auto font-mono font-bold">{counts[key]}</span></li>'
+        for name, key, color in SLICES
+    )
+    return f'<ul class="mt-3 space-y-1 text-sm">{items}</ul>'
+
+
+def pair(names, born, calls, today, days):
+    blocks = []
+    for back, label in ((1, f"{days} days before"), (0, f"Last {days} days")):
+        counts = split_counts(names, born, calls, *period(today, days, back))
+        blocks.append(
+            f'<div><div class="kicker mb-2 text-center text-muted">{label}</div>{pie(counts)}{legend(counts)}</div>'
+        )
+    return f'<div class="grid grid-cols-2 gap-10">{"".join(blocks)}</div>'
+
+
+def table(columns, rows, mono):
+    head = "".join(
+        f'<th class="kicker border-b border-ink py-2 pr-4 text-muted">{htmllib.escape(c)}</th>' for c in columns
+    )
+    body = ""
+    for row in rows:
+        cells = "".join(
+            f'<td class="py-2 pr-4 align-top{" font-mono" if i in mono else ""}">{htmllib.escape(str(c))}</td>'
+            for i, c in enumerate(row)
+        )
+        body += f'<tr class="border-b border-rule">{cells}</tr>'
+    return f'<table class="w-full text-left text-sm"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+
+
+def fold(title, columns, rows, mono):
+    return {
+        "question": title,
+        "html": (
+            f'<details><summary class="kicker cursor-pointer text-muted">{len(rows)} skills</summary>'
+            f'<div class="mt-3">{table(columns, rows, mono)}</div></details>'
+        ),
+    }
+
+
+def count_in(dates, start, end):
+    return sum(1 for d in dates if start <= d <= end)
+
+
+def masthead(domain, names, calls, today):
+    last7 = sum(1 for n in names if count_in(calls[n], *period(today, 7, 0)))
+    last30 = sum(1 for n in names if count_in(calls[n], *period(today, 30, 0)))
+    never = sum(1 for n in names if not calls[n])
+    title = domain[:1].upper() + domain[1:]
+    meta = f"Skills: {len(names)} · Called in 7 days: {last7} · Called in 30 days: {last30} · Never called: {never}"
+    answer = f"You called {last7} of {len(names)} {domain} skills in the last 7 days, and {last30} in the last 30."
+    return (
+        f'<h2 class="font-serif text-4xl font-bold leading-tight">{htmllib.escape(title)}</h2>'
+        f'<p class="mt-2 font-mono text-xs text-muted">{htmllib.escape(meta)}</p>'
+        f'<p class="my-8 border-l-[3px] border-accent pl-4 font-serif text-xl italic leading-normal">'
+        f"{htmllib.escape(answer)}</p>"
+    )
+
+
+def own_marketplace(root):
+    try:
+        return json.loads((Path(root) / ".claude-plugin" / "marketplace.json").read_text()).get("name")
+    except (OSError, ValueError):
+        return None
+
+
+def installed_skills(plugins_file, user_dir, own_market):
+    third, loose = [], []
+    try:
+        plugins = json.loads(Path(plugins_file).read_text()).get("plugins")
+    except (OSError, ValueError, AttributeError):
+        plugins = None
+    for key, installs in (plugins if isinstance(plugins, dict) else {}).items():
+        plugin, _, market = key.partition("@")
+        if market == own_market or not isinstance(installs, list) or not installs or not isinstance(installs[0], dict):
+            continue
+        for skill_md in sorted(Path(str(installs[0].get("installPath", ""))).glob("skills/*/SKILL.md")):
+            third.append((plugin, skill_md.parent.name))
+    for skill_md in sorted(Path(user_dir).glob("*/SKILL.md")):
+        match = NAME.search(skill_md.read_text(errors="ignore"))
+        name = match.group(1) if match else skill_md.parent.name
+        if name not in loose:
+            loose.append(name)
+    return third, loose
+
+
+def route(skill, mine, third, loose):
+    name = usage.bare(skill)
+    if ":" in skill:
+        plugin = skill.split(":")[0]
+        if (plugin, name) in third:
+            return "third", f"{plugin}:{name}"
+        return ("mine", name) if name in mine else None
+    if skill in loose:
+        return "third", skill
+    if skill in mine:
+        return "mine", skill
+    owners = [key for key in third if key[1] == skill]
+    return ("third", f"{owners[0][0]}:{skill}") if len(owners) == 1 else None
+
+
+def use_dot(last7, last30):
+    if not last30:
+        return "🔴"
+    if not last7:
+        return "🟡"
+    return "🟢" if last30 >= REGULAR_USE else "🔵"
+
+
+def third_masthead(names, calls, today):
+    last7 = sum(1 for n in names if count_in(calls[n], *period(today, 7, 0)))
+    last30 = sum(1 for n in names if count_in(calls[n], *period(today, 30, 0)))
+    never = sum(1 for n in names if not calls[n])
+    meta = f"Skills: {len(names)} · Called in 7 days: {last7} · Called in 30 days: {last30} · Never called: {never}"
+    return (
+        '<h2 class="text-center font-serif text-5xl font-bold leading-tight md:text-6xl">Third Party Skills</h2>'
+        '<hr class="mt-4 border-ink">'
+        f'<p class="mt-2 text-center font-mono text-xs text-muted">{htmllib.escape(meta)}</p>'
+    )
+
+
+def build(root, events, today, plugins_file, user_dir):
+    domains_of = {n: d for n, d in usage.repo_skills(root).items() if not LEFT_OUT.match(n)}
+    third, loose = installed_skills(plugins_file, user_dir, own_marketplace(root))
+    third_names = loose + [f"{plugin}:{name}" for plugin, name in third]
+    third_calls = collections.defaultdict(list)
+    born = {
+        n: (git_dates(root, "--diff-filter=A", "--", f"skills/*/skills/{n}/SKILL.md") or [today])[-1] for n in domains_of
+    }
+    modified = {n: (git_dates(root, "-1", "--", f"skills/{d}/skills/{n}") or [today])[0] for n, d in domains_of.items()}
+    calls = collections.defaultdict(list)
+    first = None
+    for event in events:
+        try:
+            date = datetime.date.fromisoformat(event["ts"][:10])
+        except ValueError:
+            continue
+        first = date if first is None else min(first, date)
+        target = route(event["skill"], domains_of, third, loose)
+        if target and target[0] == "mine":
+            calls[target[1]].append(date)
+        elif target:
+            third_calls[target[1]].append(date)
+
+    names = sorted(domains_of)
+    w7, w30 = period(today, 7, 0), period(today, 30, 0)
+    p30 = period(today, 30, 1)
+    used7 = sum(1 for n in names if count_in(calls[n], *w7))
+    used30 = sum(1 for n in names if count_in(calls[n], *w30))
+
+    def total(days, back):
+        start, end = period(today, days, back)
+        return sum(count_in(calls[n], start, end) for n in names)
+
+    changes = []
+    for n in names:
+        before, now = count_in(calls[n], *p30), count_in(calls[n], *w30)
+        if before != now:
+            changes.append((abs(now - before), n, before, now))
+    changes.sort(key=lambda c: (-c[0], c[1]))
+    moves = [[n, str(b), str(a), f"{a - b:+d}"] for _, n, b, a in changes[:10]]
+
+    visuals = [
+        {
+            "question": "Last 7 days against the 7 days before: which skills were used?",
+            "html": pair(names, born, calls, today, 7),
+        },
+        {
+            "question": "Last 30 days against the 30 days before: which skills were used?",
+            "html": pair(names, born, calls, today, 30),
+        },
+        {
+            "question": "How many calls did each period hold?",
+            "bars": [
+                ["Last 7 days", total(7, 0)],
+                ["7 days before", total(7, 1)],
+                ["Last 30 days", total(30, 0)],
+                ["30 days before", total(30, 1)],
+            ],
+        },
+        {
+            "question": "Which skills changed most in 30 days?",
+            "fold": True,
+            "table": {"columns": ["Skill", "Before", "Now", "Change"], "rows": moves},
+        },
+    ]
+
+    by_domain = collections.defaultdict(list)
+    for n in names:
+        by_domain[domains_of[n]].append(n)
+    columns = ["", "Times used", "Skill name", "Skill description", "Added", "Modified"]
+    for domain in sorted(by_domain, key=lambda d: (-len(by_domain[d]), d)):
+        members = by_domain[domain]
+        visuals.append({"question": f"Domain: {domain}", "html": masthead(domain, members, calls, today)})
+        for days in (7, 30):
+            visuals.append(
+                {
+                    "question": f"Last {days} days against the {days} days before: which skills were used?",
+                    "html": pair(members, born, calls, today, days),
+                }
+            )
+        used, stale = [], []
+        for n in members:
+            if born[n] > w30[1]:
+                continue
+            kind = "Existing" if born[n] < w30[0] else "Added"
+            times = count_in(calls[n], *w30)
+            row = [DOT[(kind, times > 0)], times, n, purpose(root, domain, n), ago(born[n], today), ago(modified[n], today)]
+            (used if times else stale).append(row)
+        used.sort(key=lambda r: (-r[1], r[2]))
+        stale.sort(key=lambda r: (DOT_ORDER[r[0]], r[2]))
+        if used:
+            visuals.append(fold("Used Skills", columns, used, {2}))
+        if stale:
+            visuals.append(fold("Stale Skills", columns, stale, {2}))
+
+    if third_names:
+        visuals.append({"question": "Third party", "html": third_masthead(third_names, third_calls, today)})
+        ranked = sorted(
+            third_names,
+            key=lambda n: (-count_in(third_calls[n], *w30), n),
+        )
+        rows = []
+        for n in ranked:
+            last7, last30 = count_in(third_calls[n], *w7), count_in(third_calls[n], *w30)
+            rows.append([use_dot(last7, last30), n, last7, last30])
+        visuals.append(
+            {
+                "question": "Which third party skills did you use?",
+                "html": table(["", "Skill", "Last 7 days", "Last 30 days"], rows, {1}),
+            }
+        )
+
+    meta = {"Skills": f"{len(names)}, persona and principle skills left out"}
+    if first is not None and first > p30[0]:
+        meta = {"Data gap": f"No calls before {first.isoformat()}, so the 30 days before is thin", **meta}
+    head = subprocess.run(["git", "-C", str(root), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    run = {
+        "title": "Skill use: this week and this month",
+        "head": head,
+        "meta": meta,
+        "answer": f"You called {used7} of {len(names)} skills in the last 7 days, and {used30} in the last 30.",
+        "visuals": visuals,
+    }
+    return {"title": "Skill use report", "run": run}
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Build the skill use report from the transcripts: pies, tables, and counts for two windows."
+    )
+    parser.add_argument("--projects", default=os.path.expanduser("~/.claude/projects"))
+    parser.add_argument("--store", default=os.path.expanduser("~/.claude/skill-usage.jsonl"))
+    parser.add_argument("--plugins", default=os.path.expanduser("~/.claude/plugins/installed_plugins.json"))
+    parser.add_argument("--user-skills", default=os.path.expanduser("~/.claude/skills"))
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    parser.add_argument("--today", type=datetime.date.fromisoformat, default=datetime.date.today())
+    parser.add_argument("--json", help="write the run JSON to this file, or - for stdout")
+    parser.add_argument("--html", help="write the HTML report to this file")
+    parser.add_argument("--writer", type=Path, default=DEFAULT_WRITER)
+    args = parser.parse_args()
+    if not args.json and not args.html:
+        parser.error("give --json or --html")
+
+    doc = build(args.root, usage.ingest(args.projects, args.store, args.today), args.today, args.plugins, args.user_skills)
+    text = json.dumps(doc, indent=1)
+    if args.json == "-":
+        print(text)
+    elif args.json:
+        Path(args.json).write_text(text)
+    if args.html:
+        with tempfile.TemporaryDirectory() as tmp:
+            run_json = Path(tmp) / "run.json"
+            run_json.write_text(text)
+            out = Path(args.html).resolve()
+            out.parent.mkdir(parents=True, exist_ok=True)
+            for script, extra in ((args.writer, [str(out), str(run_json)]), (args.writer.with_name("check_report.py"), [str(out)])):
+                done = subprocess.run(["python3", "-I", str(script), *extra], capture_output=True, text=True)
+                if done.returncode:
+                    print(done.stdout + done.stderr, file=sys.stderr)
+                    return 1
+                print(done.stdout.strip())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

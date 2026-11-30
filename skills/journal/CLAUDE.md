@@ -25,7 +25,7 @@ File names and frontmatter come from `templates/`.
 
 - Every file links `up` to its parent (daily -> weekly, weekly -> monthly, monthly -> yearly)
 - Every file links `prev`/`next` to siblings at the same level
-- Gaps are valid -- if you skip a day, `prev`/`next` jump over the gap (maintained by `/reflect`)
+- Gaps are valid -- if you skip a day, `prev`/`next` jump over the gap
 
 ## Cascade
 
@@ -51,7 +51,6 @@ One long-lived mutable file. Skills must read-modify-write carefully (never over
 /monthly -> reads: yearly goals -> monthly file
 /weekly -> reads: monthly goals + occasions.md -> weekly file
 /daily -> reads: weekly goals + occasions.md + the last daily's reflect -> ticks the last daily's done items -> daily file; commits and pushes the vault when it is a git repo with a remote
-/reflect -> updates: any journal file's reflect section; fixes prev/next links
 /broadsheet -> reads: the whole vault + last week's page + broadsheet-memory.md -> one HTML page a week in the journal folder; changes no note
 /act-on-broadsheet -> reads: the prompt a page builds -> moves, archives, deletes (after a yes), and edits notes; appends each veto and snooze to broadsheet-memory.md
 /bulletin -> reads: the whole vault + this week's bulletin + occasions.md -> adds one dated entry, newest on top, to a weekly HTML page in the journal folder: this week's goals, last week, next week, a Reflect masonry, and a side column; changes no note

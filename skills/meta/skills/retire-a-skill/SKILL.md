@@ -12,6 +12,29 @@ The kill switch in the skill lifecycle, companion to `/migrate-a-skill`. A skill
 stages: first **deprecate** (any domain → `deprecated`), then later **delete** (`deprecated` →
 gone). This skill picks the right stage automatically from where the skill currently lives.
 
+## Pick what to retire
+
+To see which skills fall out of use, build the use report. `$SKILL_DIR` is this skill's base
+directory.
+
+```sh
+python3 $SKILL_DIR/scripts/usage_report.py --html .ai/usage_<branch>.html
+```
+
+[`scripts/usage_report.py`](scripts/usage_report.py) reads each transcript under
+`~/.claude/projects`, subagents included. It writes each skill call to `~/.claude/skill-usage.jsonl`,
+so the history outlives the transcript cleanup. The store keeps the last 90 days and drops older calls. The report has pies for the last 7 and 30 days
+against the periods before, and for each domain a masthead, the pies, and a folded table of used
+skills and one of stale skills. At the bottom, a "Third Party Skills" table lists each installed
+skill from another plugin or from `~/.claude/skills`, with its calls in the last 7 and 30 days and a dot: 🔴 none in 30 days, 🟡 none in 7 days, 🔵 used
+in 7 days, 🟢 used in 7 days and `REGULAR_USE` calls or more in 30 (set at the top of
+`usage_report.py`). A skill that is no longer installed, and each built-in command, is left out. It needs `/write-report`,
+and the pies need at least two months of history to compare. [`scripts/usage.py`](scripts/usage.py) prints the same counts as a TSV, one
+row for each skill.
+
+A skill with no calls is not always dead. A skill that another skill reads by path leaves no call
+in the transcripts. The report leaves out the `persona-` and `principle-` skills for this reason.
+
 ## Step 1: Resolve and branch
 
 Parse `<skill-name>`. Find `skills/*/skills/<skill-name>/` under the repo root. The `*` is the
@@ -35,7 +58,7 @@ Then branch on the current domain:
    description into context.
 2. **Date it.** In the same frontmatter, add `deprecated: <today>`, with today as `YYYY-MM-DD`.
    [`scripts/due.py`](scripts/due.py) reads this date. It lists each deprecated skill that is more
-   than 30 days old, with its count from the skill tally. Those are the skills to delete.
+   than 30 days old, with its call count from the usage store. Those are the skills to delete.
 3. **Delegate the move.** This is exactly a migration into the `deprecated` domain — don't
    reimplement it. Run `/migrate-a-skill <skill-name> deprecated`, which handles the `git mv`,
    the skill tables in both domains' `README.md`, version bumps, and a single `chore(...)`

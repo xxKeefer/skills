@@ -1,6 +1,6 @@
 # xxkeefer-skills — Context
 
-**Last updated:** 2026-11-16
+**Last updated:** 2026-11-30
 
 Shared terminology for the xxkeefer-skills marketplace. This is the repo-wide glossary; per-domain
 concepts still live here rather than in their own `CONTEXT.md` files for now.
@@ -62,7 +62,7 @@ straight descriptive kebab-case verb, like every skill in this repo.
 | **Projects directory** | The vault directory holding project workspaces (e.g. `04-projects/`). Discovered by scanning for `*projects`, never hardcoded. |
 | **Project workspace** | A stateful per-project directory (MISSION, Kanban board, decisions log, notes), modelled on the `teach` skill. The workspace is the state. |
 | **Project board** | A per-project obsidian-kanban file (`<slug>.kanban.md`): headings as columns, checkboxes as cards. Skills edit the board surgically — add, move, or tag a card, never reorder other cards or touch the settings block. The task notes behind the cards are fully skill-managed; `/do-next` and `/update-plan` already treat them as plans. |
-| **Plan** | The working document that a fresh agent cold-starts from: steps with done lines, and a Progress section. `/do-next` runs its next step, and `/update-plan` records the run. In the vault, the task note (`tasks/{Card Title}.md`) that `/promote-card` writes from a card is a plan. It holds the grilled spec and a phased plan. (Formerly "handoff".) |
-| **Handoff** | The act of writing `Progress` into a plan, so that a fresh agent can continue the work. `/checkpoint` does it when a session stops, and writes a plan when none exists. The word does not name the document. (The `/handoff` skill was deprecated 2026-11-17.) |
+| **Plan** | The working document that a fresh agent cold-starts from: steps with done lines, and a Progress section. `/do-next` runs its next step, and `/update-plan` records the run. In the vault, a task note (`tasks/{Card Title}.md`) can be a plan. It holds a spec and a phased plan. (Formerly "handoff".) |
+| **Handoff** | The act of writing `Progress` into a plan, so that a fresh agent can continue the work. `/checkpoint` does it when a session stops, and writes a plan when none exists. The word does not name the document. (The `/handoff` skill was deleted 2026-11-30.) |
 | **Phased plan** | The Plan section of a vault plan: numbered phases, each a vertical slice with a done line. `/do-next` runs one phase per session, and `/update-plan` records it in Progress. Every vault plan has one, even with a single phase. |
 | **Bulletin** | The journal domain's daily page: one HTML file for each ISO week, `{YYYY}-wk{ww}-bulletin.html`, that `/bulletin` grows by one dated entry for each day, newest on top. Each entry has a main column (this week's goals, last week, next week, and a Reflect masonry of four cards) and a side column (weather, events, chores), with inline SVG charts. Older entries are never edited, and they are input for the next run. |

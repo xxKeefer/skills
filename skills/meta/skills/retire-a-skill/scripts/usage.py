@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+import argparse
+import datetime
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+DEFAULT_ROOT = Path(__file__).resolve().parents[5]
+COMMAND = re.compile(r"<command-name>/?([^<\s]+)</command-name>")
+KEEP_DAYS = 90
+COLUMNS = ["skill", "domain", "cur", "prev", "all", "typed", "model", "last_used", "idle_days"]
+
+
+def bare(name):
+    return name.split(":")[-1]
+
+
+def recent(event, today):
+    try:
+        date = datetime.date.fromisoformat(event["ts"][:10])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return (today - date).days <= KEEP_DAYS
+
+
+def events_in(record):
+    message = record.get("message")
+    ts = record.get("timestamp")
+    if not isinstance(message, dict) or not ts:
+        return
+    content = message.get("content")
+    session = record.get("sessionId", "")
+    if isinstance(content, str):
+        match = COMMAND.search(content)
+        if match and record.get("uuid"):
+            yield {"id": record["uuid"], "ts": ts, "session": session, "skill": match.group(1), "kind": "typed"}
+    elif isinstance(content, list):
+        for block in content:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "tool_use" and block.get("name") == "Skill":
+                skill = (block.get("input") or {}).get("skill")
+                if skill and block.get("id"):
+                    yield {"id": block["id"], "ts": ts, "session": session, "skill": skill, "kind": "model"}
+
+
+def read_store(path):
+    events = []
+    try:
+        with open(path) as f:
+            for line in f:
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(event, dict) and isinstance(event.get("id"), str) and isinstance(event.get("skill"), str):
+                    events.append(event)
+    except OSError:
+        pass
+    return events
+
+
+def ingest(projects, store, today):
+    stored = read_store(store)
+    events = [e for e in stored if recent(e, today)]
+    seen = {e["id"] for e in events}
+    fresh = []
+    for path in sorted(Path(projects).rglob("*.jsonl")):
+        try:
+            with open(path, errors="ignore") as f:
+                for line in f:
+                    if '"Skill"' not in line and "command-name" not in line:
+                        continue
+                    try:
+                        record = json.loads(line)
+                    except ValueError:
+                        continue
+                    for event in events_in(record):
+                        if event["id"] not in seen and recent(event, today):
+                            seen.add(event["id"])
+                            fresh.append(event)
+        except OSError:
+            continue
+    if fresh or len(events) != len(stored):
+        os.makedirs(os.path.dirname(os.path.abspath(store)), exist_ok=True)
+        tmp = f"{store}.{os.getpid()}.tmp"
+        with open(tmp, "w") as f:
+            for event in events + fresh:
+                f.write(json.dumps(event) + "\n")
+        os.replace(tmp, store)
+    return events + fresh
+
+
+def repo_skills(root):
+    skills = {}
+    for skill_md in sorted(Path(root).glob("skills/*/skills/*/SKILL.md")):
+        skills[skill_md.parent.name] = skill_md.parents[2].name
+    return skills
+
+
+def build_rows(skills, events, today, days):
+    stats = {name: {"cur": 0, "prev": 0, "all": 0, "typed": 0, "model": 0, "last": None} for name in skills}
+    for event in events:
+        name = bare(event["skill"])
+        if name not in stats:
+            continue
+        try:
+            date = datetime.date.fromisoformat(event["ts"][:10])
+        except ValueError:
+            continue
+        age = (today - date).days
+        s = stats[name]
+        s["all"] += 1
+        s[event["kind"]] += 1
+        if 0 <= age < days:
+            s["cur"] += 1
+        elif days <= age < 2 * days:
+            s["prev"] += 1
+        if s["last"] is None or date > s["last"]:
+            s["last"] = date
+    rows = []
+    for name, s in stats.items():
+        last = s["last"]
+        rows.append(
+            [
+                name,
+                skills[name],
+                s["cur"],
+                s["prev"],
+                s["all"],
+                s["typed"],
+                s["model"],
+                last.isoformat() if last else "-",
+                (today - last).days if last else "-",
+            ]
+        )
+    rows.sort(key=lambda r: (r[2], r[4], r[0]))
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Count skill use from Claude Code transcripts. Keeps a store of the last 90 days, so history outlives transcript cleanup."
+    )
+    parser.add_argument("--projects", default=os.path.expanduser("~/.claude/projects"))
+    parser.add_argument("--store", default=os.path.expanduser("~/.claude/skill-usage.jsonl"))
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    parser.add_argument("--days", type=int, default=30)
+    parser.add_argument("--today", type=datetime.date.fromisoformat, default=datetime.date.today())
+    args = parser.parse_args()
+
+    events = ingest(args.projects, args.store, args.today)
+    rows = build_rows(repo_skills(args.root), events, args.today, args.days)
+    print("\t".join(COLUMNS))
+    for row in rows:
+        print("\t".join(str(c) for c in row))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -3,15 +3,16 @@
 
 A skill is due when its `deprecated:` date is more than 30 days before today.
 Output: one line per due skill, `<name>\t<deprecated date>\t<days>\t<count>`,
-oldest first. The count comes from the skill tally (0 when the skill or the
-tally file is missing). A deprecated skill with no `deprecated:` key, or with a
+oldest first. The count is the number of calls in the skill usage store, which
+this script first refreshes from the transcripts (0 when the store has none). A deprecated skill with no `deprecated:` key, or with a
 value that is not a YYYY-MM-DD date, gives an error line on stderr and exit 1.
 
-Usage: due.py [--root <repo>] [--tally <file>] [--today YYYY-MM-DD]
+Usage: due.py [--root <repo>] [--store <file>] [--projects <dir>] [--today YYYY-MM-DD]
 """
 import argparse
+import collections
 import datetime
-import json
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -19,18 +20,17 @@ from pathlib import Path
 GRACE_DAYS = 30
 DEFAULT_ROOT = Path(__file__).resolve().parents[5]
 
+spec = importlib.util.spec_from_file_location("usage", Path(__file__).resolve().with_name("usage.py"))
+usage = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(usage)
 
-def tally_path():
-    return os.environ.get("SKILL_TALLY_FILE", os.path.expanduser("~/.claude/skill-tally.json"))
+
+def store_path():
+    return os.environ.get("SKILL_USAGE_FILE", os.path.expanduser("~/.claude/skill-usage.jsonl"))
 
 
-def read_tally(path):
-    try:
-        with open(path) as f:
-            tally = json.load(f)
-    except (OSError, ValueError):
-        return {}
-    return tally if isinstance(tally, dict) else {}
+def count_calls(projects, store, today):
+    return collections.Counter(usage.bare(event["skill"]) for event in usage.ingest(projects, store, today))
 
 
 def deprecated_date(skill_md):
@@ -50,11 +50,12 @@ def deprecated_date(skill_md):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
-    parser.add_argument("--tally", default=tally_path())
+    parser.add_argument("--store", default=store_path())
+    parser.add_argument("--projects", default=os.path.expanduser("~/.claude/projects"))
     parser.add_argument("--today", type=datetime.date.fromisoformat, default=datetime.date.today())
     args = parser.parse_args()
 
-    tally = read_tally(args.tally)
+    calls = count_calls(args.projects, args.store, args.today)
     due = []
     failed = False
     for skill_md in sorted((args.root / "skills" / "deprecated" / "skills").glob("*/SKILL.md")):
@@ -75,7 +76,7 @@ def main():
         days = (args.today - date).days
         if days > GRACE_DAYS:
             name = skill_md.parent.name
-            due.append((date, name, days, tally.get(name, 0)))
+            due.append((date, name, days, calls[name]))
 
     for date, name, days, count in sorted(due):
         print(f"{name}\t{date.isoformat()}\t{days}\t{count}")
