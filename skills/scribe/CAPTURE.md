@@ -10,4 +10,4 @@ conversation: a how-to, a finding, an exact command, a decision and its reasonin
 
 Distill it into clean, note-ready markdown. Write a reference entry, not a transcript — drop the
 back-and-forth, keep the durable facts. Tables, fenced code, and callouts are encouraged where
-they sharpen it.
+they sharpen it. Write links, callouts, and properties by [`OBSIDIAN-SYNTAX.md`](OBSIDIAN-SYNTAX.md).
