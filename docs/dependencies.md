@@ -26,6 +26,9 @@ A role that says `none` makes the skill skip the step and say so. [ADR 0018](adr
 
 ## Command-line tools
 
+Run `/check-dependencies` to see which of these tools this machine lacks. It reads
+[`tools.json`](../skills/utility/skills/check-dependencies/tools.json) and gives an install command for each missing tool.
+
 | Tool | Kind | Needed by | Without it |
 |---|---|---|---|
 | `git` | Hard | Every engineering skill | The skill stops |
@@ -66,3 +69,4 @@ Every domain needs the `primitives` plugin. `nix-manager` needs a machine with N
    to `HYDRATE.md`.
 2. Say in the skill what it does when the tool is missing.
 3. Add a row to the table here.
+4. Add an entry to `tools.json`, so `/check-dependencies` finds it.
