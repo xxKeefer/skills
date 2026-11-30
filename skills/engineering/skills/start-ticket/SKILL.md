@@ -82,7 +82,8 @@ If `/claim` stops to ask a question, put the question to the user, and continue 
 
 ## Step 4: Move the ticket
 
-Read the states from the repo's issue tracker doc, if its steering files name one. A label can be
+Read the states from the repo's issue tracker doc, if its steering files name one. Read the doc from
+`origin/<default branch>`, because the local checkout can be behind. A label can be
 a state. If the ticket is in a to-do state, move it to the tracker's in-progress state. Leave a
 ticket that is further along. Say in one line what you did.
 
@@ -136,6 +137,11 @@ AC has a Risks row, each H and M row has a condition, and each condition is in t
 of a step or under Not testing.
 
 ## Step 6: Plan gate
+
+Before you show the draft, test each outside fact that a step depends on, such as an API route,
+a permission, or a plan limit. Use a read-only call when one exists. When the test needs a
+credential, tell the user which one, and the page and the click path that makes it, before the
+gate. List each fact that you could not test, with its fallback.
 
 Show the draft plan in the Step 7 format. Revise it with the user until they approve it. The
 user approves the steps and the Test approach together. When the plan has a design note, tell the
@@ -201,10 +207,15 @@ Skip this step in these cases:
   ticket with their letters.
 
 1. Show the exact change: the letter on each AC, and each new AC from Step 5. Write a new AC in
-   plain words that every reader of the ticket understands. Change no other text. Write no plan step, Test approach, or other plan text into the ticket.
+   plain words that every reader of the ticket understands. Change no other text. Write no plan
+   text into the ticket, except under a `Plan` section that the tracker doc names.
 2. Ask once. Write after a yes, or at once when the user waived questions.
 3. Read the ticket back. Check that only the letters and the new ACs changed. Show any other
    difference.
+
+When the tracker doc names a `Plan` section, also write the plan body under it, with no header, in
+the same ask. Do this even when the skip cases above apply to the letters. The plan file stays the
+working copy.
 
 **Done when:** the ticket holds the letters after a yes, or you said why you wrote nothing.
 

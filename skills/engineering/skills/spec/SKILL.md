@@ -19,8 +19,10 @@ idea       → hypothesis → one question at a time → restate → explicit ye
 
 ## Step 1: Route
 
-- `$ARGUMENTS` is a ticket key: run `/refine-ticket` with the key. Then stop, and give the next
-  command: `/plan <key>`.
+- `$ARGUMENTS` is a ticket key: run `/refine-ticket` with the key. Read the repo's issue tracker
+  doc from `origin/<default branch>`, because the local checkout can be behind. If it names a
+  `Spec` section, write the confirmed summary, the decisions, and the ACs under it after a yes.
+  Then stop, and give the next command: `/plan <key>`.
 - `$ARGUMENTS` is an idea, or is empty: go to Step 2. If it is empty, ask what to build.
 
 **Done when:** a ticket went to `/refine-ticket`, or you have the idea.
