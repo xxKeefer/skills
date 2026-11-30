@@ -14,6 +14,7 @@ import sys
 from typing import NamedTuple
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layout import DECISION_COLUMNS, check_header, read_header, sections  # noqa: E402
 
 HEADER_KEYS = ["doctype", "ticket", "worktree", "branch", "status", "goal"]

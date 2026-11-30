@@ -9,9 +9,11 @@ Usage: check_findings.py <findings>
 """
 import argparse
 import re
+import os
 import sys
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layout import check_header, read_header, sections  # noqa: E402
 
 HEADER_KEYS = ["doctype", "ticket", "status"]
