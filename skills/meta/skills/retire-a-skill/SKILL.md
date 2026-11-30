@@ -25,8 +25,10 @@ python3 $SKILL_DIR/scripts/usage_report.py --html .ai/usage_<branch>.html
 `~/.claude/projects`, subagents included. It writes each skill call to `~/.claude/skill-usage.jsonl`,
 so the history outlives the transcript cleanup. The report has pies for the last 7 and 30 days
 against the periods before, and for each domain a masthead, the pies, and a folded table of used
-skills and one of stale skills. It needs `/write-report`, and the pies need at least two months of
-history to compare. [`scripts/usage.py`](scripts/usage.py) prints the same counts as a TSV, one
+skills and one of stale skills. At the bottom, a "Third Party Skills" table lists each installed
+skill from another plugin or from `~/.claude/skills`, with its calls in the last 7 and 30 days. A
+skill that is no longer installed, and each built-in command, is left out. It needs `/write-report`,
+and the pies need at least two months of history to compare. [`scripts/usage.py`](scripts/usage.py) prints the same counts as a TSV, one
 row for each skill.
 
 A skill with no calls is not always dead. A skill that another skill reads by path leaves no call

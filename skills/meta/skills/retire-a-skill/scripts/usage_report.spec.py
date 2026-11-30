@@ -4,6 +4,7 @@ import datetime
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -61,8 +62,12 @@ class Cli(unittest.TestCase):
         self.root = os.path.join(self.dir, "repo")
         self.projects = os.path.join(self.dir, "projects", "p")
         self.store = os.path.join(self.dir, "usage.jsonl")
+        self.plugins = os.path.join(self.dir, "installed_plugins.json")
+        self.user_skills = os.path.join(self.dir, "user-skills")
         os.makedirs(self.projects)
         os.makedirs(self.root)
+        os.makedirs(os.path.join(self.root, ".claude-plugin"))
+        Path(self.root, ".claude-plugin", "marketplace.json").write_text('{"name": "mine-market"}')
         self.git("init", "-q")
         self.n = 0
 
@@ -107,6 +112,51 @@ class Cli(unittest.TestCase):
         with open(os.path.join(self.projects, "a.jsonl"), "a") as f:
             f.write(json.dumps(record) + "\n")
 
+    def plugin(self, name, market, skills, installed=True):
+        install = Path(self.dir, "cache", market, name)
+        for skill in skills:
+            folder = install / "skills" / skill
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "SKILL.md").write_text(f"---\nname: {skill}\ndescription: x\n---\n")
+        if not installed:
+            shutil.rmtree(install)
+        try:
+            data = json.loads(Path(self.plugins).read_text())
+        except OSError:
+            data = {"version": 2, "plugins": {}}
+        data["plugins"][f"{name}@{market}"] = [{"scope": "user", "installPath": str(install), "version": "1.0.0"}]
+        Path(self.plugins).write_text(json.dumps(data))
+
+    def loose(self, name):
+        folder = Path(self.user_skills, name)
+        folder.mkdir(parents=True)
+        (folder / "SKILL.md").write_text(f"---\nname: {name}\ndescription: x\n---\n")
+
+    def third_party_fixture(self):
+        self.fixture()
+        self.plugin("mine", "mine-market", ["plan"])
+        self.plugin("tools", "other-market", ["sharp", "dull"])
+        self.plugin("gone", "other-market", ["lost"], installed=False)
+        self.loose("plan")
+        self.loose("handy")
+        self.call("tools:sharp", days_ago(2))
+        self.call("tools:sharp", days_ago(20))
+        self.call("handy", days_ago(1))
+        self.call("plan", days_ago(3))
+        self.call("clear", days_ago(1))
+        self.call("ghost:thing", days_ago(1))
+        self.call("gone:lost", days_ago(1))
+
+    def third_party_rows(self):
+        visuals = self.data()["run"]["visuals"]
+        html = next(v["html"] for v in visuals if v["question"] == "Which third party skills did you use?")
+        rows = {}
+        for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
+            cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+            if cells:
+                rows[cells[0]] = cells[1:]
+        return html, rows
+
     def run_tool(self, *extra):
         return subprocess.run(
             [
@@ -121,6 +171,10 @@ class Cli(unittest.TestCase):
                 self.root,
                 "--today",
                 TODAY.isoformat(),
+                "--plugins",
+                self.plugins,
+                "--user-skills",
+                self.user_skills,
                 *extra,
             ],
             capture_output=True,
@@ -218,6 +272,76 @@ class Cli(unittest.TestCase):
         self.fixture()
         r = self.run_tool()
         self.assertEqual(r.returncode, 2)
+
+    def test_third_party_section_follows_the_last_domain_with_its_masthead(self):
+        self.third_party_fixture()
+        visuals = self.data()["run"]["visuals"]
+        questions = [v["question"] for v in visuals]
+        self.assertEqual(questions[-2:], ["Third party", "Which third party skills did you use?"])
+        self.assertIn("Third Party Skills", visuals[-2]["html"])
+        self.assertLess(questions.index("Domain: scribe"), questions.index("Third party"))
+
+    def test_third_party_table_lists_installed_skills_with_7_and_30_day_counts(self):
+        self.third_party_fixture()
+        html, rows = self.third_party_rows()
+        self.assertEqual(rows["tools:sharp"], ["1", "2"])
+        self.assertEqual(rows["tools:dull"], ["0", "0"])
+        self.assertEqual(rows["handy"], ["1", "1"])
+        self.assertIn("<th", html)
+        self.assertIn("Last 7 days", html)
+        self.assertIn("Last 30 days", html)
+
+    def test_third_party_table_is_open_and_sorted_by_30_day_count(self):
+        self.third_party_fixture()
+        html, rows = self.third_party_rows()
+        self.assertNotIn("<details", html)
+        self.assertEqual(list(rows), ["tools:sharp", "handy", "plan", "tools:dull"])
+
+    def test_builtins_and_uninstalled_skills_are_dropped(self):
+        self.third_party_fixture()
+        html, rows = self.third_party_rows()
+        text = json.dumps(self.data())
+        for name in ("clear", "ghost:thing", "gone:lost", "lost"):
+            self.assertNotIn(f">{name}<", html)
+            self.assertNotIn(name, rows)
+        self.assertNotIn("ghost", text)
+
+    def test_the_marketplace_of_the_repo_is_not_third_party(self):
+        self.third_party_fixture()
+        _, rows = self.third_party_rows()
+        self.assertNotIn("mine:plan", rows)
+
+    def test_a_bare_call_that_a_loose_skill_owns_does_not_count_for_mine(self):
+        self.third_party_fixture()
+        _, rows = self.third_party_rows()
+        self.assertEqual(rows["plan"], ["1", "1"])
+        used = next(v["html"] for v in self.data()["run"]["visuals"] if v["question"] == "Used Skills")
+        self.assertRegex(used, r"<td[^>]*>1</td><td[^>]*>plan</td>")
+        self.assertNotRegex(used, r"<td[^>]*>2</td><td[^>]*>plan</td>")
+
+    def test_a_prefixed_call_still_counts_for_mine(self):
+        self.third_party_fixture()
+        used = next(v["html"] for v in self.data()["run"]["visuals"] if v["question"] == "Used Skills")
+        self.assertRegex(used, r"<td[^>]*>1</td><td[^>]*>plan</td>")
+
+    def test_a_bare_call_to_a_third_party_skill_counts_for_it(self):
+        self.third_party_fixture()
+        self.call("dull", days_ago(1))
+        _, rows = self.third_party_rows()
+        self.assertEqual(rows["tools:dull"], ["1", "1"])
+
+    def test_no_third_party_skills_gives_no_third_party_section(self):
+        self.fixture()
+        questions = [v["question"] for v in self.data()["run"]["visuals"]]
+        self.assertNotIn("Third party", questions)
+
+    def test_html_with_the_third_party_section_passes_the_report_check(self):
+        self.third_party_fixture()
+        out = os.path.join(self.dir, "out", "usage.html")
+        r = self.run_tool("--html", out, "--writer", str(WRITER))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        check = subprocess.run(["python3", str(CHECKER), out], capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
 
 
 if __name__ == "__main__":

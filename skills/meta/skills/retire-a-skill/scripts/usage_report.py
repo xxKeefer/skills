@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_ROOT = HERE.parents[4]
 DEFAULT_WRITER = HERE.parents[3] / "primitives" / "skills" / "write-report" / "scripts" / "write_report.py"
 LEFT_OUT = re.compile(r"^(persona|principle)-")
+NAME = re.compile(r"^name:\s*(\S+)", re.M)
 DESCRIPTION = re.compile(r"^description:\s*(>[-+]?|\|[-+]?)?\s*(.*?)(?=^\S|\Z)", re.S | re.M)
 
 SLICES = [
@@ -152,8 +153,65 @@ def masthead(domain, names, calls, today):
     )
 
 
-def build(root, events, today):
+def own_marketplace(root):
+    try:
+        return json.loads((Path(root) / ".claude-plugin" / "marketplace.json").read_text()).get("name")
+    except (OSError, ValueError):
+        return None
+
+
+def installed_skills(plugins_file, user_dir, own_market):
+    third, loose = [], []
+    try:
+        plugins = json.loads(Path(plugins_file).read_text()).get("plugins")
+    except (OSError, ValueError, AttributeError):
+        plugins = None
+    for key, installs in (plugins if isinstance(plugins, dict) else {}).items():
+        plugin, _, market = key.partition("@")
+        if market == own_market or not isinstance(installs, list) or not installs or not isinstance(installs[0], dict):
+            continue
+        for skill_md in sorted(Path(str(installs[0].get("installPath", ""))).glob("skills/*/SKILL.md")):
+            third.append((plugin, skill_md.parent.name))
+    for skill_md in sorted(Path(user_dir).glob("*/SKILL.md")):
+        match = NAME.search(skill_md.read_text(errors="ignore"))
+        name = match.group(1) if match else skill_md.parent.name
+        if name not in loose:
+            loose.append(name)
+    return third, loose
+
+
+def route(skill, mine, third, loose):
+    name = usage.bare(skill)
+    if ":" in skill:
+        plugin = skill.split(":")[0]
+        if (plugin, name) in third:
+            return "third", f"{plugin}:{name}"
+        return ("mine", name) if name in mine else None
+    if skill in loose:
+        return "third", skill
+    if skill in mine:
+        return "mine", skill
+    owners = [key for key in third if key[1] == skill]
+    return ("third", f"{owners[0][0]}:{skill}") if len(owners) == 1 else None
+
+
+def third_masthead(names, calls, today):
+    last7 = sum(1 for n in names if count_in(calls[n], *period(today, 7, 0)))
+    last30 = sum(1 for n in names if count_in(calls[n], *period(today, 30, 0)))
+    never = sum(1 for n in names if not calls[n])
+    meta = f"Skills: {len(names)} · Called in 7 days: {last7} · Called in 30 days: {last30} · Never called: {never}"
+    return (
+        '<h2 class="text-center font-serif text-5xl font-bold leading-tight md:text-6xl">Third Party Skills</h2>'
+        '<hr class="mt-4 border-ink">'
+        f'<p class="mt-2 text-center font-mono text-xs text-muted">{htmllib.escape(meta)}</p>'
+    )
+
+
+def build(root, events, today, plugins_file, user_dir):
     domains_of = {n: d for n, d in usage.repo_skills(root).items() if not LEFT_OUT.match(n)}
+    third, loose = installed_skills(plugins_file, user_dir, own_marketplace(root))
+    third_names = loose + [f"{plugin}:{name}" for plugin, name in third]
+    third_calls = collections.defaultdict(list)
     born = {
         n: (git_dates(root, "--diff-filter=A", "--", f"skills/*/skills/{n}/SKILL.md") or [today])[-1] for n in domains_of
     }
@@ -166,9 +224,11 @@ def build(root, events, today):
         except ValueError:
             continue
         first = date if first is None else min(first, date)
-        name = usage.bare(event["skill"])
-        if name in domains_of:
-            calls[name].append(date)
+        target = route(event["skill"], domains_of, third, loose)
+        if target and target[0] == "mine":
+            calls[target[1]].append(date)
+        elif target:
+            third_calls[target[1]].append(date)
 
     names = sorted(domains_of)
     w7, w30 = period(today, 7, 0), period(today, 30, 0)
@@ -242,6 +302,20 @@ def build(root, events, today):
         if stale:
             visuals.append(fold("Stale Skills", columns, stale, {2}))
 
+    if third_names:
+        visuals.append({"question": "Third party", "html": third_masthead(third_names, third_calls, today)})
+        ranked = sorted(
+            third_names,
+            key=lambda n: (-count_in(third_calls[n], *w30), n),
+        )
+        rows = [[n, count_in(third_calls[n], *w7), count_in(third_calls[n], *w30)] for n in ranked]
+        visuals.append(
+            {
+                "question": "Which third party skills did you use?",
+                "html": table(["Skill", "Last 7 days", "Last 30 days"], rows, {0}),
+            }
+        )
+
     meta = {"Skills": f"{len(names)}, persona and principle skills left out"}
     if first is not None and first > p30[0]:
         meta = {"Data gap": f"No calls before {first.isoformat()}, so the 30 days before is thin", **meta}
@@ -262,6 +336,8 @@ def main():
     )
     parser.add_argument("--projects", default=os.path.expanduser("~/.claude/projects"))
     parser.add_argument("--store", default=os.path.expanduser("~/.claude/skill-usage.jsonl"))
+    parser.add_argument("--plugins", default=os.path.expanduser("~/.claude/plugins/installed_plugins.json"))
+    parser.add_argument("--user-skills", default=os.path.expanduser("~/.claude/skills"))
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--today", type=datetime.date.fromisoformat, default=datetime.date.today())
     parser.add_argument("--json", help="write the run JSON to this file, or - for stdout")
@@ -271,7 +347,7 @@ def main():
     if not args.json and not args.html:
         parser.error("give --json or --html")
 
-    doc = build(args.root, usage.ingest(args.projects, args.store), args.today)
+    doc = build(args.root, usage.ingest(args.projects, args.store), args.today, args.plugins, args.user_skills)
     text = json.dumps(doc, indent=1)
     if args.json == "-":
         print(text)
