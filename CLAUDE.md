@@ -36,7 +36,9 @@ human decision:
 
 - **Add:** a new skill lands in the domain that it belongs to.
 - **Deprecate:** when a skill falls out of use, run `/retire-a-skill`. It moves the skill to
-  `deprecated` and writes `deprecated: <date>` into its frontmatter.
+  `deprecated` and writes `deprecated: <date>` into its frontmatter. To find the skills that fell
+  out of use, run `skills/meta/skills/retire-a-skill/scripts/usage_report.py`. It builds an HTML
+  report of skill use from the transcripts.
 - **Delete:** run `skills/meta/skills/retire-a-skill/scripts/due.py`. It lists each deprecated
   skill that is more than 30 days old, with its count from the skill tally. Delete a listed skill
   with `/retire-a-skill`. Git history is the archive.

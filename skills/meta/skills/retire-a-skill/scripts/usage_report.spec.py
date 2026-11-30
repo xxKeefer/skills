@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Tests for usage_report.py. Run: python3 usage_report.spec.py"""
+import datetime
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SCRIPT = HERE / "usage_report.py"
+WRITER = HERE.parents[3] / "primitives" / "skills" / "write-report" / "scripts" / "write_report.py"
+CHECKER = HERE.parents[3] / "primitives" / "skills" / "write-report" / "scripts" / "check_report.py"
+TODAY = datetime.date(2026, 11, 30)
+
+spec = importlib.util.spec_from_file_location("usage_report", SCRIPT)
+report = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(report)
+
+
+def days_ago(n):
+    return (TODAY - datetime.timedelta(days=n)).isoformat()
+
+
+class Pure(unittest.TestCase):
+    def test_ago_says_no_from_30_days(self):
+        self.assertEqual(report.ago(TODAY - datetime.timedelta(days=30), TODAY), "No")
+        self.assertEqual(report.ago(TODAY - datetime.timedelta(days=29), TODAY), "29 days ago")
+        self.assertEqual(report.ago(TODAY - datetime.timedelta(days=1), TODAY), "1 day ago")
+        self.assertEqual(report.ago(TODAY, TODAY), "today")
+
+    def test_split_counts_sorts_skills_into_the_four_kinds_and_drops_future_skills(self):
+        start, end = datetime.date(2026, 11, 1), datetime.date(2026, 11, 30)
+        born = {
+            "old-used": datetime.date(2026, 3, 1),
+            "old-idle": datetime.date(2026, 3, 1),
+            "new-used": datetime.date(2026, 11, 10),
+            "new-idle": datetime.date(2026, 11, 11),
+            "future": datetime.date(2026, 12, 5),
+        }
+        calls = {
+            "old-used": [datetime.date(2026, 11, 5)],
+            "old-idle": [datetime.date(2026, 10, 5)],
+            "new-used": [datetime.date(2026, 11, 20)],
+            "new-idle": [],
+            "future": [],
+        }
+        counts = report.split_counts(list(born), born, calls, start, end)
+        self.assertEqual(
+            dict(counts),
+            {("Existing", True): 1, ("Existing", False): 1, ("Added", True): 1, ("Added", False): 1},
+        )
+
+
+class Cli(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.root = os.path.join(self.dir, "repo")
+        self.projects = os.path.join(self.dir, "projects", "p")
+        self.store = os.path.join(self.dir, "usage.jsonl")
+        os.makedirs(self.projects)
+        os.makedirs(self.root)
+        self.git("init", "-q")
+        self.n = 0
+
+    def tearDown(self):
+        shutil.rmtree(self.dir)
+
+    def git(self, *args, date=None):
+        env = {**os.environ}
+        if date:
+            env["GIT_AUTHOR_DATE"] = env["GIT_COMMITTER_DATE"] = f"{date}T12:00:00"
+        subprocess.run(
+            ["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@t", *args],
+            check=True,
+            capture_output=True,
+            env=env,
+        )
+
+    def skill(self, domain, name, added, description="Does the thing. Use when asked."):
+        path = Path(self.root, "skills", domain, "skills", name)
+        path.mkdir(parents=True)
+        (path / "SKILL.md").write_text(f"---\nname: {name}\ndescription: {description}\n---\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", f"add {name}", date=added)
+
+    def touch(self, domain, name, date):
+        path = Path(self.root, "skills", domain, "skills", name, "SKILL.md")
+        path.write_text(path.read_text() + "\nmore\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", f"edit {name}", date=date)
+
+    def call(self, skill, date):
+        self.n += 1
+        record = {
+            "type": "assistant",
+            "timestamp": f"{date}T01:00:00Z",
+            "sessionId": "s",
+            "uuid": f"u{self.n}",
+            "message": {
+                "content": [{"type": "tool_use", "id": f"t{self.n}", "name": "Skill", "input": {"skill": skill}}]
+            },
+        }
+        with open(os.path.join(self.projects, "a.jsonl"), "a") as f:
+            f.write(json.dumps(record) + "\n")
+
+    def run_tool(self, *extra):
+        return subprocess.run(
+            [
+                "python3",
+                "-I",
+                str(SCRIPT),
+                "--projects",
+                os.path.dirname(self.projects),
+                "--store",
+                self.store,
+                "--root",
+                self.root,
+                "--today",
+                TODAY.isoformat(),
+                *extra,
+            ],
+            capture_output=True,
+            text=True,
+            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+        )
+
+    def data(self):
+        r = self.run_tool("--json", "-")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def fixture(self):
+        self.skill("engineering", "plan", "2026-03-01", "Turn a ticket into a plan. Use when asked.")
+        self.skill("engineering", "idle", "2026-03-01")
+        self.skill("engineering", "fresh", days_ago(5))
+        self.skill("engineering", "persona-a11y", "2026-03-01")
+        self.skill("scribe", "note", "2026-03-01")
+        self.touch("engineering", "plan", days_ago(3))
+        self.call("engineering:plan", days_ago(2))
+        self.call("plan", days_ago(40))
+        self.call("fresh", days_ago(1))
+
+    def test_json_has_no_rows_and_no_prompt_skill(self):
+        self.fixture()
+        doc = self.data()
+        self.assertNotIn("skill", doc)
+        self.assertNotIn("rows", doc["run"])
+
+    def test_answer_counts_skills_called_in_each_window(self):
+        self.fixture()
+        answer = self.data()["run"]["answer"]
+        self.assertIn("2 of 4 skills in the last 7 days", answer)
+        self.assertIn("and 2 in the last 30", answer)
+
+    def test_persona_and_principle_skills_are_left_out(self):
+        self.fixture()
+        text = json.dumps(self.data())
+        self.assertNotIn("persona-a11y", text)
+
+    def test_each_domain_gets_a_masthead_largest_domain_first(self):
+        self.fixture()
+        questions = [v["question"] for v in self.data()["run"]["visuals"]]
+        self.assertEqual([q for q in questions if q.startswith("Domain:")], ["Domain: engineering", "Domain: scribe"])
+
+    def test_called_skills_go_to_used_and_the_rest_to_stale(self):
+        self.fixture()
+        visuals = self.data()["run"]["visuals"]
+        used = [v for v in visuals if v["question"] == "Used Skills"]
+        stale = [v for v in visuals if v["question"] == "Stale Skills"]
+        self.assertEqual(len(used), 1)
+        self.assertIn(">plan<", used[0]["html"])
+        self.assertIn(">fresh<", used[0]["html"])
+        self.assertNotIn(">idle<", used[0]["html"])
+        self.assertEqual(len(stale), 2)
+        self.assertTrue(any(">idle<" in v["html"] for v in stale))
+        self.assertTrue(any(">note<" in v["html"] for v in stale))
+
+    def test_dots_added_and_modified_columns(self):
+        self.fixture()
+        html = next(v["html"] for v in self.data()["run"]["visuals"] if v["question"] == "Used Skills")
+        self.assertIn("🟢", html)
+        self.assertIn("🔵", html)
+        self.assertIn("5 days ago", html)
+        self.assertIn("3 days ago", html)
+        self.assertIn("Turn a ticket into a plan.", html)
+        self.assertNotIn("Use when asked", html)
+
+    def test_stale_existing_skill_gets_a_red_dot(self):
+        self.fixture()
+        html = next(v["html"] for v in self.data()["run"]["visuals"] if v["question"] == "Stale Skills")
+        self.assertIn("🔴", html)
+
+    def test_data_gap_is_named_when_history_starts_late(self):
+        self.fixture()
+        meta = self.data()["run"]["meta"]
+        self.assertIn(days_ago(40), meta["Data gap"])
+
+    def test_pie_legend_orders_existing_used_then_added_used_then_the_unused_kinds(self):
+        self.fixture()
+        html = next(v["html"] for v in self.data()["run"]["visuals"] if v["question"].startswith("Last 7 days"))
+        order = [html.index(label) for label in ("Existing, used", "Added, used", "Existing, not used", "Added, not used")]
+        self.assertEqual(order, sorted(order))
+
+    def test_html_output_passes_the_report_check(self):
+        self.fixture()
+        out = os.path.join(self.dir, "out", "usage.html")
+        r = self.run_tool("--html", out, "--writer", str(WRITER))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(os.path.exists(out))
+        check = subprocess.run(["python3", str(CHECKER), out], capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_no_output_flag_is_an_error(self):
+        self.fixture()
+        r = self.run_tool()
+        self.assertEqual(r.returncode, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

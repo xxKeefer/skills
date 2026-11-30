@@ -12,6 +12,26 @@ The kill switch in the skill lifecycle, companion to `/migrate-a-skill`. A skill
 stages: first **deprecate** (any domain → `deprecated`), then later **delete** (`deprecated` →
 gone). This skill picks the right stage automatically from where the skill currently lives.
 
+## Pick what to retire
+
+To see which skills fall out of use, build the use report. `$SKILL_DIR` is this skill's base
+directory.
+
+```sh
+python3 $SKILL_DIR/scripts/usage_report.py --html .ai/usage_<branch>.html
+```
+
+[`scripts/usage_report.py`](scripts/usage_report.py) reads each transcript under
+`~/.claude/projects`, subagents included. It writes each skill call to `~/.claude/skill-usage.jsonl`,
+so the history outlives the transcript cleanup. The report has pies for the last 7 and 30 days
+against the periods before, and for each domain a masthead, the pies, and a folded table of used
+skills and one of stale skills. It needs `/write-report`, and the pies need at least two months of
+history to compare. [`scripts/usage.py`](scripts/usage.py) prints the same counts as a TSV, one
+row for each skill.
+
+A skill with no calls is not always dead. A skill that another skill reads by path leaves no call
+in the transcripts. The report leaves out the `persona-` and `principle-` skills for this reason.
+
 ## Step 1: Resolve and branch
 
 Parse `<skill-name>`. Find `skills/*/skills/<skill-name>/` under the repo root. The `*` is the
