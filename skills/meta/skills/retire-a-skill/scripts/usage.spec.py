@@ -149,6 +149,43 @@ class Usage(unittest.TestCase):
         row = self.rows(self.run_tool())["plan"]
         self.assertEqual(row["all"], "2")
 
+    def test_a_record_with_no_timestamp_does_not_claim_the_id(self):
+        self.skill("engineering", "plan")
+        real = self.tool("2026-11-25T00:00:00Z", "plan")
+        blob = {"type": "api-request-blob", "sessionId": "s1", "message": real["message"]}
+        self.transcript("a.jsonl", [blob, real])
+        row = self.rows(self.run_tool())["plan"]
+        self.assertEqual(row["all"], "1")
+        self.assertEqual(row["last_used"], "2026-11-25")
+        with open(self.store) as f:
+            self.assertEqual(len(f.read().splitlines()), 1)
+
+    def test_a_stored_event_with_no_timestamp_is_replaced_by_the_real_one(self):
+        self.skill("engineering", "plan")
+        real = self.tool("2026-11-25T00:00:00Z", "plan")
+        with open(self.store, "w") as f:
+            f.write(json.dumps({"id": "toolu_1", "ts": "", "session": "s1", "skill": "plan", "kind": "model"}) + "\n")
+        self.transcript("a.jsonl", [real])
+        row = self.rows(self.run_tool())["plan"]
+        self.assertEqual(row["all"], "1")
+        self.assertEqual(row["last_used"], "2026-11-25")
+
+    def test_events_older_than_ninety_days_leave_the_store_and_stay_out(self):
+        self.skill("engineering", "plan")
+        old = {"id": "old", "ts": "2026-08-31T00:00:00Z", "session": "s1", "skill": "plan", "kind": "model"}
+        edge = {"id": "edge", "ts": "2026-09-01T00:00:00Z", "session": "s1", "skill": "plan", "kind": "model"}
+        with open(self.store, "w") as f:
+            f.write(json.dumps(old) + "\n" + json.dumps(edge) + "\n")
+        self.transcript(
+            "a.jsonl",
+            [self.tool("2026-08-01T00:00:00Z", "plan"), self.tool("2026-11-25T00:00:00Z", "plan")],
+        )
+        row = self.rows(self.run_tool())["plan"]
+        self.assertEqual(row["all"], "2")
+        with open(self.store) as f:
+            ids = [json.loads(l)["id"] for l in f.read().splitlines()]
+        self.assertEqual(sorted(ids), ["edge", "toolu_2"])
+
     def test_rows_sort_least_used_first(self):
         self.skill("engineering", "busy")
         self.skill("engineering", "quiet")

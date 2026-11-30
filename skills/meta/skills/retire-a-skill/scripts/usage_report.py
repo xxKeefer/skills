@@ -360,7 +360,7 @@ def main():
     if not args.json and not args.html:
         parser.error("give --json or --html")
 
-    doc = build(args.root, usage.ingest(args.projects, args.store), args.today, args.plugins, args.user_skills)
+    doc = build(args.root, usage.ingest(args.projects, args.store, args.today), args.today, args.plugins, args.user_skills)
     text = json.dumps(doc, indent=1)
     if args.json == "-":
         print(text)

@@ -29,8 +29,8 @@ def store_path():
     return os.environ.get("SKILL_USAGE_FILE", os.path.expanduser("~/.claude/skill-usage.jsonl"))
 
 
-def count_calls(projects, store):
-    return collections.Counter(usage.bare(event["skill"]) for event in usage.ingest(projects, store))
+def count_calls(projects, store, today):
+    return collections.Counter(usage.bare(event["skill"]) for event in usage.ingest(projects, store, today))
 
 
 def deprecated_date(skill_md):
@@ -55,7 +55,7 @@ def main():
     parser.add_argument("--today", type=datetime.date.fromisoformat, default=datetime.date.today())
     args = parser.parse_args()
 
-    calls = count_calls(args.projects, args.store)
+    calls = count_calls(args.projects, args.store, args.today)
     due = []
     failed = False
     for skill_md in sorted((args.root / "skills" / "deprecated" / "skills").glob("*/SKILL.md")):

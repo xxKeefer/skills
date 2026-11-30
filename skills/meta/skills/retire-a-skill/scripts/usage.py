@@ -9,6 +9,7 @@ from pathlib import Path
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[5]
 COMMAND = re.compile(r"<command-name>/?([^<\s]+)</command-name>")
+KEEP_DAYS = 90
 COLUMNS = ["skill", "domain", "cur", "prev", "all", "typed", "model", "last_used", "idle_days"]
 
 
@@ -16,12 +17,20 @@ def bare(name):
     return name.split(":")[-1]
 
 
+def recent(event, today):
+    try:
+        date = datetime.date.fromisoformat(event["ts"][:10])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return (today - date).days <= KEEP_DAYS
+
+
 def events_in(record):
     message = record.get("message")
-    if not isinstance(message, dict):
+    ts = record.get("timestamp")
+    if not isinstance(message, dict) or not ts:
         return
     content = message.get("content")
-    ts = record.get("timestamp", "")
     session = record.get("sessionId", "")
     if isinstance(content, str):
         match = COMMAND.search(content)
@@ -53,8 +62,9 @@ def read_store(path):
     return events
 
 
-def ingest(projects, store):
-    events = read_store(store)
+def ingest(projects, store, today):
+    stored = read_store(store)
+    events = [e for e in stored if recent(e, today)]
     seen = {e["id"] for e in events}
     fresh = []
     for path in sorted(Path(projects).rglob("*.jsonl")):
@@ -68,16 +78,18 @@ def ingest(projects, store):
                     except ValueError:
                         continue
                     for event in events_in(record):
-                        if event["id"] not in seen:
+                        if event["id"] not in seen and recent(event, today):
                             seen.add(event["id"])
                             fresh.append(event)
         except OSError:
             continue
-    if fresh:
+    if fresh or len(events) != len(stored):
         os.makedirs(os.path.dirname(os.path.abspath(store)), exist_ok=True)
-        with open(store, "a") as f:
-            for event in fresh:
+        tmp = f"{store}.{os.getpid()}.tmp"
+        with open(tmp, "w") as f:
+            for event in events + fresh:
                 f.write(json.dumps(event) + "\n")
+        os.replace(tmp, store)
     return events + fresh
 
 
@@ -130,7 +142,7 @@ def build_rows(skills, events, today, days):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Count skill use from Claude Code transcripts. Keeps a durable store so history outlives transcript cleanup."
+        description="Count skill use from Claude Code transcripts. Keeps a store of the last 90 days, so history outlives transcript cleanup."
     )
     parser.add_argument("--projects", default=os.path.expanduser("~/.claude/projects"))
     parser.add_argument("--store", default=os.path.expanduser("~/.claude/skill-usage.jsonl"))
@@ -139,7 +151,7 @@ def main():
     parser.add_argument("--today", type=datetime.date.fromisoformat, default=datetime.date.today())
     args = parser.parse_args()
 
-    events = ingest(args.projects, args.store)
+    events = ingest(args.projects, args.store, args.today)
     rows = build_rows(repo_skills(args.root), events, args.today, args.days)
     print("\t".join(COLUMNS))
     for row in rows:
