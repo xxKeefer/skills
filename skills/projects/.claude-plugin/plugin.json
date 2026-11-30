@@ -1,8 +1,0 @@
-{
-  "name": "projects",
-  "description": "Long-running, goal-oriented project management for Obsidian. Stateful per-project workspaces with mission, Kanban board, and decisions log. Requires primitives.",
-  "version": "0.13.0",
-  "author": {
-    "name": "xxkeefer"
-  }
-}

@@ -47,7 +47,6 @@ Obsidian is not required. Every vault skill reads and writes plain markdown file
 
 | Item | Kind | Needed by | Without it |
 |---|---|---|---|
-| The Kanban plugin | Soft | `/new-project`, `/promote-card` | The board is still a markdown file. It does not render as a board |
 | Templater | Soft | The compiled scripts in `scripts/obsidian/` | The journal skills write the same files with no template |
 
 The journal skills do not need Dataview.

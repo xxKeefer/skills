@@ -2,7 +2,7 @@
 
 ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
 
-Not the same log as `projects:new-project`'s `decisions/` in the vault -- that's *project*
+Not the same log as a project's `decisions/` in the vault -- that's *project*
 management (scope, sequencing, budget, people). This is *code* architecture (module boundaries,
 tech choices). A project with a linked repo can have both; they answer different questions.
 
