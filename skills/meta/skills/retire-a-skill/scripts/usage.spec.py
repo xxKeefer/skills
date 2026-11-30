@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Tests for usage.py. Run: python3 usage.spec.py"""
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "usage.py")
+TODAY = "2026-11-30"
+
+
+class Usage(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.projects = os.path.join(self.dir, "projects")
+        self.root = os.path.join(self.dir, "repo")
+        self.store = os.path.join(self.dir, "usage.jsonl")
+        os.makedirs(os.path.join(self.projects, "p"))
+        self.n = 0
+
+    def tearDown(self):
+        shutil.rmtree(self.dir)
+
+    def skill(self, domain, name):
+        path = os.path.join(self.root, "skills", domain, "skills", name)
+        os.makedirs(path)
+        with open(os.path.join(path, "SKILL.md"), "w") as f:
+            f.write(f"---\nname: {name}\ndescription: x\n---\n")
+
+    def transcript(self, name, records):
+        with open(os.path.join(self.projects, "p", name), "w") as f:
+            for r in records:
+                f.write(json.dumps(r) + "\n")
+
+    def tool(self, ts, skill, sid="s1"):
+        self.n += 1
+        return {
+            "type": "assistant",
+            "timestamp": ts,
+            "sessionId": sid,
+            "uuid": f"u{self.n}",
+            "message": {
+                "content": [
+                    {"type": "tool_use", "id": f"toolu_{self.n}", "name": "Skill", "input": {"skill": skill}}
+                ]
+            },
+        }
+
+    def command(self, ts, skill, sid="s1"):
+        self.n += 1
+        return {
+            "type": "user",
+            "timestamp": ts,
+            "sessionId": sid,
+            "uuid": f"u{self.n}",
+            "message": {"content": f"<command-message>x</command-message>\n<command-name>/{skill}</command-name>"},
+        }
+
+    def run_tool(self, *extra):
+        return subprocess.run(
+            [
+                "python3",
+                "-I",
+                SCRIPT,
+                "--projects",
+                self.projects,
+                "--store",
+                self.store,
+                "--root",
+                self.root,
+                "--today",
+                TODAY,
+                *extra,
+            ],
+            capture_output=True,
+            text=True,
+            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+        )
+
+    def rows(self, r):
+        lines = r.stdout.splitlines()
+        header = lines[0].split("\t")
+        return {l.split("\t")[0]: dict(zip(header, l.split("\t"))) for l in lines[1:]}
+
+    def test_counts_tool_calls_and_typed_commands_under_the_bare_name(self):
+        self.skill("engineering", "plan")
+        self.transcript(
+            "a.jsonl",
+            [
+                self.tool("2026-11-20T01:00:00Z", "engineering:plan"),
+                self.tool("2026-11-21T01:00:00Z", "plan"),
+                self.command("2026-11-22T01:00:00Z", "engineering:plan"),
+            ],
+        )
+        r = self.run_tool()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        row = self.rows(r)["plan"]
+        self.assertEqual(row["all"], "3")
+        self.assertEqual(row["typed"], "1")
+        self.assertEqual(row["model"], "2")
+        self.assertEqual(row["domain"], "engineering")
+
+    def test_skill_with_no_use_is_listed_with_zero(self):
+        self.skill("engineering", "idle")
+        self.transcript("a.jsonl", [])
+        row = self.rows(self.run_tool())["idle"]
+        self.assertEqual(row["all"], "0")
+        self.assertEqual(row["last_used"], "-")
+        self.assertEqual(row["idle_days"], "-")
+
+    def test_built_in_commands_and_unknown_skills_are_ignored(self):
+        self.skill("engineering", "plan")
+        self.transcript("a.jsonl", [self.command("2026-11-20T01:00:00Z", "clear")])
+        self.assertEqual(list(self.rows(self.run_tool())), ["plan"])
+
+    def test_windows_split_current_and_previous(self):
+        self.skill("engineering", "plan")
+        self.transcript(
+            "a.jsonl",
+            [
+                self.tool("2026-11-25T00:00:00Z", "plan"),
+                self.tool("2026-11-01T00:00:00Z", "plan"),
+                self.tool("2026-10-15T00:00:00Z", "plan"),
+                self.tool("2026-09-01T00:00:00Z", "plan"),
+            ],
+        )
+        row = self.rows(self.run_tool("--days", "30"))["plan"]
+        self.assertEqual((row["cur"], row["prev"], row["all"]), ("2", "1", "4"))
+        self.assertEqual(row["last_used"], "2026-11-25")
+        self.assertEqual(row["idle_days"], "5")
+
+    def test_a_second_run_does_not_double_count(self):
+        self.skill("engineering", "plan")
+        self.transcript("a.jsonl", [self.tool("2026-11-25T00:00:00Z", "plan")])
+        self.run_tool()
+        row = self.rows(self.run_tool())["plan"]
+        self.assertEqual(row["all"], "1")
+        with open(self.store) as f:
+            self.assertEqual(len(f.read().splitlines()), 1)
+
+    def test_history_survives_when_the_transcript_is_deleted(self):
+        self.skill("engineering", "plan")
+        self.transcript("a.jsonl", [self.tool("2026-11-25T00:00:00Z", "plan")])
+        self.run_tool()
+        os.remove(os.path.join(self.projects, "p", "a.jsonl"))
+        self.transcript("b.jsonl", [self.tool("2026-11-26T00:00:00Z", "plan")])
+        row = self.rows(self.run_tool())["plan"]
+        self.assertEqual(row["all"], "2")
+
+    def test_rows_sort_least_used_first(self):
+        self.skill("engineering", "busy")
+        self.skill("engineering", "quiet")
+        self.transcript("a.jsonl", [self.tool("2026-11-25T00:00:00Z", "busy")])
+        names = [l.split("\t")[0] for l in self.run_tool().stdout.splitlines()[1:]]
+        self.assertEqual(names, ["quiet", "busy"])
+
+    def test_malformed_lines_are_skipped(self):
+        self.skill("engineering", "plan")
+        path = os.path.join(self.projects, "p", "a.jsonl")
+        with open(path, "w") as f:
+            f.write("not json\n")
+            f.write(json.dumps(self.tool("2026-11-25T00:00:00Z", "plan")) + "\n")
+        row = self.rows(self.run_tool())["plan"]
+        self.assertEqual(row["all"], "1")
+
+
+if __name__ == "__main__":
+    unittest.main()
