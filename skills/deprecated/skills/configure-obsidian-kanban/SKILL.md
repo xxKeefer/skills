@@ -2,6 +2,7 @@
 name: configure-obsidian-kanban
 description: Install and configure the obsidian-kanban plugin so the vault's boards match the projects board format.
 disable-model-invocation: true
+deprecated: 2026-11-30
 ---
 
 # Configure Obsidian Kanban
