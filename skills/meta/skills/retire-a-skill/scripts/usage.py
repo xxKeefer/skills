@@ -9,8 +9,9 @@ from pathlib import Path
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[5]
 COMMAND = re.compile(r"<command-name>/?([^<\s]+)</command-name>")
+READ_BY_PATH = re.compile(r"/((?:persona|principle)-[^/]+)/SKILL\.md$")
 KEEP_DAYS = 90
-COLUMNS = ["skill", "domain", "cur", "prev", "all", "typed", "model", "last_used", "idle_days"]
+COLUMNS = ["skill", "domain", "cur", "prev", "all", "typed", "model", "read", "last_used", "idle_days"]
 
 
 def bare(name):
@@ -44,6 +45,11 @@ def events_in(record):
                 skill = (block.get("input") or {}).get("skill")
                 if skill and block.get("id"):
                     yield {"id": block["id"], "ts": ts, "session": session, "skill": skill, "kind": "model"}
+            elif block.get("type") == "tool_use" and block.get("name") == "Read":
+                path = (block.get("input") or {}).get("file_path")
+                match = READ_BY_PATH.search(path) if isinstance(path, str) else None
+                if match and block.get("id"):
+                    yield {"id": block["id"], "ts": ts, "session": session, "skill": match.group(1), "kind": "read"}
 
 
 def read_store(path):
@@ -71,7 +77,7 @@ def ingest(projects, store, today):
         try:
             with open(path, errors="ignore") as f:
                 for line in f:
-                    if '"Skill"' not in line and "command-name" not in line:
+                    if '"Skill"' not in line and "command-name" not in line and "SKILL.md" not in line:
                         continue
                     try:
                         record = json.loads(line)
@@ -101,7 +107,7 @@ def repo_skills(root):
 
 
 def build_rows(skills, events, today, days):
-    stats = {name: {"cur": 0, "prev": 0, "all": 0, "typed": 0, "model": 0, "last": None} for name in skills}
+    stats = {name: {"cur": 0, "prev": 0, "all": 0, "typed": 0, "model": 0, "read": 0, "last": None} for name in skills}
     for event in events:
         name = bare(event["skill"])
         if name not in stats:
@@ -132,6 +138,7 @@ def build_rows(skills, events, today, days):
                 s["all"],
                 s["typed"],
                 s["model"],
+                s["read"],
                 last.isoformat() if last else "-",
                 (today - last).days if last else "-",
             ]
