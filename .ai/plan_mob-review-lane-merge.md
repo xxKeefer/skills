@@ -191,7 +191,7 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
   - Done: `persona-ui-input` exists, `/sad-path` links resolve, and C10 and C11 pass.
 - [x] **3.7. Merge vue-reactivity, tanstack, and bundle-size into persona-performance.** Seam: `persona-performance/SKILL.md`. Conditions: C10, C11.
   - Done: `persona-performance` exists, and C10 and C11 pass for its lanes.
-- [ ] **3.8. Merge integration-test and browser-e2e into one persona-integration-test.** Seam: `persona-integration-test/SKILL.md`. Conditions: C10, C11.
+- [x] **3.8. Merge integration-test and browser-e2e into one persona-integration-test.** Seam: `persona-integration-test/SKILL.md`. Conditions: C10, C11.
   - Done: one `persona-integration-test` covers both suites, `persona-browser-e2e` is gone, and C10 and C11 pass.
 - [ ] **3.9. Prove the merged panel.** Seam: `panel.spec.py` class `RealRepo`. Conditions: C10, C11.
   - Run the full `RealRepo` class. Count the lanes. Check each `persona-*` path that `/sad-path`, `/self-improve`, `/update-personas`, and `/visualise-pr` read. Change the README skill table, the engineering `CLAUDE.md` Personas section, and the plugin version to match.
@@ -288,5 +288,6 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 - 2026-12-02: step 3.6 done. `persona-ui-input` holds a 9.7 KB `SKILL.md` with a Guard line for each of its five sections, and each old lane body in `references/<old lane>.md`, with each rule number kept. Each old lane's other files, with its `fixtures.md` and `catalogue.md`, are in `references/<old lane>/`. The `/sad-path` lane table links `persona-ui-input/SKILL.md` and the new fixture and catalogue paths, and each of its links resolves. Each pointer to the old lanes names `persona-ui-input`, with a rule cited as `(value-display 2)`. `panel.py` now sorts lanes by folder name, because `persona-ui-input` sorted before `persona-ui`. `panel.spec.py` passes 31 tests.
 
 - 2026-12-02: step 3.7 done. `persona-performance` holds a 6.7 KB `SKILL.md` with a Guard line for each section, and vue-reactivity, tanstack, and bundle-size in `references/<old lane>.md`, with each rule number kept. The two `diff-signals.md` files are now `<lane>-diff-signals.md`, and the other reference files moved beside them. The bundle-size Out of section list keeps its pointer to the Step 1 `size:` line. The vue-reactivity category is now `vue-reactivity`, not `reactivity`. Each pointer to the old lanes names `persona-performance`, with the section in brackets, and `README.md` and `PANEL.md` have one row for the lane. `panel.spec.py` passes 31 tests.
+- 2026-12-02: step 3.8 done. `persona-integration-test` holds a 4.0 KB `SKILL.md` with a Guard line for each section, and integration-test and browser-e2e in `references/<old lane>.md`, with each rule number kept. `persona-browser-e2e` is gone, and each pointer to it names `persona-integration-test`. The C11 test skips the folder check for the old lane that keeps the new lane's name. A mutation check proved that C11 still goes red for browser-e2e. `panel.spec.py` passes 31 tests.
 
 - Decision log: decisions_mob-review-lane-merge.tsv
