@@ -186,7 +186,7 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 - [x] **3.5. Merge a11y, design-system, and i18n into persona-ui, with the copy rules.** Seam: `persona-ui/SKILL.md`. Conditions: C10, C11, C14.
   - Add a generic UI copy section: heading and button case follows the repo's sibling strings, and an error message says how to recover. A repo's house style goes in an addendum.
   - Done: `persona-ui` exists, C10 and C11 pass, and a run on a throwaway diff that adds an error message with no recovery step returns a finding. Proves M.
-- [ ] **3.6. Merge form-behaviour, text-input, value-display, url-state, and file-upload into persona-ui-input.** Seam: `persona-ui-input/SKILL.md`. Conditions: C10, C11.
+- [x] **3.6. Merge form-behaviour, text-input, value-display, url-state, and file-upload into persona-ui-input.** Seam: `persona-ui-input/SKILL.md`. Conditions: C10, C11.
   - Move each lane's `fixtures.md` and `catalogue.md` to `persona-ui-input/references/<old lane>/`. Change the `/sad-path` lane table to the new paths.
   - Done: `persona-ui-input` exists, `/sad-path` links resolve, and C10 and C11 pass.
 - [ ] **3.7. Merge vue-reactivity, tanstack, and bundle-size into persona-performance.** Seam: `persona-performance/SKILL.md`. Conditions: C10, C11.
@@ -284,5 +284,7 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 
 - 2026-12-02: step 3.5 merge done, C14 live check pending. `persona-ui` holds a 7.4 KB `SKILL.md` with a Guard line for each section, and a11y, design-system, and i18n in `references/<old lane>.md`, with each rule number kept. The three `diff-signals.md` files are now `<lane>-diff-signals.md`. The new copy section holds `copy 1` (heading and button case follows sibling strings) and `copy 2` (an error message says how to recover), and names the `docs/agents/personas/ui.md` addendum for house style. Each pointer to the old lanes names `persona-ui`. `panel.spec.py` passes 31 tests. The step stays open until a `persona-ui` run on a throwaway diff with an error message that has no recovery step returns a `copy 2` finding.
 - 2026-12-02: step 3.5 done. C14 passed: `panel.py` made `ui` a judge lane on a throwaway `.vue` diff that adds the error "Something went wrong." with no Retry control, and a `persona-ui` run at the mechanical reviewer role returned one `copy` Nit on that line, with a recovery step as its suggestion. Proves M.
+
+- 2026-12-02: step 3.6 done. `persona-ui-input` holds a 9.7 KB `SKILL.md` with a Guard line for each of its five sections, and each old lane body in `references/<old lane>.md`, with each rule number kept. Each old lane's other files, with its `fixtures.md` and `catalogue.md`, are in `references/<old lane>/`. The `/sad-path` lane table links `persona-ui-input/SKILL.md` and the new fixture and catalogue paths, and each of its links resolves. Each pointer to the old lanes names `persona-ui-input`, with a rule cited as `(value-display 2)`. `panel.py` now sorts lanes by folder name, because `persona-ui-input` sorted before `persona-ui`. `panel.spec.py` passes 31 tests.
 
 - Decision log: decisions_mob-review-lane-merge.tsv
