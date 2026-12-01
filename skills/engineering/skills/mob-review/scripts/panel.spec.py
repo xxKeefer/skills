@@ -201,6 +201,7 @@ REVIEWER_LANES = {"security", "production-protector", "structure", "skills", "ap
 MERGED = {
     "readability": ["comments", "naming", "typing"],
     "structure": ["code-quality", "architecture", "best-practice"],
+    "failure-paths": ["error-handling", "async-state", "resilience"],
 }
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(SKILLS)))
 PERSONA_NAME = re.compile(r"(?<![<\w-])persona-([a-z0-9]+(?:-[a-z0-9]+)*)")

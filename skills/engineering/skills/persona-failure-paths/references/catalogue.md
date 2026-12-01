@@ -1,4 +1,4 @@
-# persona-resilience catalogue: sessions, tabs, network and deploys
+# persona-failure-paths: resilience catalogue: sessions, tabs, network and deploys
 
 Scope: a Vue 3 and TypeScript single-page app (vue-router, TanStack Query, and Reka UI) under stress: session and auth changes mid-task, multiple tabs, browser storage, network conditions, stale bundles after a deploy, and cancelled requests.
 

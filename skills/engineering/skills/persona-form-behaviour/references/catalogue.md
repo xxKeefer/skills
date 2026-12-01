@@ -1184,5 +1184,5 @@ See IN-D3 (persona-text-input).
 - **Cause**: Eligibility and permission are checked only by the final create call or the last step's query.
 - **Test**: Use an account missing each prerequisite (no billing market, read-only role, no contract, suspended account) and start each order flow.
 - **Spot**: Permission or eligibility queries used only in the last step's component; a server 4xx on order create as the only check.
-- **Fix**: Check prerequisites and permission on wizard entry, and show the blocker before step 1 with a link to fix it. Map a 403 to "you don't have permission to …" and don't offer to sign in again, because that won't help (see RS-A4 (persona-resilience) and NV-Q1 (persona-url-state)).
+- **Fix**: Check prerequisites and permission on wizard entry, and show the blocker before step 1 with a link to fix it. Map a 403 to "you don't have permission to …" and don't offer to sign in again, because that won't help (see RS-A4 (persona-failure-paths) and NV-Q1 (persona-url-state)).
 - **Sources:** [Kaner et al.: Common Software Errors](https://web.archive.org/web/2015/http://www.testingeducation.org/BBST/testdesign/kaner_common_software_errors.pdf), [MDN: 403 Forbidden](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403)

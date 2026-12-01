@@ -89,14 +89,13 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-analytics` | Product event tracking: over-tracking, naming, and missing milestones |
 | `persona-api-integrity` | Frontend calls against the backend spec, handler, and permission checks |
 | `persona-api-spec` | OpenAPI spec and code drift |
-| `persona-async-state` | Races and stale async state |
 | `persona-browser-e2e` | A standalone browser E2E suite that runs against a real backend |
 | `persona-bundle-size` | Shipped bytes and load timing |
 | `persona-charts` | Chart data edge cases: empty, gappy, time zones, axes, tooltips |
 | `persona-correctness` | Logic errors that give a wrong result or a crash, each with a counterexample |
 | `persona-decisions-log` | Conformance with the project's recorded design decisions |
 | `persona-design-system` | Design tokens, reinvented components, CSS hygiene, long-value layout |
-| `persona-error-handling` | Swallowed failures, context-free throws, duplicate error handlers |
+| `persona-failure-paths` | Races and stale async state, swallowed and misrouted errors, and session expiry, network loss, other tabs, and deploys during a task |
 | `persona-file-upload` | File pickers, drop zones, and imports |
 | `persona-form-behaviour` | Enter, Escape, and submit, input bounds, and stale hidden fields |
 | `persona-github-actions` | Workflow security and best practice |
@@ -104,7 +103,6 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-integration-test` | Playwright and MSW integration tests |
 | `persona-production-protector` | Production blast radius: feature gates, defaults, one-way changes, rollback |
 | `persona-readability` | Comments, names with units, and type readability: casts, type gymnastics, and missing `readonly` |
-| `persona-resilience` | Session expiry, network loss, other tabs, and deploys during a task |
 | `persona-security` | XSS, tabnabbing, secrets, and sensitive data sent to logs |
 | `persona-shell` | Shell correctness: exit statuses, quoting, pipes, and signals |
 | `persona-structure` | Code quality, layering, and framework API currency: extraction, duplication, code smells, cross-layer coupling, and outdated APIs |

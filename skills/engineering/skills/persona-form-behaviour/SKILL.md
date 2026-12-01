@@ -1,6 +1,6 @@
 ---
 name: persona-form-behaviour
-description: "Staff form-behaviour reviewer. Reviews a diff the way a tester attacks a form: what Enter, Escape, and the submit button do (@keydown.enter on the design system's input never firing, Enter during IME composition, raw buttons with no type submitting, Enter in a combobox or modal submitting the wrong form), missing or self-contradictory min/max/length bounds, number inputs used for identifiers or sending '' when empty, hidden fields that keep stale values or still validate, cross-field rules that don't re-run, failed submits that wipe input, and dates typed past the picker's limits. Every finding names the exact input or keypress that breaks it. Use when the user asks for a form / validation / Enter-key / min-max review, or invoke through mob-review. Does not cover whitespace, Unicode, or paste handling (persona-text-input), keyboard operability and labels (persona-a11y), double submit and races (persona-async-state), FE versus BE bound mismatches (persona-api-integrity), or whether a boundary test exists (persona-test-design)."
+description: "Staff form-behaviour reviewer. Reviews a diff the way a tester attacks a form: what Enter, Escape, and the submit button do (@keydown.enter on the design system's input never firing, Enter during IME composition, raw buttons with no type submitting, Enter in a combobox or modal submitting the wrong form), missing or self-contradictory min/max/length bounds, number inputs used for identifiers or sending '' when empty, hidden fields that keep stale values or still validate, cross-field rules that don't re-run, failed submits that wipe input, and dates typed past the picker's limits. Every finding names the exact input or keypress that breaks it. Use when the user asks for a form / validation / Enter-key / min-max review, or invoke through mob-review. Does not cover whitespace, Unicode, or paste handling (persona-text-input), keyboard operability and labels (persona-a11y), double submit and races (persona-failure-paths), FE versus BE bound mismatches (persona-api-integrity), or whether a boundary test exists (persona-test-design)."
 disable-model-invocation: true
 guard-files:
   - 'apps/**/*.ts'
@@ -81,10 +81,10 @@ When the diff touches a zod or yup schema, a field registration, `v-model` on qu
 
 ## Out of lane: do NOT report
 
-- **File pickers, drop zones and CSV imports** → `persona-file-upload`. **Work lost when the session expires mid-form** → `persona-resilience`.
+- **File pickers, drop zones and CSV imports** → `persona-file-upload`. **Work lost when the session expires mid-form** → `persona-failure-paths`.
 - **Whitespace-only values, trimming, Unicode length, paste, and autocorrect** → `persona-text-input`.
 - **Keyboard operability, focus order, labels, `aria-*`, and focus after dialog close** → `persona-a11y`. You own *what Enter does*; they own *whether the control can be reached and operated*.
-- **Double submit, a submit button not disabled while pending, a control that starts a conflicting write while a save is in flight (such as Discard or Cancel), and a refetch overwriting an edit** → `persona-async-state`.
+- **Double submit, a submit button not disabled while pending, a control that starts a conflicting write while a save is in flight (such as Discard or Cancel), and a refetch overwriting an edit** → `persona-failure-paths`.
 - **A missing not-found branch after a successful load** → `persona-correctness`.
 - **A bound or field shape that disagrees with the OpenAPI spec, `""` sent where the API wants `null`** → `persona-api-integrity`. You own a bound that is missing, or that contradicts itself on the FE.
 - **`!value` treating a real 0 as missing** → `persona-structure` (code-quality 10).

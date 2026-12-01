@@ -75,7 +75,7 @@ When the diff parses or imports a CSV or other text file, read [references/csv-i
 - **CSV formula injection on export** → `persona-security` #8 (IN-H1). **An uploaded SVG or file content rendered through `v-html` or `innerHTML`** → `persona-security` #2. You own whether the upload accepts SVG; they own the sink.
 - **Validation message wording and how errors show in general** → `persona-form-behaviour`, `persona-i18n`. You own whether the file is checked at all.
 - **A drop zone or file input that can't be reached by keyboard or isn't announced** (UP-B6) → `persona-a11y`.
-- **Double submit, or an upload button not disabled while pending** → `persona-async-state`.
+- **Double submit, or an upload button not disabled while pending** → `persona-failure-paths`.
 - **Whether to use the design system's upload components or a custom input** → `persona-design-system`.
 - **Whether a test covers the file cases** → `persona-test-design`. You name the defect; they name the missing test.
 - Anything on an unchanged line.

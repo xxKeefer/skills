@@ -49,7 +49,7 @@ When the diff adds or changes a call to a `use*()` composable, read [references/
 
 ## Out of lane: do NOT report
 
-- **Timing bugs in async watchers** (a slow response overwriting a newer one, a route param re-read after `await`, a load firing before its second input is ready) → `persona-async-state`. You keep whether the watcher should exist and whether its sources are reactive.
+- **Timing bugs in async watchers** (a slow response overwriting a newer one, a route param re-read after `await`, a load firing before its second input is ready) → `persona-failure-paths`. You keep whether the watcher should exist and whether its sources are reactive.
 - "Use `defineModel`/`useTemplateRef`/`useId`/setup-store" as a newer API → `persona-structure`.
 - TanStack query reactivity (query keys, `MaybeRef` query args) → `persona-tanstack`.
 - General extraction/immutability/`let`-vs-`const` → `persona-structure`.

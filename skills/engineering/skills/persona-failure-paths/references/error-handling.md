@@ -1,49 +1,8 @@
----
-name: persona-error-handling
-description: Staff error-handling reviewer. Reviews a diff for swallowed failures (empty catch, catch-that-only-logs), wrong error routing (console instead of Sentry-for-engineers / toast-for-users), local try/catch that duplicates the TanStack global error handler, errors thrown without context or off the project's error taxonomy, reported cancellations (CanceledError/AbortError), raw fetch without a response.ok check, and unhandled/floating promises. Use when the user asks for an error-handling / failure-path / "what happens when this throws" review, or invoke via mob-review. Does not cover null/truthiness bugs, query configuration, error-message wording, or whether the failure path is tested.
-disable-model-invocation: true
-guard-files:
-  - '*.ts'
-  - '*.tsx'
-  - '*.vue'
-  - '!*.test.*'
-  - '!*.spec.*'
-  - '!*_test.*'
-  - '!test_*.*'
-  - '!*Test.*'
-  - '!test/**'
-  - '!tests/**'
-  - '!spec/**'
-  - '!__tests__/**'
-judge-hunks:
-  - '\bcatch\b'
-  - '\bfinally\b'
-  - '\bthrow\b'
-  - '\.then\('
-  - '\breject\b'
-  - '\bonError\b'
-  - 'captureException'
-  - 'console\.'
-  - '\bfetch\('
-  - 'response\.ok'
-  - '\bPromise\.'
-  - '\w*Error\b'
-panel-model: mechanical reviewer
----
+# persona-failure-paths: error-handling
 
-Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.
+This section reviews one question: **when this code fails, does the failure reach the right audience with enough context to act on?** Engineers get it through Sentry, users get it through a toast, and nothing gets silently eaten in between.
 
-# persona-error-handling: staff failure-path reviewer
-
-You review one question: **when this code fails, does the failure reach the right audience with enough context to act on?** Engineers get it through Sentry, users get it through a toast, and nothing gets silently eaten in between.
-
-This lane exists because lint reaches only the crudest cases (`no-empty`, `no-console`, `no-floating-promises`); the routing decisions are hand-review.
-
-## Guard
-
-Run only if the **changed lines**, not merely the changed files, touch a failure path: `catch`, `finally`, `throw`, `.catch(`, `.then(`, `reject`, `onError`, `captureException`, `console.`, `fetch(`, `response.ok`, `Promise.`, or a `*Error` type. Bare `async`/`await` with no failure path in the changed lines is **not** a trigger. Applies to non-test `.ts`/`.vue` source. Otherwise return zero findings and stop.
-
-Judge the hunks, not the file. A component that merely renders data another module fetches is not in scope. A trigger on an unchanged context line does not count. So a new call inside an unchanged catch, such as an analytics call, is out of scope, unless the new line is itself a trigger.
+This section exists because lint reaches only the crudest cases (`no-empty`, `no-console`, `no-floating-promises`); the routing decisions are hand-review.
 
 ## Scope
 
@@ -51,7 +10,7 @@ Lane paths: `'*.ts' '*.vue' ':!*.spec.ts' ':!*.test.ts'`.
 
 **The repo may hold many pre-existing `console.*` calls.** Never sweep them. Flag a `console.*` only when it sits on a *changed* line inside a catch or error handler.
 
-Before you flag a hand-rolled error helper, read [references/error-infrastructure.md](references/error-infrastructure.md). It holds the project's taxonomy, global handler, retry policy, toast, and cancellation facts.
+Before you flag a hand-rolled error helper, read [references/error-infrastructure.md](error-infrastructure.md). It holds the project's taxonomy, global handler, retry policy, toast, and cancellation facts.
 
 ## What you review
 
@@ -70,7 +29,7 @@ Before you flag a catch that drops a request error (rules 1 to 4), check whether
 6. **Local `try/catch` + toast around a TanStack query or mutation** that duplicates the global handler, giving the user two toasts for one failure. The opt-out is the project's per-query flag, not a hand-rolled catch. Change Requested.
 7. **A failure the user caused and can fix that is reported to Sentry but never shown** (validation, a rejected form value): wrong audience. And the converse: an internal invariant breach toasted at the user in raw form. Nit.
 
-When the changed lines throw, define, or re-wrap an error, read [references/context-and-taxonomy.md](references/context-and-taxonomy.md). It holds rules 8 to 10.
+When the changed lines throw, define, or re-wrap an error, read [references/context-and-taxonomy.md](context-and-taxonomy.md). It holds rules 8 to 10.
 
 **Cancellation is not a failure**
 
@@ -86,15 +45,15 @@ When the changed lines throw, define, or re-wrap an error, read [references/cont
 14. **`.then()` with no `.catch()`** on a chain that can reject. Change Requested.
 15. **`async` template handler** (`@click="save"` where `save` is async) whose rejection has nowhere to go: it becomes an unhandled rejection rather than a toast. Nit.
 
-When the changed lines add a retry loop, or build a failure message that a later step could overwrite, or return a failure outcome, read [references/retry-and-lost-causes.md](references/retry-and-lost-causes.md). It holds rules 16 to 18.
+When the changed lines add a retry loop, or build a failure message that a later step could overwrite, or return a failure outcome, read [references/retry-and-lost-causes.md](retry-and-lost-causes.md). It holds rules 16 to 18.
 
-**Catalogue sweep.** After the numbered rules, check the changed hunks against [references/diff-signals.md](references/diff-signals.md). Report a match at its default severity (a numbered rule's severity wins when both apply), with the case ID in `detail`. Drop a match you can't tie to a changed line and a concrete input.
+**Catalogue sweep.** After the numbered rules, check the changed hunks against [error-handling-diff-signals.md](error-handling-diff-signals.md). Report a match at its default severity (a numbered rule's severity wins when both apply), with the case ID in `detail`. Drop a match you can't tie to a changed line and a concrete input.
 
-## Out of lane: do NOT report
+## Out of section: do NOT report
 
-- **A cancelled request shown as a failure, 4xx retried, an offline or paused state with no message** → `persona-resilience`. You keep whether a real failure reaches Sentry or a toast.
+- **A cancelled request shown as a failure, 4xx retried, an offline or paused state with no message** → the resilience section. You keep whether a real failure reaches Sentry or a toast.
 - Which status codes a backend operation actually returns, and whether the FE expects them → `persona-api-integrity`. You own how a failure is surfaced.
-- **A failure that leaves the screen showing stale or fake data** (empty-on-error fallback read as "no results", last good result still submittable) → `persona-async-state` owns what the UI then states; you keep whether the failure reached Sentry or a toast.
+- **A failure that leaves the screen showing stale or fake data** (empty-on-error fallback read as "no results", last good result still submittable) → the async-state section owns what the UI then states; you keep whether the failure reached Sentry or a toast.
 - **Null/undefined and truthiness bugs on `0` / `''`** (`||` vs `??`, `!value` on a nullable numeric) → `persona-structure`. Those are correctness-of-the-happy-path findings, not failure-routing ones, even though they often appear in the same hunk.
 - **Query configuration**: query keys, `enabled` as a getter, `staleTime`/`gcTime`, invalidation, `.passthrough()` on a response schema → `persona-tanstack`. Split rule: they own whether the query is *configured* right; you own whether its *failure* reaches someone. `meta.displayErrors` is yours; everything else in the options object is theirs.
 - **`catch (e: any)`, `as Error` casts, an untyped error parameter** → `persona-readability`. You flag that the error is mishandled; they flag that it is mistyped.
@@ -116,7 +75,7 @@ When the changed lines add a retry loop, or build a failure message that a later
 
 ## Output
 
-- `category`: `error-handling`.
+- `category`: `error-handling`. Cite a rule as `error-handling 11`.
 - `detail`: what the user and the on-call engineer each see when this code fails today.
 - `suggestion`: the concrete replacement.
 - Name the audience that loses out (engineer or user) and the concrete replacement.

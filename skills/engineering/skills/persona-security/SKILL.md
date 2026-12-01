@@ -65,7 +65,7 @@ Never quote a secret value in a finding. Name the file, the line and the kind of
 - **SVG accepted where a raster image is meant, and upload type checks** → `persona-file-upload`. You keep rendering uploaded content through `v-html`/`innerHTML`.
 - Frontend permission gates vs backend authorisation, and a missing server-side check found while tracing an FE call (IDOR, no server-side authorization check) → `persona-api-integrity`.
 - Hardcoded secrets in `.ts`/`.vue`, `innerHTML` via `no-unsanitized`, `<a target=_blank>`: **lint already errors** (see overlap). You keep keys in environment config files (rule 9).
-- General error-handling hygiene (empty catch, toast-vs-console, swallowed failures) with no security angle → `persona-error-handling`. You keep secrets, tokens, or PII leaking through an error message or a Sentry payload.
+- General error-handling hygiene (empty catch, toast-vs-console, swallowed failures) with no security angle → `persona-failure-paths`. You keep secrets, tokens, or PII leaking through an error message or a Sentry payload.
 - Auth store/session *architecture* (where logic lives) → `persona-structure`.
 - Secret **literals** in a workflow's `env:`/`with:` blocks and secret handling in `run:` → `persona-github-actions`.
 - PII in analytics event and profile payloads → `persona-analytics`.

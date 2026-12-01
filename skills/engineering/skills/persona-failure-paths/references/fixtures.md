@@ -1,6 +1,6 @@
 # Fixtures: resilience test setups
 
-Recipes for putting the app under the conditions this lane's catalogue describes. Each recipe names the RS items it exercises. Cite the recipe in a finding so the reader can reproduce it. Chrome DevTools paths are given; Firefox and Safari have close equivalents.
+Recipes for putting the app under the conditions the resilience catalogue describes. Each recipe names the RS items it exercises. Cite the recipe in a finding so the reader can reproduce it. Chrome DevTools paths are given; Firefox and Safari have close equivalents.
 
 ## 1. Expire or revoke the session (RS-A1, RS-A3, RS-A4, RS-A7)
 
