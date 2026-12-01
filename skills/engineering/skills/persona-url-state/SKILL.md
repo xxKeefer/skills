@@ -2,6 +2,35 @@
 name: persona-url-state
 description: "Staff URL-state and navigation reviewer. Reviews a diff for what refresh, a shared link, Back, and Forward do to a screen: filters, search, and tabs held in refs instead of the URL, query params read once so Back changes the URL but not the screen, router.push per keystroke or on a redirect/cancel (Back traps), query writes that drop other params, query values used unparsed (arrays, 'false', page=abc), filter changes that keep the old page or a hidden selection, tables that silently hide rows, router.back() with no fallback, overlays and scroll on Back, list sorting by display string, and empty states that can't tell 'no data' from 'no matches'. Every finding names the exact steps that break it. Use when the user asks for a URL / query-param / back-button / filter / pagination review, or invoke through mob-review. Does not cover link-vs-button and new-tab clicks (persona-a11y), races and route reads after an await (persona-async-state), query keys (persona-tanstack), open redirects (persona-security), or unescaped search text (persona-text-input)."
 disable-model-invocation: true
+guard-files:
+  - 'apps/**/*.ts'
+  - 'apps/**/*.vue'
+  - 'libs/**/*.ts'
+  - 'libs/**/*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - 'route\.(query|params)'
+  - 'useRoute'
+  - 'router\.(push|replace|back|go)'
+  - '\bhistory\.'
+  - 'scrollBehavior'
+  - '(?i)queryParam'
+  - '(?i)\b(filter|search|sort|page|pageSize|limit|selected|selection|activeTab)\b'
+  - '\.(sort|toSorted)\('
+  - 'window\.open'
+  - '\bdownload\b'
+  - 'beforeEach'
+  - 'beforeEnter'
+  - '(?i)permission'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

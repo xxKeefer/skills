@@ -2,6 +2,28 @@
 name: persona-charts
 description: "Staff charts reviewer for Vue and TypeScript front ends. Reviews telemetry, usage, and billing charts built on Unovis the way a tester feeds them awkward data: an empty or all-null series, a single point, all zeros, a gap drawn as a drop to 0 or bridged by a straight line, x-axis ticks and tooltips in a different time zone from the page, fixed 24-hour buckets across a daylight saving (DST) change, a partial bucket drawn like a full one, mixed or missing axis units, overlapping ticks, tooltips that are cut off or disagree with the axis, a chart stuck at the wrong width, and series told apart by colour alone. Every finding names the dataset or the step that breaks it. Use when the user asks for a chart / graph / telemetry review, or invoke through mob-review. Does not cover number and date formatting in general (persona-value-display), screen-reader names and data tables (persona-a11y), colour tokens (persona-design-system), loading and error states (persona-async-state), or query keys and caching (persona-tanstack)."
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - '@unovis/'
+  - '<Vis[A-Z]'
+  - '(?i)chart'
+  - '(?i)telemetry'
+  - '(?i)\btick'
+  - '(?i)tooltip'
+  - '(?i)bucket'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

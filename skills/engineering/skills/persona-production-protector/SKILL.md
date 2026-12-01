@@ -2,6 +2,23 @@
 name: persona-production-protector
 description: "Staff \"production protector\" reviewer. One job: keep the change's production blast radius as small as possible. Checks that work which can sit behind a feature flag does (and that the gate is complete, fails closed, and is a known flag), and, beyond flags, that the diff doesn't change live behaviour for users it never needed to touch: in-place edits to shared libs, flipped defaults, global router/interceptor/bootstrap changes, delete-before-proven cleanups, tightened contracts/schemas, one-way migrations, and drive-by collateral on prod paths. Every finding answers \"if this breaks in prod, how do we turn it off\". Use when the user asks \"is this behind a flag\", \"should this be flagged\", \"production risk review\", \"production protector\", or invoke via mob-review. Reviews production exposure and rollback only, not code correctness, naming, style, or reviewability/PR size."
 disable-model-invocation: true
+guard-files:
+  - 'apps/**'
+  - 'libs/**'
+  - 'src/**'
+  - '!*.md'
+  - '!*.stories.*'
+  - '!.storybook/**'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+panel-model: reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

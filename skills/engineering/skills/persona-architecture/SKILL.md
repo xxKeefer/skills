@@ -2,6 +2,20 @@
 name: persona-architecture
 description: "Staff architecture & layering reviewer for frontend apps and shared libraries. Reviews a diff for cross-layer coupling and responsibility placement: business/side-effect logic living in a Vue page or shared shell that belongs in a composable/store/service, shared infrastructure (application frame, layout, router) hardcoding knowledge of specific pages/features, fragile extensibility patterns, and boundaries crossed the wrong way. Use when the user asks for an architecture/layering/coupling review, or invoke via mob-review. Reviews layer boundaries only, not local extraction, naming, or framework-API currency."
 disable-model-invocation: true
+guard-files:
+  - 'src/**/*.ts'
+  - 'src/**/*.tsx'
+  - 'src/**/*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+panel-model: reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

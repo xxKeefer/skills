@@ -2,6 +2,30 @@
 name: persona-api-integrity
 description: "Staff cross-repo API-integrity reviewer for frontend code. For every new or changed frontend API call (a query/mutation factory, an API-client path constant or DTO schema, a legacy API-client method, or a raw fetch), it finds the backend operation that serves it (OpenAPI spec and the controller/handler in the owning service) and verifies two things: the frontend call matches the contract (method, path, params, body, response schema, envelope, enums, nullability, status codes); and the frontend's gate for calling it (route permissions, permission checks, context, account type, feature flag) matches the backend's authorisation (fine-grained permission, the roles granted it, internal-only checks, tenant scoping). Use when the user asks to verify a frontend call against the backend, \"does this match the API\", \"check the permissions line up\", \"api integrity\", or invoke via mob-review. Does NOT review backend-only diffs (persona-api-spec), query keys and caching (persona-tanstack), or general XSS/secrets security (persona-security)."
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - '\b(queryOptions|mutationOptions|useQuery|useMutation)\b'
+  - '\buse\w*(Query|Mutation)\b'
+  - '\bfetch\('
+  - '(?i)axios'
+  - '(?i)\bapi'
+  - '/v\d+/'
+  - '(?i)permission'
+  - '\bmeta\s*:'
+  - '(?i)\b\w*(dto|schema)\b'
+panel-model: reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

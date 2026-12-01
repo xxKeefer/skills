@@ -2,6 +2,39 @@
 name: persona-form-behaviour
 description: "Staff form-behaviour reviewer. Reviews a diff the way a tester attacks a form: what Enter, Escape, and the submit button do (@keydown.enter on the design system's input never firing, Enter during IME composition, raw buttons with no type submitting, Enter in a combobox or modal submitting the wrong form), missing or self-contradictory min/max/length bounds, number inputs used for identifiers or sending '' when empty, hidden fields that keep stale values or still validate, cross-field rules that don't re-run, failed submits that wipe input, and dates typed past the picker's limits. Every finding names the exact input or keypress that breaks it. Use when the user asks for a form / validation / Enter-key / min-max review, or invoke through mob-review. Does not cover whitespace, Unicode, or paste handling (persona-text-input), keyboard operability and labels (persona-a11y), double submit and races (persona-async-state), FE versus BE bound mismatches (persona-api-integrity), or whether a boundary test exists (persona-test-design)."
 disable-model-invocation: true
+guard-files:
+  - 'apps/**/*.ts'
+  - 'apps/**/*.vue'
+  - 'libs/**/*.ts'
+  - 'libs/**/*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - '<input'
+  - '<textarea'
+  - '<select'
+  - '<\w*(Input|Field|Form|Select|Picker|Combobox|Dialog|Modal)\b'
+  - '\b(min|max|maxlength|step)\b'
+  - 'type="number"'
+  - 'v-model\.number'
+  - '\.(min|max|length|refine|superRefine|when|required|optional)\('
+  - 'z\.coerce\.'
+  - '\buse(Field|Form)\b'
+  - 'initialValues'
+  - '@keydown'
+  - '@keyup'
+  - '@submit'
+  - 'handleSubmit'
+  - '<button'
+  - 'beforeEnter'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

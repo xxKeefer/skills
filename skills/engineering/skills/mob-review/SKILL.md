@@ -54,13 +54,14 @@ cat "$SCRATCH/files.txt"
 
 The path holds the branch and the SHA, so a run after a fix commit never reads a stale patch.
 
-Measure the size of the diff. `$SKILL_DIR` is the base directory of this skill:
+Pick the panel and measure the size of the diff. `$SKILL_DIR` is the base directory of this skill:
 
 ```bash
-python3 "$SKILL_DIR/scripts/panel.py" "$SCRATCH/files.txt" "$SCRATCH/diff.patch"
+python3 "$SKILL_DIR/scripts/panel.py" "$SCRATCH/files.txt" "$SCRATCH/diff.patch" > "$SCRATCH/panel.txt"
+cat "$SCRATCH/panel.txt"
 ```
 
-Keep its `size:` line for the report. The count holds test lines, and leaves out lockfiles,
+Step 2 reads its lane lines. Keep its `size:` line for the report. The count holds test lines, and leaves out lockfiles,
 generated files, and snapshots. No subagent sizes the diff. When the line says `over limit`, read
 `git diff --stat --merge-base "$BASE" HEAD` and the commit subjects, and write two lines for the
 report:
@@ -96,13 +97,21 @@ git log --format='%ae' $(git merge-base "$BASE" HEAD)..HEAD | sort -u   # branch
 
 ## Step 2: Select in-scope personas
 
-Read [`PANEL.md`](PANEL.md), and match the changed-file list against its Guard column. Only launch personas whose guard matches. When the caller names the lanes, launch only those, and mark each other lane `skipped (not named by the caller)`. Note which personas you skipped and why (shown in the final table).
+Each persona holds its guard in its frontmatter: `guard-files` (globs over the changed files, where a leading `!` excludes), `judge-hunks` (regexes over the added and removed lines), and `panel-model` (its role). `panel.py` applied them in Step 1. Act on each line of `$SCRATCH/panel.txt`:
+
+- `launch <lane> <role>`: launch `persona-<lane>`.
+- `judge <lane> <role> <pattern>`: read the Guard section of `persona-<lane>`, and grep the changed lines of `diff.patch` for its condition. Launch the lane when the condition holds, or when you are in doubt. Else mark it `skipped (<the reason>)`.
+- `skip <lane> <reason>`: mark it `skipped (<reason>)`.
+
+The persona's own Guard is the last check. A launched lane whose Guard is false returns `inScope: false`.
+
+When the caller names the lanes, launch only those, and mark each other lane `skipped (not named by the caller)`. Note which personas you skipped and why (shown in the final table).
 
 ## Step 3: Spawn the in-scope personas in parallel
 
 Launch **one subagent per in-scope persona, all in a single message** (multiple `Agent` tool calls) so they run concurrently. Use the `general-purpose` agent type. The harness runs at most 20 subagents at once and refuses the rest; when the panel exceeds that, launch the overflow as the first reports come back.
 
-**Role per persona.** Set the `model` of each `Agent` call to the model of the persona's role in the `models` block of `~/.claude/AGENTS.md`, as the Model section of [`PANEL.md`](PANEL.md) says. With no `models` block, leave `model` unset, so that the session model runs.
+**Role per persona.** Set the `model` of each `Agent` call to the model of the role on its `panel.txt` line, from the `models` block of `~/.claude/AGENTS.md`. With no `models` block, leave `model` unset, so that the session model runs.
 
 Ticket context in the brief is fine. Pass an author's claim about behaviour only as something to verify, or leave it out. A persona that takes it as fact skips its check.
 

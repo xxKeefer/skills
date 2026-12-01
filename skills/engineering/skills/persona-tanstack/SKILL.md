@@ -2,6 +2,19 @@
 name: persona-tanstack
 description: Staff TanStack Query / data-fetching reviewer. Reviews a diff for query-key correctness, cache invalidation bugs, staleTime/gcTime misuse, reactivity of query args, mutation invalidation, optimistic-update safety, and API-client usage in queryFns. Use when the user asks for a TanStack/vue-query/data-fetching/caching review, or invoke via mob-review. Stays in the data-fetching lane only.
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.vue'
+judge-hunks:
+  - '@tanstack/'
+  - '\buse\w*(Query|Queries|Mutation)\b'
+  - '\b(query|mutation)Options\b'
+  - 'invalidateQueries'
+  - 'setQueryData'
+  - '\bquery(Fn|Key)\b'
+  - '\bapi\w*\.'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

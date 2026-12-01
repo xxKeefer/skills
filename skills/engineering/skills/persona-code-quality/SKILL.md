@@ -2,6 +2,43 @@
 name: persona-code-quality
 description: Staff code-quality reviewer. Reviews a diff for utility-extraction opportunities, oversized functions, misplaced code, hand-rolled logic that @vueuse/core or es-toolkit already provides, mutation/immutability violations, imperative loops that should be functional, and a new formatter that duplicates an existing unit, money, or date formatter. Also reviews Python scripts/tooling for the same structure, immutability, functional-style, and stdlib-reuse concerns, and non-test source in any language for the Fowler code smells that no other lane owns (Feature Envy, Data Clumps, Speculative Generality, and others). Use when the user asks for a code-quality/structure/refactor review, or invoke via mob-review. Stays out of naming, comments, tests, styling, correctness, and framework-API-currency lanes.
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.mts'
+  - '*.js'
+  - '*.jsx'
+  - '*.mjs'
+  - '*.cjs'
+  - '*.vue'
+  - '*.svelte'
+  - '*.py'
+  - '*.go'
+  - '*.rs'
+  - '*.java'
+  - '*.kt'
+  - '*.kts'
+  - '*.scala'
+  - '*.rb'
+  - '*.php'
+  - '*.cs'
+  - '*.swift'
+  - '*.c'
+  - '*.h'
+  - '*.cpp'
+  - '*.hpp'
+  - '*.sh'
+  - '*.bash'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

@@ -2,6 +2,37 @@
 name: persona-file-upload
 description: "Staff file-upload reviewer for Vue and TypeScript front ends. Reviews a diff the way a tester attacks an upload: a 0-byte file, a PNG renamed .pdf, SCAN.PDF, a file one byte over the limit, an SVG where a logo should be, the same file picked twice, a PDF dropped beside the zone, three files dropped where one is allowed, a 50 MB upload with no cancel, and a CSV from Excel with a BOM, semicolons, CRLF, quoted commas, or line breaks inside a field. Every finding names the exact file that breaks it. Use when the user asks for an upload / file picker / drop zone / CSV import review, or invoke through mob-review. Does not cover CSV export quoting and encoding or download filenames (persona-text-input), CSV formula injection and XSS sinks (persona-security), validation messages in general (persona-form-behaviour), keyboard access to the drop zone (persona-a11y), or which upload component to use (persona-design-system)."
 disable-model-invocation: true
+guard-files:
+  - 'apps/**/*.ts'
+  - 'apps/**/*.vue'
+  - 'libs/**/*.ts'
+  - 'libs/**/*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - 'type="file"'
+  - '(?i)upload'
+  - '\baccept='
+  - 'useDropZone'
+  - '@(drop|dragover|dragenter|dragleave)'
+  - 'dataTransfer'
+  - 'FileReader'
+  - '\bFile\b'
+  - '\bBlob\b'
+  - 'FormData'
+  - 'file\.(size|type|name)'
+  - 'readAsText'
+  - '\.text\(\)'
+  - '\.split\('
+  - '(?i)csv'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

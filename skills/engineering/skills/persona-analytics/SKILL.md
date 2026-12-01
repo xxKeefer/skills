@@ -2,6 +2,31 @@
 name: persona-analytics
 description: "Staff product-analytics reviewer for frontends that send events through an analytics wrapper (PostHog today). Reviews a diff for over-tracking (events a backend database already answers, per-keystroke/per-render volume, duplicates of the wrapper's page views or an existing navigation-tracking call, high-cardinality or free-text properties, PII or identity passed by hand around the consent gate, untyped capture calls or direct `posthog.*` in new code, steps outside the project's event vocabulary), event-name conventions (literal snake_case `<domain>_...` names, no variable segments, reserved `_progress`/`_settled`/`_click` suffixes, no renames that split a metric, no duplicate of a live PostHog event), and under-tracking (a new user-facing flow, wizard, redesign or experiment that ships with no milestone for the behaviour only the browser can see: entry point, drop-off step, abandon reason, cancel, experience switch, client-side validation failure). Also checks flow-tracking lifecycles (start/step/complete/abandon on every exit path) and that each new event is asserted in a test. Use when the user asks \"analytics review\", \"are we tracking this\", \"is this over-tracked\", \"check the events\", \"event tracking review\", or invoke via mob-review. Does not own flag-gate side effects (production-protector), secrets/PII to Sentry or console (security), code identifier naming (naming), or general test quality (vitest)."
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - '(?i)posthog'
+  - '(?i)analytics'
+  - '\btrack\w*\('
+  - '\bcapture\('
+  - 'definePage'
+  - '(?i)(wizard|stepper)'
+  - 'Dialog|Modal'
+  - 'useMutation'
+  - '(?i)(checkout|signup|order|billing)'
+  - '(?i)\bflag'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

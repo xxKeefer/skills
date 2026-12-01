@@ -2,6 +2,35 @@
 name: persona-text-input
 description: "Staff text-input reviewer. Reviews a diff for what happens to the characters a user types or pastes: whitespace-only values passing required, trim applied to passwords, over-strict name/email/key validators that reject real input, comparisons that ignore case/whitespace/Unicode normalisation, autocapitalise and smart quotes mangling keys and CIDRs, length counted in UTF-16 units and slice() splitting emoji, user text put into URLs, regexes, or search queries unescaped, bidi text flipping a sentence, IME composition firing search, input masks that break paste or move the caret, and CSV quoting and encoding. Every finding names the exact string that breaks it. Use when the user asks for an input-handling / special-characters / Unicode / paste review, or invoke via mob-review. Does not cover Enter/submit and min/max bounds (persona-form-behaviour), v-html or CSV formula injection (persona-security), or copy (persona-i18n)."
 disable-model-invocation: true
+guard-files:
+  - 'apps/**/*.ts'
+  - 'apps/**/*.vue'
+  - 'libs/**/*.ts'
+  - 'libs/**/*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - 'z\.string\('
+  - '\bstring\(\)'
+  - '\.(trim|regex|email|normalize|toLowerCase|toUpperCase|slice|substring)\('
+  - '\.length\b'
+  - 'v-model\.trim'
+  - '@(input|paste|compositionstart|compositionend)'
+  - '\b(autocapitalize|autocorrect|spellcheck|inputmode|autocomplete)\b'
+  - 'encodeURIComponent'
+  - 'new RegExp\('
+  - ':href'
+  - '(?i)csv'
+  - '(?i)\b(ip|cidr|mac|asn)\b'
+  - '(?i)mask'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

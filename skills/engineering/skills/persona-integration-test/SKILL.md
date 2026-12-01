@@ -2,6 +2,9 @@
 name: persona-integration-test
 description: Staff integration-test reviewer for frontend apps (Playwright + MSW). Reviews changed e2e tests for hard waits, non-retrying assertions, brittle selectors, MSW handler-reset/isolation problems, weakened safety nets, test interdependence, and page-object/fixture bypass. Use when the user asks for an integration/e2e/Playwright/MSW review, or invoke via mob-review. Reviews integration tests only. Not Vitest unit tests.
 disable-model-invocation: true
+guard-files:
+  - 'apps/*/tests/integration/**'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

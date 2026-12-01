@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """Tests for panel.py. Run: python3 panel.spec.py"""
 import os
+import re
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
-SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "panel.py")
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPT = os.path.join(HERE, "panel.py")
+SKILLS = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import panel  # noqa: E402
 
 
 def file_diff(path, added=0, removed=0, context=0):
@@ -70,6 +77,173 @@ class Size(unittest.TestCase):
 
     def test_empty_patch_is_zero_lines(self):
         self.assertEqual(self.panel(""), ["size: 0 changed lines"])
+
+
+def persona(keys):
+    lines = ["---", "name: persona-x", "description: A lane.", "disable-model-invocation: true"]
+    for key, value in keys.items():
+        if isinstance(value, list):
+            lines.append(f"{key}:")
+            lines += [f"  - '{item}'" for item in value]
+        else:
+            lines.append(f"{key}: {value}")
+    return "\n".join(lines + ["---", "", "Body.", ""])
+
+
+class Lanes(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.dir, "skills", "mob-review", "scripts"))
+        self.script = os.path.join(self.dir, "skills", "mob-review", "scripts", "panel.py")
+        shutil.copy(SCRIPT, self.script)
+
+    def lane(self, name, **keys):
+        folder = os.path.join(self.dir, "skills", f"persona-{name}")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "SKILL.md"), "w") as f:
+            f.write(persona({k.replace("_", "-"): v for k, v in keys.items()}))
+
+    def panel(self, files, *diffs):
+        patch = os.path.join(self.dir, "diff.patch")
+        listing = os.path.join(self.dir, "files.txt")
+        with open(patch, "w") as f:
+            f.write("".join(diffs))
+        with open(listing, "w") as f:
+            f.write("".join(p + "\n" for p in files))
+        r = subprocess.run(["python3", self.script, listing, patch], capture_output=True, text=True,
+                           env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return [line for line in r.stdout.splitlines() if not line.startswith("size:")]
+
+    # C4
+    def test_an_include_glob_launches_the_lane(self):
+        self.lane("ui", guard_files=["*.vue"])
+        self.assertEqual(self.panel(["src/a/b.vue"]), ["launch ui mechanical reviewer"])
+
+    def test_a_double_star_glob_matches_any_depth(self):
+        self.lane("e2e", guard_files=["apps/**/*.ts"])
+        self.assertEqual(self.panel(["apps/x.ts"]), ["launch e2e mechanical reviewer"])
+        self.assertEqual(self.panel(["apps/a/b/c.ts"]), ["launch e2e mechanical reviewer"])
+
+    def test_a_glob_matches_a_tail_of_the_path(self):
+        self.lane("tests", guard_files=["tests/**"])
+        self.assertEqual(self.panel(["apps/web/tests/a.ts"]), ["launch tests mechanical reviewer"])
+
+    def test_a_single_star_does_not_cross_a_folder(self):
+        self.lane("hooks", guard_files=["use*.ts"])
+        self.assertEqual(self.panel(["src/users/list.ts"]), ["skip hooks no file matches"])
+
+    def test_a_bang_glob_excludes_a_test_file(self):
+        self.lane("code", guard_files=["*.ts", "!*.spec.*"])
+        self.assertEqual(self.panel(["src/a.spec.ts"]), ["skip code no file matches"])
+        self.assertEqual(self.panel(["src/a.spec.ts", "src/a.ts"]), ["launch code mechanical reviewer"])
+
+    def test_no_matching_file_skips_the_lane(self):
+        self.lane("ui", guard_files=["*.vue"])
+        self.assertEqual(self.panel(["README.md"]), ["skip ui no file matches"])
+
+    # C5
+    def test_judge_hunks_matches_an_added_line(self):
+        self.lane("errors", guard_files=["*.ts"], judge_hunks=["\\bcatch\\b"])
+        diff = file_diff("src/a.ts", added=1).replace("+new", "+} catch (e) {")
+        self.assertEqual(self.panel(["src/a.ts"], diff), ["judge errors mechanical reviewer \\bcatch\\b"])
+
+    def test_judge_hunks_matches_a_removed_line(self):
+        self.lane("errors", guard_files=["*.ts"], judge_hunks=["catch"])
+        diff = file_diff("src/a.ts", removed=1).replace("-old", "-} catch (e) {")
+        self.assertEqual(self.panel(["src/a.ts"], diff), ["judge errors mechanical reviewer catch"])
+
+    def test_judge_hunks_ignores_a_context_line(self):
+        self.lane("errors", guard_files=["*.ts"], judge_hunks=["catch"])
+        diff = file_diff("src/a.ts", added=1, context=1).replace(" same", " } catch (e) {")
+        self.assertEqual(self.panel(["src/a.ts"], diff), ["skip errors no changed line matches"])
+
+    def test_judge_hunks_ignores_a_file_outside_the_guard(self):
+        self.lane("errors", guard_files=["*.ts", "!*.spec.*"], judge_hunks=["catch"])
+        diff = file_diff("src/a.spec.ts", added=1).replace("+new", "+catch")
+        self.assertEqual(self.panel(["src/a.spec.ts", "src/b.ts"], diff, file_diff("src/b.ts", added=1)),
+                         ["skip errors no changed line matches"])
+
+    def test_judge_hunks_reads_a_quote_doubled_by_yaml(self):
+        self.lane("copy", guard_files=["*.ts"], judge_hunks=["[''\"]Save"])
+        diff = file_diff("src/a.ts", added=1).replace("+new", "+label: 'Save'")
+        self.assertEqual(self.panel(["src/a.ts"], diff), ["judge copy mechanical reviewer ['\"]Save"])
+
+    # C6
+    def test_panel_model_prints_its_role(self):
+        self.lane("security", guard_files=["*.ts"], panel_model="reviewer")
+        self.assertEqual(self.panel(["src/a.ts"]), ["launch security reviewer"])
+
+    def test_a_lane_with_no_panel_model_is_a_mechanical_reviewer(self):
+        self.lane("naming", guard_files=["*.ts"])
+        self.assertEqual(self.panel(["src/a.ts"]), ["launch naming mechanical reviewer"])
+
+    # C7
+    def test_a_lane_with_no_guard_files_is_a_judge_lane_on_any_diff(self):
+        self.lane("ac-check", panel_model="reviewer")
+        self.assertEqual(self.panel(["README.md"]), ["judge ac-check reviewer no file guard"])
+
+    def test_a_lane_with_only_judge_hunks_greps_every_changed_file(self):
+        self.lane("e2e", judge_hunks=["playwright"])
+        diff = file_diff("x/a.ts", added=1).replace("+new", "+import { test } from '@playwright/test'")
+        self.assertEqual(self.panel(["x/a.ts"], diff), ["judge e2e mechanical reviewer playwright"])
+        self.assertEqual(self.panel(["x/a.ts"], file_diff("x/a.ts", added=1)), ["skip e2e no changed line matches"])
+
+    def test_lanes_print_in_name_order_before_the_size_line(self):
+        self.lane("b", guard_files=["*.ts"])
+        self.lane("a", guard_files=["*.vue"])
+        self.assertEqual(self.panel(["src/a.ts"]), ["skip a no file matches", "launch b mechanical reviewer"])
+
+
+ROLES = {"reviewer", "mechanical reviewer"}
+REVIEWER_LANES = {"security", "production-protector", "architecture", "skills", "api-integrity",
+                  "test-design", "correctness"}
+
+
+class RealRepo(unittest.TestCase):
+    def personas(self):
+        for name in sorted(os.listdir(SKILLS)):
+            path = os.path.join(SKILLS, name, "SKILL.md")
+            if name.startswith("persona-") and os.path.isfile(path):
+                with open(path) as f:
+                    yield name[len("persona-"):], panel.frontmatter(f.read())
+
+    # C10
+    def test_every_persona_frontmatter_parses(self):
+        for lane, keys in self.personas():
+            with self.subTest(lane=lane):
+                self.assertEqual(keys.get("name"), f"persona-{lane}")
+                self.assertIn(keys.get("panel-model"), ROLES)
+                for key in ("guard-files", "judge-hunks"):
+                    self.assertIsInstance(keys.get(key, []), list)
+                    self.assertTrue(all(keys.get(key, [])))
+                self.assertTrue(any(not g.startswith("!") for g in keys.get("guard-files", ["x"])))
+                for pattern in keys.get("judge-hunks", []):
+                    re.compile(pattern)
+
+    def test_the_reviewer_lanes_keep_the_reviewer_role(self):
+        roles = {lane: keys.get("panel-model") for lane, keys in self.personas()}
+        self.assertEqual({lane for lane, role in roles.items() if role == "reviewer"},
+                         REVIEWER_LANES & roles.keys())
+
+    def test_panel_md_holds_no_guard_and_no_model_list(self):
+        with open(os.path.join(SKILLS, "mob-review", "PANEL.md")) as f:
+            text = f.read()
+        self.assertFalse("Guard" in text, "PANEL.md names a guard")
+        self.assertFalse("## Model" in text, "PANEL.md has a Model list")
+
+    def test_the_real_panel_prints_one_line_for_each_lane(self):
+        names = [lane for lane, _ in self.personas()]
+        with tempfile.TemporaryDirectory() as d:
+            listing, patch = os.path.join(d, "files.txt"), os.path.join(d, "diff.patch")
+            with open(listing, "w") as f:
+                f.write("src/a.ts\n")
+            with open(patch, "w") as f:
+                f.write(file_diff("src/a.ts", added=1))
+            r = subprocess.run(["python3", SCRIPT, listing, patch], capture_output=True, text=True,
+                               env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        lanes = [line.split()[1] for line in r.stdout.splitlines() if not line.startswith("size:")]
+        self.assertEqual(lanes, names)
 
 
 if __name__ == "__main__":

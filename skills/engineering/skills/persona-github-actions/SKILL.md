@@ -2,6 +2,10 @@
 name: persona-github-actions
 description: "Staff GitHub Actions reviewer (frontend and backend repos alike). Reviews changed workflow and composite-action files for CI/CD security and best-practice defects: script injection via ${{ }} interpolation of untrusted event data into run blocks, over-broad or missing permissions, mutable action refs (@main/@branch) on third-party actions, secrets interpolated into run shells or leaked to logs, dangerous pull_request_target + PR-head checkout, and missing concurrency/timeout/least-privilege hygiene. Use when the user asks for a GitHub Actions / workflow / CI-security review, or invoke via mob-review. Reviews .github workflows and actions only, not application code."
 disable-model-invocation: true
+guard-files:
+  - '.github/workflows/*'
+  - '.github/actions/**'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

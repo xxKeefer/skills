@@ -2,6 +2,11 @@
 name: persona-vitest
 description: Staff Vitest unit-test reviewer. Reviews changed unit tests for flaky-test risks, accessible-selector usage over test ids, proper mock-data builders, mock leakage, one-assertion-per-waitFor, describe.each/helper dedup, test-runner API currency against the installed vitest version, and whether each test actually asserts the behaviour it names (vacuous asserts, styling-as-state, expected values computed by production code). Which conditions *should* be tested is persona-test-design's lane. Use when the user asks for a unit-test/vitest review, or invoke via mob-review. Reviews unit tests only, not Playwright/e2e.
 disable-model-invocation: true
+guard-files:
+  - '*.spec.ts'
+  - '*.test.ts'
+  - '!tests/integration/**'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

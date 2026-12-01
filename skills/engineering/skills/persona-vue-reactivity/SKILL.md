@@ -2,6 +2,10 @@
 name: persona-vue-reactivity
 description: "Staff Vue reactivity reviewer. Reviews a diff for reactivity correctness and cost: static values needlessly wrapped in ref/computed, watchers that should be computed, lost reactivity from destructuring, unstable props causing needless re-renders, missing/unstable v-for keys, ref-vs-reactive/shallowRef misuse, and composable call sites (a composable called outside synchronous setup, inside a computed or per render, called inline more than once instead of once and destructured, or a ref snapshotted with an inline `.value`). Use when the user asks for a reactivity/rendering/performance review of Vue code, or invoke via mob-review. Reviews Vue reactivity only."
 disable-model-invocation: true
+guard-files:
+  - '*.vue'
+  - 'use*.ts'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

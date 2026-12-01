@@ -2,6 +2,38 @@
 name: persona-bundle-size
 description: "Staff bundle-size / code-splitting reviewer (Vue 3.5, Vue Router 5, Vite 8 on Rolldown). Reviews a diff for bytes that ship to users who never need them: heavy or rarely-rendered components statically imported behind a `v-if` / feature flag / permission / modal / tab instead of `defineAsyncComponent`, static route imports, heavy libraries imported at module top level when only a handler uses them, eager `import.meta.glob`, whole-locale JSON imports that bypass the i18n tier split, dev-only code reachable in prod, non-tree-shakable imports (namespace/default imports of CJS libs, side-effectful modules, missing `sideEffects`), new or duplicate heavy dependencies, deps inlined into a lib's `dist`, large inlined assets, and Vite/Rolldown chunk-config or Vue compile-flag changes that grow the eager bundle. Use when the user asks \"bundle size review\", \"should this be lazy loaded\", \"is this tree-shaken\", \"is this dependency too big\", \"code splitting review\", or invoke via mob-review. Reviews shipped bytes and load timing only, not flag-gate completeness or setup-level side effects under a gate (production-protector), not who owns the flag (architecture), not API currency (best-practice), not runtime re-render cost (vue-reactivity)."
 disable-model-invocation: true
+guard-files:
+  - 'apps/**/*.ts'
+  - 'apps/**/*.vue'
+  - 'apps/**/*.js'
+  - 'apps/**/*.mjs'
+  - 'libs/**/*.ts'
+  - 'libs/**/*.vue'
+  - 'libs/**/*.js'
+  - 'libs/**/*.mjs'
+  - 'package.json'
+  - 'vite.config.*'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - '\bimport\b'
+  - 'defineAsyncComponent'
+  - 'import\.meta\.glob'
+  - '\broutes?\b'
+  - 'v-if'
+  - 'v-show'
+  - '<component'
+  - '"(dependencies|devDependencies|peerDependencies|sideEffects|exports)"'
+  - '^\s*"[@\w/.-]+":\s*"[\^~]?\d'
+  - '(?i)\b(build|rollup|chunk|define|plugins)\b'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

@@ -2,6 +2,19 @@
 name: persona-design-system
 description: "Staff design-system/Tailwind reviewer. Reviews a diff for non-semantic color tokens, state/emphasis tokens in the wrong place (a -disabled or -hover token behind the wrong selector, or one that resolves to a no-op), hand-rolled UI that the project's design system already provides, a missing Tailwind prefix, <style> blocks, class soup that belongs in a cva variant, ad-hoc layout, and long-value layout (truncate with no min-w-0, a truncated value with no tooltip, an unbroken email/ID with no wrap, and must-read text that is truncated). Use when the user asks for a design-system, Tailwind, or CSS review, or invoke via mob-review. Stays strictly in the styling/UI-reuse lane."
 disable-model-invocation: true
+guard-files:
+  - '*.vue'
+  - '*.styles.ts'
+  - '*.css'
+  - '*.scss'
+judge-hunks:
+  - '<[A-Za-z/]'
+  - '\bclass(Name)?\s*='
+  - ':class\b'
+  - '^\s*[a-z-]+\s*:\s*[^;]+;\s*$'
+  - 'var\(--'
+  - '@apply'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

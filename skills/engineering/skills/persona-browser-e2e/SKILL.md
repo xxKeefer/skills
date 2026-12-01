@@ -2,6 +2,14 @@
 name: persona-browser-e2e
 description: Staff e2e reviewer for a standalone browser E2E suite that runs against a real backend, with no MSW (Playwright). Reviews changed specs, page objects, fixtures and API helpers for hard waits, non-retrying assertions, brittle selectors, test isolation, backend-mocking, and page-object/fixture/import-path bypass. Use when the user asks for an e2e/Playwright review of such a suite, or invoke via mob-review. Reviews the standalone E2E suite only, not in-app integration tests with MSW (that is persona-integration-test).
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.js'
+judge-hunks:
+  - '@playwright/test'
+  - '\bpage\.'
+  - '(?i)playwright'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

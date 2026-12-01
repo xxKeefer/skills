@@ -9,7 +9,7 @@ no row for a role, use the session model.
 | worker            | each `build` step, `implement`, `fix`                        | `opus`    | medium |
 | mechanical worker | a step that `/plan` marks mechanical: rename, codemod, move  | `sonnet`  | medium |
 | reviewer          | each persona lane                                            | `opus`    | medium |
-| mechanical reviewer | a lane whose `PANEL.md` line names the mechanical reviewer | `sonnet`  | medium |
+| mechanical reviewer | a persona whose `panel-model` names the mechanical reviewer | `sonnet`  | medium |
 | verifier          | a driver that checks a running build                         | `sonnet`  | medium |
 | prover            | a check that tries to disprove a claim                       | `opus`    | high   |
 | panel             | a set of views on one question                               | `opus` high, `sonnet` high, the session model | as listed |
@@ -20,5 +20,5 @@ no row for a role, use the session model.
    `max` on a model below `opus`, the next step is `opus` at `max`. The ceiling is `opus` at `max`.
    Record each step in the decision log.
 2. Run `fable` only when the user asks, in the prompt or in a plan step.
-3. The user can override a mechanical mark when they approve a plan. A `PANEL.md` line can override
-   the reviewer role for one lane.
+3. The user can override a mechanical mark when they approve a plan. A persona's `panel-model` can
+   override the reviewer role for one lane.

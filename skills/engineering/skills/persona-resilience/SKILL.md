@@ -2,6 +2,39 @@
 name: persona-resilience
 description: "Staff resilience reviewer for Vue and TypeScript front ends. Reviews a diff for what happens to a task when the session, the network, another tab, or a deploy changes under it: a 401 or session expiry that throws away a half-filled form, parallel 401s each running their own logout or refresh, 4xx errors retried with backoff, logout or an account or company switch in one tab that the other tabs never hear about, a full-resource PUT that silently overwrites another tab's or user's edit, a create that times out and gets submitted twice, unguarded or unscoped localStorage, offline and paused requests that spin forever, hung requests with no timeout, a lazy chunk that is gone after a deploy, and cancelled requests shown to the user as failures. Every finding names the session, tab, network, or deploy event that breaks it. Use when the user asks for a resilience / session-expiry / multi-tab / offline / retry / stale-deploy review, or invoke through mob-review. Does not cover races and in-flight writes into reset state (persona-async-state), query keys and cache config (persona-tanstack), Sentry and toast routing or CanceledError reporting (persona-error-handling), token storage and open redirects (persona-security), or losing the URL on login (persona-url-state)."
 disable-model-invocation: true
+guard-files:
+  - 'apps/**/*.ts'
+  - 'apps/**/*.vue'
+  - 'libs/**/*.ts'
+  - 'libs/**/*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - '(?i)axios'
+  - '(?i)interceptor'
+  - '\b(401|403)\b'
+  - '(?i)\b(auth|session)'
+  - 'QueryClient|QueryCache|MutationCache'
+  - '\bretry(Delay)?\b'
+  - 'networkMode'
+  - 'refetchInterval'
+  - 'refetchOnWindowFocus'
+  - 'BroadcastChannel'
+  - '\bstorage\b'
+  - '(local|session)Storage'
+  - 'AbortController'
+  - '\bsignal\b'
+  - 'router\.onError'
+  - '\bimport\('
+  - '(?i)\b(put|patch)\b'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

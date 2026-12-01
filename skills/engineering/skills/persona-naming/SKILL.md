@@ -2,6 +2,14 @@
 name: persona-naming
 description: Staff naming & file-placement reviewer. Reviews a diff for file/folder naming conventions, files living in the wrong directory, export naming, and identifier naming (meaningful names, unit-suffixed numerics, consistent vocabulary for one concept, and boolean/composable naming). Use when the user asks for a naming/convention/file-organisation review, or invoke via mob-review. Reviews names and placement only.
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.vue'
+  - '*.mjs'
+  - '*.cjs'
+  - '*.js'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

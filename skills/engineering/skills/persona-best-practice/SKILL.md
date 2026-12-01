@@ -2,6 +2,23 @@
 name: persona-best-practice
 description: Staff "modern API currency" reviewer. Reviews a diff for outdated Vue/TypeScript/Pinia/Vue-Router patterns where a newer first-class API exists on the installed version (defineModel, reactive props destructure, useTemplateRef, useId, satisfies, no-enum, import type, setup stores, storeToRefs, file-based routes). Use when the user asks for a best-practice / modern-API / "are we using the latest approach" review, or invoke via mob-review. Does not cover Tailwind, TanStack, tests, or general structure. Test-runner API currency (vitest) belongs to persona-vitest.
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.vue'
+  - '*.mjs'
+  - '*.cjs'
+  - '*.js'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

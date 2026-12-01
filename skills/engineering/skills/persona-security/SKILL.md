@@ -2,6 +2,22 @@
 name: persona-security
 description: "Staff security reviewer for Vue/TypeScript frontends. Reviews a diff for security defects: reverse-tabnabbing (target=_blank / window.open without noopener), wildcard postMessage and unvalidated message origins, v-html / unsanitized HTML injection (XSS), dev/feature-flag overrides readable in production, CSV/spreadsheet formula injection on export, secrets/PII leaking to Sentry or logs, and keys committed in environment config files. Use when the user asks for a security/XSS/tabnabbing/postMessage review, or invoke via mob-review. Does not review auth-protocol design."
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.vue'
+  - 'environment*'
+  - '.env*'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+panel-model: reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

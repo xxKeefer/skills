@@ -2,6 +2,15 @@
 name: persona-a11y
 description: Staff accessibility & semantic-HTML reviewer. Reviews changed Vue components for clickable non-interactive elements, icon-only buttons without accessible names, unlabelled inputs, hand-rolled focus/keyboard handling that Reka UI should own, missing landmarks/heading order, and decorative-icon markup. Also reviews server-rendered Thymeleaf/plain-HTML templates for the same semantics on raw HTML. Use when the user asks for an a11y/accessibility/semantic-HTML review of Vue components or server-rendered templates, or invoke via mob-review. If the project has no a11y lint, this is all hand-review.
 disable-model-invocation: true
+guard-files:
+  - '*.vue'
+  - '*.html'
+judge-hunks:
+  - '<[A-Za-z/]'
+  - '\baria-'
+  - '\brole='
+  - '\btabindex\b'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

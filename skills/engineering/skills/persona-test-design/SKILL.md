@@ -2,6 +2,34 @@
 name: persona-test-design
 description: "Staff \"think like a tester\" reviewer for frontend and backend PRs. Reviews what SHOULD be tested rather than how tests are written: rates the risk of each changed behaviour (likelihood × impact), derives the test conditions a tester would demand (equivalence partitions, boundary values, decision tables, state transitions including invalid ones, pairwise across product/role/account/flag/state dimensions, interruption heuristics), and flags high-risk conditions with no test, tests at the wrong level, PR \"Tested by\" claims that no real test backs, conditions from the test approach in the plan or ticket silently dropped, and test cases that a moved or split spec drops. Runs on source changes even when the PR adds no tests. Use when the user asks \"what's untested\", \"test design review\", \"think like a tester\", \"risk-based review\", or invoke via mob-review. Does NOT review test hygiene (flakiness, selectors, mocks, waits: persona-vitest / persona-integration-test / persona-browser-e2e), AC↔PR alignment (persona-ac-check), or the flag-off path (persona-production-protector)."
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.mts'
+  - '*.js'
+  - '*.jsx'
+  - '*.mjs'
+  - '*.cjs'
+  - '*.vue'
+  - '*.svelte'
+  - '*.py'
+  - '*.go'
+  - '*.rs'
+  - '*.java'
+  - '*.kt'
+  - '*.kts'
+  - '*.scala'
+  - '*.rb'
+  - '*.php'
+  - '*.cs'
+  - '*.swift'
+  - '*.c'
+  - '*.h'
+  - '*.cpp'
+  - '*.hpp'
+  - '*.sh'
+  - '*.bash'
+panel-model: reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

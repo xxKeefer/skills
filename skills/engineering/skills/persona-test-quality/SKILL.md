@@ -2,6 +2,17 @@
 name: persona-test-quality
 description: Staff test-quality reviewer for test code in any language. Reviews changed tests for coupling to the implementation (private methods, internal state, checks through a side channel), mocks of the project's own code, expected values that restate the implementation, tests that pass when the feature breaks, and units that a test can only reach by patching a global. Which conditions *should* be tested is persona-test-design's lane. Runner idioms are the stack personas' lanes. Use when the user asks for a test-quality review, or invoke via mob-review.
 disable-model-invocation: true
+guard-files:
+  - '*.test.*'
+  - '*.spec.*'
+  - '*_test.*'
+  - 'test_*.*'
+  - '*Test.*'
+  - 'test/**'
+  - 'tests/**'
+  - 'spec/**'
+  - '__tests__/**'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

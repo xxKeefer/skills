@@ -2,6 +2,24 @@
 name: persona-comments
 description: "Staff commenting reviewer with two lenses. On your own branch, each added comment becomes a finding with a replacement, and a hack comment becomes a step or a follow-up. On another person's PR, it applies the comment rules in references/other-pr.md. Focus is comments; it stays out of naming and code structure."
 disable-model-invocation: true
+guard-files:
+  - '**'
+  - '!*.md'
+  - '!*.mdx'
+  - '!*.txt'
+  - '!*.lock'
+  - '!package-lock.json'
+  - '!pnpm-lock.yaml'
+  - '!go.sum'
+  - '!*.generated.*'
+  - '!*.snap'
+  - '!*.png'
+  - '!*.jpg'
+  - '!*.jpeg'
+  - '!*.gif'
+  - '!*.webp'
+  - '!*.ico'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

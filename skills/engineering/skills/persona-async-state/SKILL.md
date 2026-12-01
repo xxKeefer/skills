@@ -2,6 +2,33 @@
 name: persona-async-state
 description: "Staff async-state reviewer for Vue and TypeScript front ends. Reviews a diff for races and stale state around asynchronous work: out-of-order responses overwriting newer input, a request still in flight writing into state that was reset (logout, account or company switch, revert), a reactive route param or ref re-read after an await, controls left enabled while a conflicting write is pending, initialData that makes a pending query look loaded, and UI that keeps showing (or submitting) the last good data after a failure. Use when the user asks for an async / race-condition / stale-state review, or invoke via mob-review. Does not cover query keys, invalidation, staleTime or optimistic-update mechanics (persona-tanstack), watch-vs-computed and lost reactivity (persona-vue-reactivity), failure routing to Sentry or a toast (persona-error-handling), or timer/listener cleanup (persona-code-quality)."
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - '\bawait\b'
+  - '\.then\('
+  - '\bwatch(Effect)?\('
+  - '\b(useMutation|mutate|mutateAsync)\b'
+  - '\b(isPending|isFetching|isError)\b'
+  - '\b(initialData|placeholderData)\b'
+  - 'AbortController'
+  - '\bsignal\b'
+  - 'onWatcherCleanup'
+  - '\$reset'
+  - '(?i)logout'
+  - 'route\.(params|query)'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

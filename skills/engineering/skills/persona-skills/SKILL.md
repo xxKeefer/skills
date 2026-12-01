@@ -2,6 +2,18 @@
 name: persona-skills
 description: "Staff reviewer for Claude Code skills, plugins and agent instructions. Reviews changed SKILL.md files, skill references, agent/command definitions, CLAUDE.md/AGENTS.md and plugin/marketplace manifests for defects that make an agent following them fail or misbehave: dangling references to skills, tools, files, env vars or paths that don't exist; contradictions between skills; skills told to invoke a `disable-model-invocation` skill; unset `$SKILL_DIR`-style placeholders; single-user assumptions (personal paths, emails, account ids, one team's defaults stated as universal); hardcoded counts that drift; and manifest/frontmatter drift. Use when the user asks to review skills, prompts, a plugin, or agent instructions, or invoke via mob-review. Does not review prose style, or the correctness of shell/code blocks embedded in a skill."
 disable-model-invocation: true
+guard-files:
+  - 'SKILL.md'
+  - 'skills/**'
+  - 'agents/*.md'
+  - 'commands/*.md'
+  - '.claude/**'
+  - 'CLAUDE.md'
+  - 'AGENTS.md'
+  - '.claude-plugin/plugin.json'
+  - '.claude-plugin/marketplace.json'
+  - 'hooks/hooks.json'
+panel-model: reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

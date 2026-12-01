@@ -2,6 +2,33 @@
 name: persona-error-handling
 description: Staff error-handling reviewer. Reviews a diff for swallowed failures (empty catch, catch-that-only-logs), wrong error routing (console instead of Sentry-for-engineers / toast-for-users), local try/catch that duplicates the TanStack global error handler, errors thrown without context or off the project's error taxonomy, reported cancellations (CanceledError/AbortError), raw fetch without a response.ok check, and unhandled/floating promises. Use when the user asks for an error-handling / failure-path / "what happens when this throws" review, or invoke via mob-review. Does not cover null/truthiness bugs, query configuration, error-message wording, or whether the failure path is tested.
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - '\bcatch\b'
+  - '\bfinally\b'
+  - '\bthrow\b'
+  - '\.then\('
+  - '\breject\b'
+  - '\bonError\b'
+  - 'captureException'
+  - 'console\.'
+  - '\bfetch\('
+  - 'response\.ok'
+  - '\bPromise\.'
+  - '\w*Error\b'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

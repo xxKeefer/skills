@@ -2,6 +2,7 @@
 name: persona-ac-check
 description: "Staff \"acceptance-criteria coverage\" reviewer. Cross-checks the PR (its code changes AND its description) against the acceptance criteria of a plan or spec file the caller gives, else of the tracker ticket: flags ACs the PR does not appear to satisfy, and material PR behaviour that no AC covers, then recommends whether the ticket or the PR should be updated to close the gap. Deliberately loose: it flags material mismatches, not wording nits. Applies identically to backend PRs. Use when the user asks to check the PR matches the ticket / ACs, \"does this satisfy the ticket\", \"AC check\", or invoke via mob-review. Reviews AC↔PR alignment only, not code quality, naming, tests, or styling."
 disable-model-invocation: true
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

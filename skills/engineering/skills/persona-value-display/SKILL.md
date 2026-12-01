@@ -2,6 +2,37 @@
 name: persona-value-display
 description: "Staff value-display reviewer. Reviews a diff for what a value looks like on screen when it's missing, zero, huge, or awkward: 'undefined Mbps', NaN, 'Invalid Date', and [object Object] rendered as text; a null date shown as 1970 or 2000 and an unknown price shown as $0; placeholders that disagree and unknown enum values rendering blank; dates displayed or parsed outside the project's date component or formatter (date-only strings shifting a day, UTC labels on local times); money formatted by hand; bandwidth converted with 1024 or bits/bytes mixed; percentages of a zero total; relative times like 'in 0 seconds'; inclusive date ranges ending at midnight; copy buttons copying the formatted value. Every finding names the value that renders wrong. Use when the user asks for a null-rendering / formatting / date / currency / units review, or invoke via mob-review. Does not cover truncation and overflow (persona-design-system), truthiness guards hiding 0 (persona-code-quality), loading and error states (persona-async-state), a duplicate formatter (persona-code-quality), or plurals and copy (persona-i18n)."
 disable-model-invocation: true
+guard-files:
+  - 'apps/**/*.ts'
+  - 'apps/**/*.vue'
+  - 'libs/**/*.ts'
+  - 'libs/**/*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - '\{\{'
+  - '\$\{'
+  - 'toLocaleString'
+  - '\bIntl\.'
+  - 'toFixed\('
+  - 'new Date\('
+  - 'Date\.parse'
+  - 'DateTime'
+  - '(?i)format\w*\('
+  - '\?\? -1'
+  - 'MAX_SAFE_INTEGER'
+  - '(?i)percent'
+  - '(?i)clipboard'
+  - '\bvalidator\b'
+  - '(?i)(status|label)\w*Map\b'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.

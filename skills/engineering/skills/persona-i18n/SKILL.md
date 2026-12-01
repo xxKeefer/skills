@@ -2,6 +2,30 @@
 name: persona-i18n
 description: "Staff i18n reviewer for an app that uses vue-i18n. Reviews a diff for hardcoded user-facing strings, dynamic translation keys, product/brand names not injected as linked refs, duplicate keys for text that already exists, new namespaces, wrong Lokalise leaf format, HTML in translation strings, a new message whose casing differs from its siblings, and missing en.json keys for new t() callsites. Use when the user asks for an i18n/translation/localisation review, or invoke via mob-review. Edits to en.json only."
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.vue'
+  - 'en.json'
+  - 'en/*.json'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - '\$?\bt\('
+  - '<i18n-t'
+  - 'useI18n'
+  - '":\s*"'
+  - '>[^<>{}]*[A-Za-z]{3,}'
+  - '[\''"`][A-Z][a-z]+ [a-z]'
+  - '\b(label|title|placeholder|message|text|description|tooltip)\s*[:=]'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.
