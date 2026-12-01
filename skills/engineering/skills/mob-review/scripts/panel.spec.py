@@ -103,14 +103,15 @@ class Lanes(unittest.TestCase):
         with open(os.path.join(folder, "SKILL.md"), "w") as f:
             f.write(persona({k.replace("_", "-"): v for k, v in keys.items()}))
 
-    def panel(self, files, *diffs):
+    def panel(self, files, *diffs, repo=None):
         patch = os.path.join(self.dir, "diff.patch")
         listing = os.path.join(self.dir, "files.txt")
         with open(patch, "w") as f:
             f.write("".join(diffs))
         with open(listing, "w") as f:
             f.write("".join(p + "\n" for p in files))
-        r = subprocess.run(["python3", self.script, listing, patch], capture_output=True, text=True,
+        args = ["--repo", repo] if repo else []
+        r = subprocess.run(["python3", self.script, listing, patch, *args], capture_output=True, text=True,
                            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
         self.assertEqual(r.returncode, 0, r.stderr)
         return [line for line in r.stdout.splitlines() if not line.startswith("size:")]
@@ -193,6 +194,52 @@ class Lanes(unittest.TestCase):
         self.lane("b", guard_files=["*.ts"])
         self.lane("a", guard_files=["*.vue"])
         self.assertEqual(self.panel(["src/a.ts"]), ["skip a no file matches", "launch b mechanical reviewer"])
+
+    def addendum(self, name, text):
+        repo = os.path.join(self.dir, "repo")
+        folder = os.path.join(repo, "docs", "agents", "personas")
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, name), "w") as f:
+            f.write(text)
+        return repo, os.path.join(folder, name)
+
+    # C9
+    def test_an_addendum_joins_the_launch_line_of_its_lane(self):
+        self.lane("ui", guard_files=["*.vue"])
+        repo, path = self.addendum("ui.md", "---\nextends: ui\n---\n\nRules.\n")
+        self.assertEqual(self.panel(["src/a.vue"], repo=repo), [f"launch ui mechanical reviewer addendum {path}"])
+
+    def test_an_addendum_joins_the_judge_line_of_its_lane(self):
+        self.lane("ac-check", panel_model="reviewer")
+        repo, path = self.addendum("ac-check.md", "---\nextends: ac-check\n---\n")
+        self.assertEqual(self.panel(["README.md"], repo=repo),
+                         [f"judge ac-check reviewer no file guard addendum {path}"])
+
+    def test_the_extends_key_names_the_lane_and_not_the_file_name(self):
+        self.lane("ui", guard_files=["*.vue"])
+        repo, path = self.addendum("house-copy.md", "---\nextends: ui\n---\n")
+        self.assertEqual(self.panel(["src/a.vue"], repo=repo), [f"launch ui mechanical reviewer addendum {path}"])
+
+    def test_an_addendum_for_a_skipped_lane_adds_no_line(self):
+        self.lane("ui", guard_files=["*.vue"])
+        repo, _ = self.addendum("ui.md", "---\nextends: ui\n---\n")
+        self.assertEqual(self.panel(["README.md"], repo=repo), ["skip ui no file matches"])
+
+    def test_an_addendum_for_an_unknown_lane_gives_a_warning_and_no_launch(self):
+        self.lane("ui", guard_files=["*.vue"])
+        repo, path = self.addendum("nope.md", "---\nextends: nope\n---\n")
+        self.assertEqual(self.panel(["src/a.vue"], repo=repo),
+                         ["launch ui mechanical reviewer", f"warn addendum {path} extends unknown lane nope"])
+
+    def test_an_addendum_with_no_extends_key_gives_a_warning(self):
+        self.lane("ui", guard_files=["*.vue"])
+        repo, path = self.addendum("ui.md", "Rules with no frontmatter.\n")
+        self.assertEqual(self.panel(["src/a.vue"], repo=repo),
+                         ["launch ui mechanical reviewer", f"warn addendum {path} has no extends key"])
+
+    def test_a_repo_with_no_addenda_folder_changes_no_line(self):
+        self.lane("ui", guard_files=["*.vue"])
+        self.assertEqual(self.panel(["src/a.vue"], repo=self.dir), ["launch ui mechanical reviewer"])
 
 
 ROLES = {"reviewer", "mechanical reviewer"}

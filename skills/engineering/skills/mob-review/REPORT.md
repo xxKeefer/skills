@@ -33,7 +33,8 @@ Give `/write-report` these inputs:
     repo folder), `Spec` (the source of the acceptance criteria, when `persona-ac-check` ran), and
     `Copilot` (`dropped N (<persona>: n, …)`, when the filter dropped a finding), and `Size` (the
     Step 1 `size:` line). When the size is over the limit, add `Split` and `Concerns`, the two
-    Step 1 lines.
+    Step 1 lines. Add `Addenda` (each addendum path and its lane), when `panel.txt` names one, and
+    `Addendum warnings` (each `warn addendum` line), when it has one.
     `/engineering:post-review-comments` reads `PR`, `Base`, and `Folder`. Add `Plan` (the
     absolute plan path) when Step 1 has a plan. `/engineering:build` reads it.
   - `answer`: on someone else's code, the count in each tier, and what the user does next. On

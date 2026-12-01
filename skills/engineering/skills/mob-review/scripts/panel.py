@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Prints the panel for a diff: one launch, judge, or skip line for each persona lane, from the
 `guard-files`, `judge-hunks`, and `panel-model` keys of its frontmatter. Then prints the diff size
-in changed lines, with `over limit` above 400.
+in changed lines, with `over limit` above 400. With `--repo`, each addendum in
+`docs/agents/personas/` joins the launch or judge line of the lane that its `extends` key names.
 
-Usage: panel.py <files.txt> <diff.patch>
+Usage: panel.py <files.txt> <diff.patch> [--repo <path>]
 """
 import glob
 import os
@@ -104,18 +105,39 @@ def lane_line(lane, keys, files, hunks):
     return f"skip {lane} no changed line matches"
 
 
-def main(files_path, patch_path):
+def addenda(repo):
+    """Returns the addendum paths for each lane that an `extends` key names, in file name order."""
+    found = {}
+    for path in sorted(glob.glob(os.path.join(repo, "docs", "agents", "personas", "*.md"))):
+        with open(path) as f:
+            found.setdefault(frontmatter(f.read()).get("extends") or "", []).append(path)
+    return found
+
+
+def main(files_path, patch_path, repo=None):
     with open(files_path) as f:
         files = [line.strip() for line in f if line.strip()]
     with open(patch_path) as f:
         patch = f.read()
     hunks = hunk_lines(patch)
+    extra = addenda(repo) if repo else {}
     for path in sorted(glob.glob(os.path.join(SKILLS, "persona-*", "SKILL.md")), key=os.path.dirname):
         lane = os.path.basename(os.path.dirname(path))[len("persona-"):]
         with open(path) as f:
-            print(lane_line(lane, frontmatter(f.read()), files, hunks))
+            line = lane_line(lane, frontmatter(f.read()), files, hunks)
+        if not line.startswith("skip "):
+            line += "".join(f" addendum {a}" for a in extra.get(lane, []))
+        extra.pop(lane, None)
+        print(line)
+    for path in extra.pop("", []):
+        print(f"warn addendum {path} has no extends key")
+    for lane, paths in extra.items():
+        for path in paths:
+            print(f"warn addendum {path} extends unknown lane {lane}")
     print(size_line(changed_lines(patch)))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    args = sys.argv[1:]
+    repo = args[args.index("--repo") + 1] if "--repo" in args else None
+    main(args[0], args[1], repo)

@@ -57,7 +57,8 @@ The path holds the branch and the SHA, so a run after a fix commit never reads a
 Pick the panel and measure the size of the diff. `$SKILL_DIR` is the base directory of this skill:
 
 ```bash
-python3 "$SKILL_DIR/scripts/panel.py" "$SCRATCH/files.txt" "$SCRATCH/diff.patch" > "$SCRATCH/panel.txt"
+python3 "$SKILL_DIR/scripts/panel.py" "$SCRATCH/files.txt" "$SCRATCH/diff.patch" \
+  --repo "$(git rev-parse --show-toplevel)" > "$SCRATCH/panel.txt"
 cat "$SCRATCH/panel.txt"
 ```
 
@@ -102,6 +103,9 @@ Each persona holds its guard in its frontmatter: `guard-files` (globs over the c
 - `launch <lane> <role>`: launch `persona-<lane>`.
 - `judge <lane> <role> <pattern>`: read the Guard section of `persona-<lane>`, and grep the changed lines of `diff.patch` for its condition. Launch the lane when the condition holds, or when you are in doubt. Else mark it `skipped (<the reason>)`.
 - `skip <lane> <reason>`: mark it `skipped (<reason>)`.
+- `warn addendum <path> <reason>`: an addendum in the repo's `docs/agents/personas/` names no lane of this panel. Launch nothing for it. Put the line in the report `meta`.
+
+A `launch` or `judge` line can end in `addendum <path>`: the repo's addendum for that lane. It joins that lane's brief in Step 3. An addendum never runs alone.
 
 The persona's own Guard is the last check. A launched lane whose Guard is false returns `inScope: false`.
 
@@ -128,6 +132,8 @@ Give each the same diff context and this exact brief:
 > - Changed files: `<SCRATCH>/files.txt`
 
 When Step 1 has a plan or spec path, when an earlier run on this branch wrote a review report, or when the change is a refactor or a migration, read [`BRIEF-EXTRAS.md`](BRIEF-EXTRAS.md), and add the lines that it gives.
+
+For each `addendum <path>` on a lane's `panel.txt` line, add one line to that lane's brief: `Then read the addendum <path>. Its rules add to the persona's, and on a conflict the addendum wins.`
 
 Add one line to the `persona-readability` brief from the Step 1 ownership check: `Lens: own code` or `Lens: someone else's code`.
 
