@@ -95,8 +95,8 @@ check.
 Each section file ends with an Out of section list. Follow it. When it names another section of this
 lane, report the finding once, in that section. When it names another persona, do not report it.
 
-- Playwright and MSW integration tests → `persona-integration-test`. A standalone browser E2E suite
-  → `persona-browser-e2e`.
+- Playwright and MSW integration tests, and a standalone browser E2E suite →
+  `persona-integration-test`.
 - Whether the PR delivers each AC → `persona-ac-check`. The feature-flag off path →
   `persona-production-protector` rule 5. A new analytics event with no assertion →
   `persona-analytics` rule 11.

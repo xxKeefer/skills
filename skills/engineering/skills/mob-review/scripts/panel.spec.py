@@ -206,6 +206,7 @@ MERGED = {
     "ui": ["a11y", "design-system", "i18n"],
     "ui-input": ["form-behaviour", "text-input", "value-display", "url-state", "file-upload"],
     "performance": ["vue-reactivity", "tanstack", "bundle-size"],
+    "integration-test": ["integration-test", "browser-e2e"],
 }
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(SKILLS)))
 PERSONA_NAME = re.compile(r"(?<![<\w-])persona-([a-z0-9]+(?:-[a-z0-9]+)*)")
@@ -279,7 +280,8 @@ class RealRepo(unittest.TestCase):
                 headings = {line.lstrip("#").strip() for line in f if line.startswith("#")}
             for old in olds:
                 with self.subTest(lane=lane, old=old):
-                    self.assertFalse(os.path.exists(os.path.join(SKILLS, f"persona-{old}")))
+                    if old != lane:
+                        self.assertFalse(os.path.exists(os.path.join(SKILLS, f"persona-{old}")))
                     self.assertTrue(old in headings or os.path.isfile(os.path.join(folder, "references", f"{old}.md")))
 
 

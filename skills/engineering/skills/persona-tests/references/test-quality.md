@@ -59,8 +59,8 @@ Exceptions:
 - Rules 3 and 4 on a Vitest unit test (`*.spec.ts` / `*.test.ts` in a project that runs Vitest)
   → the vitest section (vitest 7 and 8). Rules 1, 2, 5, and 6 stay yours on every test file.
 - Runner idioms, flakiness, waits, selectors, builders, and leaks between tests →
-  the vitest section (unit), `persona-integration-test` (Playwright and MSW), and
-  `persona-browser-e2e` (a standalone browser E2E suite).
+  the vitest section (unit), `persona-integration-test` (Playwright and MSW, and a
+  standalone browser E2E suite).
 - Which conditions *should* be tested, and at which level → the test-design section.
 - Quality of the source under test → `persona-structure`. Module boundaries and coupling in the
   source → `persona-structure`.

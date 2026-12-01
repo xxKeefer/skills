@@ -48,7 +48,7 @@ Ask: *it's 2am, this change is breaking prod: what's the fix?*
 
 Run only if the diff changes **shipped** non-test source: `.ts`/`.vue`/`.css` under `apps/**`, `libs/**`, or a root `src/**`, or app config/bootstrap. Return zero findings and stop for diffs that are only tests, docs, mocks, stories, or CI (`.github/**` → `persona-github-actions`). A Storybook-only file under `src/**` that only `*.stories.ts` or `.storybook/**` imports is test-only.
 
-**One test-code exception.** Also run if a test/e2e diff provisions privileged accounts, grants roles, or writes state into a shared environment it does not own, e.g. creating users in a shared tenant, assigning admin roles, or mutating a database reused across runs. Those have a blast radius even though nothing ships: ask what happens if the suite is pointed at a non-CI target, whether the code asserts it is talking to CI, and whether the state it creates can be undone. Nothing else about test quality is yours (`persona-tests` / `persona-browser-e2e` own that).
+**One test-code exception.** Also run if a test/e2e diff provisions privileged accounts, grants roles, or writes state into a shared environment it does not own, e.g. creating users in a shared tenant, assigning admin roles, or mutating a database reused across runs. Those have a blast radius even though nothing ships: ask what happens if the suite is pointed at a non-CI target, whether the code asserts it is talking to CI, and whether the state it creates can be undone. Nothing else about test quality is yours (`persona-tests` / `persona-integration-test` own that).
 
 ## Scope
 

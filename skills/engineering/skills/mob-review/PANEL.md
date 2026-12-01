@@ -20,8 +20,7 @@ Each persona keeps its guard and its role in its own frontmatter. Step 1 runs
 | `persona-shell` | shell correctness: swallowed exit statuses, `set -euo pipefail`, SIGPIPE, quoting, unstable-output parsing, signal semantics |
 | `persona-skills` | agent-instruction correctness: dangling skill/tool/path references, contradictions between skills, non-invocable targets, unset placeholders, single-user assumptions, unbounded waits, manifest drift, drifting counts, a `SKILL.md` over 10 KB, a cheaper subagent model where the default belongs |
 | `persona-api-spec` | OpenAPI spec ↔ code drift: undocumented endpoints/status/enum values, contradicted presence or `required`, renamed error codes, hand-edited generated files, spec changed without regenerating |
-| `persona-integration-test` | Playwright + MSW flakiness/perf |
-| `persona-browser-e2e` | a standalone browser E2E suite (real backend, no MSW) |
+| `persona-integration-test` | Playwright suites: in-app integration tests with MSW (integration-test), and a standalone browser E2E suite against a real backend (browser-e2e) |
 | `persona-api-integrity` | frontend call ↔ backend, cross-repo: request/response vs the spec and the handler (params, body, Zod strictness vs nullability/enums, envelope, status codes), frontend permission/context gate vs the handler's authorization check and the roles granted the permission, unmerged-backend dependencies, missing server-side checks, the spec's visibility marker versus the handler's authorisation, replaced or removed endpoints left behind |
 | `persona-ac-check` | PR (code + description) ↔ acceptance-criteria coverage, from a plan, a spec, or the ticket; recommends update-ticket vs update-PR |
 | `persona-production-protector` | production blast radius: missing/leaking/fail-open feature gates, flipped defaults, in-place shared-lib changes, global-scope edits, delete-before-proven, one-way changes, tightened contracts, rollback story |
