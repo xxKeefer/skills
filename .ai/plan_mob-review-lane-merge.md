@@ -29,9 +29,9 @@ Rebuild `/mob-review` on the overbridge design: lane stats first, then a compute
 - [x] **B.** Read the stats before the merge → each merge or deletion that the stats contradict is dropped or recorded with its reason in the plan.
 - [ ] **C.** List the persona folders after the merge → the panel has about 20 lanes, and each old lane's rules exist as a section or a reference file of its new lane.
 - [ ] **D.** Measure each persona `SKILL.md` → none is over 10 KB.
-- [ ] **E.** Read `PANEL.md` → it holds no guard condition. Each guard lives only in its persona's frontmatter.
-- [ ] **F.** Run the guard script on a changed-file list and a patch → it prints the lanes to launch with their models, the judge lanes, and each skipped lane with its reason.
-- [ ] **G.** Run the guard script's tests → they pass, and each frontmatter key has a test.
+- [x] **E.** Read `PANEL.md` → it holds no guard condition. Each guard lives only in its persona's frontmatter.
+- [x] **F.** Run the guard script on a changed-file list and a patch → it prints the lanes to launch with their models, the judge lanes, and each skipped lane with its reason.
+- [x] **G.** Run the guard script's tests → they pass, and each frontmatter key has a test.
 - [ ] **H.** Replay the diffs of past review reports through the new panel → it spawns fewer subagents, and every change-requested finding of the old run is still found or is recorded as a known loss.
 - [ ] **I.** Add `docs/agents/personas/<lane>.md` with `extends: <lane>` to a repo, and run the panel → the lane's brief names the addendum, and no subagent runs for the addendum alone.
 - [ ] **J.** Run the panel on a diff with a minor performance cost → the report drops the finding.
@@ -164,7 +164,7 @@ Design note (the seam between `/mob-review` and the personas):
   - Write the size part of `skills/engineering/skills/mob-review/scripts/panel.py` test-first. `mob-review` Step 1 runs it and puts the line count in the report. Over the limit, the report gets one split proposal line and one "unrelated concerns" line.
   - Delete `persona-pr-size`. Change each `→ persona-pr-size` line in other personas to point at the Step 1 size line.
   - Done: the C8 tests pass. A run on a diff over 400 lines prints `over limit`, and `mob-review` has no pr-size lane. Proves L.
-- [ ] **2.2. Move every guard and model to persona frontmatter, and launch from the script.** Seam: `panel.py` lane lines. Conditions: C4, C5, C6, C7, C10.
+- [x] **2.2. Move every guard and model to persona frontmatter, and launch from the script.** Seam: `panel.py` lane lines. Conditions: C4, C5, C6, C7, C10.
   - Add the lane part of `panel.py` test-first. Then give each current persona `guard-files`, `judge-hunks`, and `panel-model` from its `PANEL.md` row and the Model section.
   - Delete the Guard column and the Model list from `PANEL.md`. Keep the Reviews column and Known overlaps. `mob-review` Step 2 runs the script, launches each `launch` lane, greps each `judge` lane, and launches it when in doubt. Change the rule in `skills/engineering/CLAUDE.md` that says a guard change needs a `PANEL.md` change.
   - Done: the C4 to C7 tests and the C10 checks for E pass. `panel.py` on this branch's own diff prints a launch, judge, or skip line for each lane. Proves E, F, G.
@@ -272,5 +272,6 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 
 - 2026-12-02: step 1.2 done. The stats cancel no merge and no deletion. Context lists the test and the result for each merge group. Async-state is the nearest case, so step 3.3 keeps its rules in the `SKILL.md` body.
 - 2026-12-02: step 2.1 done. `panel.py` prints the size line, and its 9 C8 tests pass. On the branch diff vs `main` before this step, it prints `size: 505 changed lines, over limit`. `mob-review` Step 1 runs it, and writes a Split line and a Concerns line when the size is over the limit. `REPORT.md` puts them in the run `meta`. `persona-pr-size` is gone, and each pointer to it names the Step 1 `size:` line. Its Test weight rule moved to `persona-test-quality` as rule 7.
+- 2026-12-02: step 2.2 done. Each of the 37 personas has `guard-files`, `judge-hunks`, and `panel-model` in its frontmatter. `panel.py` prints a launch, judge, or skip line for each lane, then the size line. Its 29 tests pass, with the C4 to C7 and C10 checks. `PANEL.md` has no Guard column and no Model list. On this branch's diff vs `main`, it launches 6 lanes, judges 3 (ac-check, api-spec, decisions-log), and skips 28. `mob-review` Steps 1 to 3, `BRIEF-EXTRAS.md`, `CALIBRATION.md`, `update-personas`, the engineering `CLAUDE.md`, and the utility `models.md` section now name the frontmatter.
 
 - Decision log: decisions_mob-review-lane-merge.tsv
