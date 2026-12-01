@@ -1,0 +1,3 @@
+decision	reason	evidence	result
+A finding row whose result starts with fixed also counts as kept, as applied and posted do	The panel rows in the reports say Fixed, not applied	Result cells over 39 coverage tables: 20 say Fixed, none say applied	lane_stats.py counts fixed, applied, and posted rows
+A light run with a coverage table counts as a panel run	It has the same coverage table, and its lanes ran	15 reports hold 39 coverage tables, not the 21 panel runs in Context	The stats cover 39 runs

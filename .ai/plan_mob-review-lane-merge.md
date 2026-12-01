@@ -25,7 +25,7 @@ Rebuild `/mob-review` on the overbridge design: lane stats first, then a compute
 
 ## Acceptance criteria
 
-- [ ] **A.** Run the stats on the existing review reports → a table gives runs, findings, kept findings, and kept rate for each persona.
+- [x] **A.** Run the stats on the existing review reports → a table gives runs, findings, kept findings, and kept rate for each persona.
 - [ ] **B.** Read the stats before the merge → each merge or deletion that the stats contradict is dropped or recorded with its reason in the plan.
 - [ ] **C.** List the persona folders after the merge → the panel has about 20 lanes, and each old lane's rules exist as a section or a reference file of its new lane.
 - [ ] **D.** Measure each persona `SKILL.md` → none is over 10 KB.
@@ -138,7 +138,7 @@ Design note (the seam between `/mob-review` and the personas):
 
 ### Phase 1: Lane stats decide the merge
 
-- [ ] **1.1. Print lane stats from the review reports.** Seam: `lane_stats.py <report paths>`. Conditions: C1, C2, C3.
+- [x] **1.1. Print lane stats from the review reports.** Seam: `lane_stats.py <report paths>`. Conditions: C1, C2, C3.
   - Write `skills/engineering/skills/mob-review/scripts/lane_stats.py` test-first. It reads the `<script id="runs">` JSON of each report, and prints one markdown row per persona: runs, findings, kept findings, kept rate.
   - Run it on the 15 reports on this machine. Put the table in Progress. The table holds only persona names and counts, so it names no employer code.
   - Done: `lane_stats.spec.py` passes, and the table is in Progress. Proves A.
@@ -220,3 +220,42 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 ## Progress
 
 - 2026-12-02: plan written on `feat/mob-review-lane-merge`.
+- 2026-12-02: step 1.1 done. `lane_stats.py` reads 15 reports and finds 39 coverage tables (panel runs and light runs), not 21. A kept finding is a CR, or a Nit or Future row whose result starts with `fixed`, `applied`, or `posted`. A status such as `ran, fixed` gives no count, so the table does not count it. Read a low kept rate with this limit. The table:
+
+| Persona | Runs | Findings | Kept | Kept rate |
+| --- | --- | --- | --- | --- |
+| correctness | 38 | 22 | 18 | 82% |
+| test-design | 38 | 46 | 9 | 20% |
+| test-quality | 37 | 14 | 7 | 50% |
+| code-quality | 36 | 42 | 5 | 12% |
+| comments | 35 | 18 | 14 | 78% |
+| vitest | 28 | 16 | 0 | 0% |
+| architecture | 27 | 16 | 2 | 12% |
+| typing | 27 | 19 | 1 | 5% |
+| vue-reactivity | 27 | 3 | 2 | 67% |
+| naming | 26 | 12 | 0 | 0% |
+| security | 23 | 0 | 0 | — |
+| ac-check | 22 | 3 | 0 | 0% |
+| production-protector | 22 | 4 | 1 | 25% |
+| best-practice | 21 | 1 | 0 | 0% |
+| async-state | 20 | 11 | 11 | 100% |
+| a11y | 19 | 8 | 0 | 0% |
+| bundle-size | 16 | 0 | 0 | — |
+| tanstack | 16 | 2 | 0 | 0% |
+| design-system | 15 | 2 | 0 | 0% |
+| error-handling | 15 | 5 | 1 | 20% |
+| i18n | 12 | 3 | 0 | 0% |
+| pr-size | 11 | 2 | 0 | 0% |
+| url-state | 11 | 3 | 1 | 33% |
+| analytics | 10 | 5 | 1 | 20% |
+| form-behaviour | 9 | 1 | 1 | 100% |
+| resilience | 9 | 4 | 2 | 50% |
+| value-display | 9 | 3 | 0 | 0% |
+| api-integrity | 8 | 2 | 1 | 50% |
+| skills | 6 | 15 | 10 | 67% |
+| text-input | 6 | 2 | 0 | 0% |
+| decisions-log | 2 | 0 | 0 | — |
+| charts | 1 | 0 | 0 | — |
+| scrub (orchestrator) | 1 | 2 | 2 | 100% |
+
+- Decision log: decisions_mob-review-lane-merge.tsv
