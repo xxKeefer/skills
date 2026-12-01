@@ -1,0 +1,222 @@
+---
+doctype: plan
+ticket: none
+worktree: /Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge
+branch: feat/mob-review-lane-merge
+status: approved
+goal: Rebuild the /mob-review panel on the overbridge design, with lane stats, merged lanes, frontmatter guards, addenda, merge triage, a computed PR size, and UI copy rules.
+spec: .ai/spec_mob-review-lane-merge.md
+---
+
+# Plan: mob-review panel rebuild on the overbridge design
+
+## Goal
+
+Rebuild `/mob-review` on the overbridge design: lane stats first, then a computed PR size and a guard script, then about 20 merged lanes, then addenda and merge triage, then a replay against past runs.
+
+- Scope: SPLIT, path 1. The user picked one branch and one PR. The five slices are the five phases, in order.
+- Estimate: 8 points. 15 ACs, 25 persona lanes merge into 8, `persona-pr-size` goes, and about 380 persona cross-references change.
+- Precedent: the `write-to-file` check scripts (`check_spec.py` with `check_spec.spec.py` under `$SKILL_DIR/scripts/`) for the two new scripts. The `references/` split of `persona-form-behaviour` for the merged lanes. No shared part to extract first.
+- Subtraction line: adds about 400 source lines (`panel.py`, `lane_stats.py`, the 8 merged `SKILL.md` heads) and about 450 test lines. Deletes about 1,100 lines: `persona-pr-size`, the Guard column of `PANEL.md`, and the Guard, Scope, Severity, and Output sections that 25 lanes repeat. The rule text of the 25 old lanes moves, and is not deleted.
+
+## Spec
+
+`.ai/spec_mob-review-lane-merge.md`. This plan builds all of it.
+
+## Acceptance criteria
+
+- [ ] **A.** Run the stats on the existing review reports → a table gives runs, findings, kept findings, and kept rate for each persona.
+- [ ] **B.** Read the stats before the merge → each merge or deletion that the stats contradict is dropped or recorded with its reason in the plan.
+- [ ] **C.** List the persona folders after the merge → the panel has about 20 lanes, and each old lane's rules exist as a section or a reference file of its new lane.
+- [ ] **D.** Measure each persona `SKILL.md` → none is over 10 KB.
+- [ ] **E.** Read `PANEL.md` → it holds no guard condition. Each guard lives only in its persona's frontmatter.
+- [ ] **F.** Run the guard script on a changed-file list and a patch → it prints the lanes to launch with their models, the judge lanes, and each skipped lane with its reason.
+- [ ] **G.** Run the guard script's tests → they pass, and each frontmatter key has a test.
+- [ ] **H.** Replay the diffs of past review reports through the new panel → it spawns fewer subagents, and every change-requested finding of the old run is still found or is recorded as a known loss.
+- [ ] **I.** Add `docs/agents/personas/<lane>.md` with `extends: <lane>` to a repo, and run the panel → the lane's brief names the addendum, and no subagent runs for the addendum alone.
+- [ ] **J.** Run the panel on a diff with a minor performance cost → the report drops the finding.
+- [ ] **K.** Run the panel on a change-requested finding with no production failure behind it → the report shows it as a nit.
+- [ ] **L.** Run the panel on a diff over the size limit → Step 1 reports the line count and a split proposal, and no pr-size subagent runs.
+- [ ] **M.** Run `persona-ui` on a diff that adds an error message with no recovery step → it raises a finding.
+- [ ] **N.** Run `/sad-path`, `/self-improve`, `/update-personas`, and `/visualise-pr` after the merge → each one resolves every persona path that it reads.
+- [ ] **O.** Commit the change → the pre-commit scrub passes, and no shipped persona names employer code.
+
+## Context
+
+From the spec, Intent:
+
+- Outcome: rebuild `/mob-review` on the overbridge design: lane stats, about 20 merged lanes, frontmatter guards applied by a script, per-lane addenda, merge triage, PR size as a line count, and UI copy rules.
+- User: the repo owner, on their own branches and on the work PRs they review.
+- Why now: the upstream panel that this one copied cut its narrow lanes to 16 broad lanes from its run counts. This panel still has the old narrow-lane design.
+- Success: stats show runs and kept findings for each lane. On a replay of past review diffs, the merged panel spawns fewer subagents and keeps the same change-requested findings. `PANEL.md` holds no second copy of a guard.
+- Constraint: the shipped personas name no employer code. Each merged persona `SKILL.md` stays under 10 KB, with the old lanes in reference files that load only when their hunks match. `/sad-path`, `/self-improve`, `/update-personas`, and `/visualise-pr` keep working.
+
+From the spec, Decisions:
+
+- Stats come first, from the JSON `runs` block of the existing `review_*.html` reports, with no new logging.
+- The stats can cancel a merge or a deletion: a lane with few runs and a high kept-finding rate stays.
+- The merge map: readability (comments, naming, typing), structure (code-quality, architecture, best-practice), failure-paths (error-handling, async-state, resilience), tests (test-design, test-quality, vitest), ui (a11y, design-system, i18n), ui-input (form-behaviour, text-input, value-display, url-state, file-upload), performance (vue-reactivity, tanstack, bundle-size), integration-test (integration-test, browser-e2e). Each old lane keeps its rules as a section or a reference file.
+- These lanes stay as they are: security, production-protector, ac-check, skills, shell, github-actions, api-spec, api-integrity, analytics, charts, decisions-log, correctness.
+- Guards and models move to persona frontmatter (`guard-files`, `judge-hunks`, `panel-model`). A Python script under `$SKILL_DIR`, written test-first, applies them.
+- A judge lane gets a quick grep by the orchestrator, and launches when in doubt. The persona's own guard is the last check.
+- A repo keeps its addenda in `docs/agents/personas/<lane>.md`, with `extends: <lane>` in the frontmatter.
+- An addendum never runs alone, and its rules win over the persona's on a conflict.
+- PR size becomes a changed-line count in Step 1. The "unrelated concerns" judgement becomes one line of the report.
+- The UI copy rules join `persona-ui` as a generic section. House style goes in an addendum.
+
+From the spec, Out of scope: the overbridge workspace features (agent gate, hold mode), and calibration that edits personas by itself.
+
+Planning decisions and assumptions:
+
+- The data: 15 `review_*.html` reports on this machine hold 21 panel runs. Each panel run has a coverage table (`Persona`, `CR`, `Nit`, `Future`, `Status`). A run is a row whose status starts with `ran`. Findings are `CR + Nit + Future`. Kept findings are the `CR` count plus each row whose `result` cell says applied or posted. The sample is small, so step 1 reports the count of runs beside each rate.
+- Rule numbers: a merged lane keeps each old rule number with its old lane as a prefix, such as `naming 3`. The no-renumber rule in `skills/engineering/CLAUDE.md` holds, because findings and the calibration backlog cite the old numbers.
+- "Models" in AC F: `panel-model` holds the role (`reviewer` or `mechanical reviewer`). The script prints the role. The orchestrator maps the role to a model through the `models` table of `~/.claude/AGENTS.md`, as Step 3 does now. This keeps machine-specific model names out of the shipped personas.
+- The PR size limit stays at about 400 changed lines, with lockfiles, generated files, and snapshots left out, as the current `persona-pr-size` guard says.
+- Version: the engineering plugin takes a major bump, because 26 `persona-*` skills that a user can start by name are removed.
+- Hotspot: `mob-review/SKILL.md` has 11 fix commits. Its rows rate one step higher.
+- Approval: the user approved the plan on 2026-12-02.
+
+Production gate: none. The marketplace loads this repo in place, so the change goes live at the next session start after the merge to `main`. This is safe because `/mob-review` is the only caller of the personas, step 5.1 replays real diffs before the push, and a revert of the merge commit restores the old panel.
+
+Commit convention: `feat(engineering): <change>`, one commit per step. No Claude attribution line, because the commit-msg hook blocks it.
+
+Design note (the seam between `/mob-review` and the personas):
+
+- Interface: `python3 $SKILL_DIR/scripts/panel.py <files.txt> <diff.patch> [--repo <path>]`. It prints one line per lane: `launch <lane> <role> [addendum <path>]`, `judge <lane> <role> <matched pattern>`, or `skip <lane> <reason>`, then one line `size: <n> changed lines`, with `over limit` when the count is over the limit.
+- Frontmatter: `guard-files` is a list of globs, where a leading `!` excludes. `judge-hunks` is a regex that the script runs on added and removed lines only. `panel-model` is a role. A lane with no `guard-files` is a judge lane for every diff.
+- Dependencies: the Python standard library only. The frontmatter parser reads flat keys and one-level lists, like `check_spec.py`.
+- Rejected: guards in `PANEL.md` (two copies drift), a YAML library (a new install for every user), and model names in frontmatter (the models table is per machine).
+
+## Test approach
+
+### Risks
+
+| AC | Behaviour | Risk | Why |
+| --- | --- | --- | --- |
+| A | stats table per persona | M | new parser over hand-written report JSON. Developer tool, but it decides the merges |
+| B | stats veto a merge | L | an agent reads the table and records the result in this plan |
+| C | 20 lanes, each old rule kept | H | a dropped rule is a silent miss. 25 lanes move at once |
+| D | each `SKILL.md` at or under 10 KB | M | easy to measure, easy to break in a later edit |
+| E | no guard in `PANEL.md` | L | one deletion, checked by a test |
+| F | guard script picks the lanes | H | new code with many branches. A wrong skip hides a whole lane with no signal |
+| G | each frontmatter key has a test | M | the script is the only reader of the keys |
+| H | replay keeps the CR findings | H | the main success measure of the spec. Needs live panel runs |
+| I | addendum joins its lane brief | M | new file contract with other repos. An orphan addendum must never launch |
+| J | minor performance cost dropped | M | a triage rule in `mob-review/SKILL.md`, a hotspot |
+| K | CR with no production failure becomes a nit | M | a triage rule in a hotspot file. It can demote a real defect |
+| L | Step 1 line count replaces the pr-size lane | M | a boundary at the limit. Lockfiles must not count |
+| M | `persona-ui` flags an error with no recovery step | L | one new generic rule |
+| N | callers resolve every persona path | H | four skills link persona files by path. A broken link fails with no error |
+| O | the scrub passes | M | 25 lanes of moved text, any line of which can carry an employer name |
+
+### Conditions
+
+| ID | AC | Condition | Technique | Level | Planned test |
+| --- | --- | --- | --- | --- | --- |
+| C1 | A | a report with two panel runs gives runs and findings per persona, and skips non-panel runs | EP | Unit | `mob-review/scripts/lane_stats.spec.py` |
+| C2 | A | a `skipped (...)` status is not a run. A `ran (returned inScope false)` status is a run with no findings | decision table | Unit | `lane_stats.spec.py` |
+| C3 | A | a persona with zero findings shows `—` as its kept rate, not an error | BVA | Unit | `lane_stats.spec.py` |
+| C4 | F, G | `guard-files` match: an include glob matches, a `!` glob excludes a test file, and no match gives `skip <lane> no file matches` | EP | Unit | `mob-review/scripts/panel.spec.py` |
+| C5 | F, G | `judge-hunks` matches an added or removed line, and ignores the same text on a context line | EP | Unit | `panel.spec.py` |
+| C6 | F, G | `panel-model` prints its role. A lane without the key prints `mechanical reviewer` | EP | Unit | `panel.spec.py` |
+| C7 | F | a lane with no `guard-files` is a judge lane on any diff | decision table | Unit | `panel.spec.py` |
+| C8 | L | the size line counts added and removed lines, leaves out lockfiles, generated files, and snapshots, and says `over limit` at 401 lines and not at 400 | BVA | Unit | `panel.spec.py` |
+| C9 | I | an addendum with `extends: <lane>` joins that lane's line. An addendum for a skipped lane adds no line. An addendum for an unknown lane gives a warning line and no launch | decision table | Unit | `panel.spec.py` |
+| C10 | C, D, E, N | over the real repo: every `persona-*` frontmatter parses, every `SKILL.md` is at or under 10 KB, `PANEL.md` has no Guard column, and every `persona-*` path that a skill in `skills/` names resolves to a folder or file | EP | Integration | `panel.spec.py`, class `RealRepo` |
+| C11 | C | each of the 25 old lane names appears as a section heading or a reference file of its new lane | EP | Integration | `panel.spec.py`, class `RealRepo` |
+| C12 | H | a replay of the old diffs finds each old CR finding, or the plan records it as a known loss | heuristics | Manual | agent run, step 5.1 |
+| C13 | J, K | a minor performance finding is dropped, and a CR finding with no production failure shows as a nit | decision table | Manual | agent run on a throwaway branch, step 4.2 |
+| C14 | M | `persona-ui` raises a finding on a new error message with no recovery step | EP | Manual | agent run on a throwaway branch, step 3.5 |
+| C15 | O | the pre-commit hook passes on the branch, and its scrub test passes | EP | Integration | `.githooks/pre-commit`, `sh .githooks/pre-commit_test.sh` |
+
+### Not testing
+
+- B: the veto is a judgement that the agent records in this plan. The step's done line is the check.
+- The overbridge workspace features: out of scope in the spec.
+
+## Steps
+
+### Phase 1: Lane stats decide the merge
+
+- [ ] **1.1. Print lane stats from the review reports.** Seam: `lane_stats.py <report paths>`. Conditions: C1, C2, C3.
+  - Write `skills/engineering/skills/mob-review/scripts/lane_stats.py` test-first. It reads the `<script id="runs">` JSON of each report, and prints one markdown row per persona: runs, findings, kept findings, kept rate.
+  - Run it on the 15 reports on this machine. Put the table in Progress. The table holds only persona names and counts, so it names no employer code.
+  - Done: `lane_stats.spec.py` passes, and the table is in Progress. Proves A.
+- [ ] **1.2. Check the merge map against the stats.** Kind: docs.
+  - For each lane in a merge group, and for `persona-pr-size`, read its runs and kept rate. A lane with few runs and a high kept rate stays apart. Drop that lane from its group in this plan, and write the reason in Context.
+  - Done: Context lists each merge that the stats cancel, with its reason, or says that the stats cancel none. Proves B.
+
+### Phase 2: The script picks the panel
+
+- [ ] **2.1. Compute the PR size in Step 1, and delete the pr-size lane.** Seam: `panel.py` size line. Conditions: C8.
+  - Write the size part of `skills/engineering/skills/mob-review/scripts/panel.py` test-first. `mob-review` Step 1 runs it and puts the line count in the report. Over the limit, the report gets one split proposal line and one "unrelated concerns" line.
+  - Delete `persona-pr-size`. Change each `→ persona-pr-size` line in other personas to point at the Step 1 size line.
+  - Done: the C8 tests pass. A run on a diff over 400 lines prints `over limit`, and `mob-review` has no pr-size lane. Proves L.
+- [ ] **2.2. Move every guard and model to persona frontmatter, and launch from the script.** Seam: `panel.py` lane lines. Conditions: C4, C5, C6, C7, C10.
+  - Add the lane part of `panel.py` test-first. Then give each current persona `guard-files`, `judge-hunks`, and `panel-model` from its `PANEL.md` row and the Model section.
+  - Delete the Guard column and the Model list from `PANEL.md`. Keep the Reviews column and Known overlaps. `mob-review` Step 2 runs the script, launches each `launch` lane, greps each `judge` lane, and launches it when in doubt. Change the rule in `skills/engineering/CLAUDE.md` that says a guard change needs a `PANEL.md` change.
+  - Done: the C4 to C7 tests and the C10 checks for E pass. `panel.py` on this branch's own diff prints a launch, judge, or skip line for each lane. Proves E, F, G.
+
+### Phase 3: Merge the lanes
+
+Each merge step makes `persona-<new>` with the six sections in order. Each old lane becomes a section under What you review, with its rule numbers kept behind its old lane name. A section that only some diffs need moves to `references/<old lane>.md`, with one line that says which hunks load it. The new frontmatter is the union of the old guards. The step deletes the old folders, and changes every reference to them in `skills/`, `docs/`, `README.md`, and `CLAUDE.md` files, `PANEL.md` Known overlaps, `BRIEF-EXTRAS.md`, and the calibration backlog format. Each step runs the C10 and C11 checks for its lanes.
+
+- [ ] **3.1. Merge comments, naming, and typing into persona-readability.** Seam: `persona-readability/SKILL.md`. Conditions: C10, C11.
+  - Done: `persona-readability` exists, the three old folders are gone, and C10 and C11 pass for them.
+- [ ] **3.2. Merge code-quality, architecture, and best-practice into persona-structure.** Seam: `persona-structure/SKILL.md`. Conditions: C10, C11.
+  - `/update-personas` names `persona-best-practice` for its version check. Point it at the new reference file.
+  - Done: `persona-structure` exists, `/update-personas` names the new path, and C10 and C11 pass.
+- [ ] **3.3. Merge error-handling, async-state, and resilience into persona-failure-paths.** Seam: `persona-failure-paths/SKILL.md`. Conditions: C10, C11.
+  - Done: `persona-failure-paths` exists, and C10 and C11 pass for its lanes.
+- [ ] **3.4. Merge test-design, test-quality, and vitest into persona-tests.** Seam: `persona-tests/SKILL.md`. Conditions: C10, C11.
+  - `/self-improve` writes the hotspots that `persona-test-design` reads, and names it in two files. Point both at `persona-tests`. Keep the test-design cap of five findings for its section.
+  - Done: `persona-tests` exists, `/self-improve` names it, and C10 and C11 pass.
+- [ ] **3.5. Merge a11y, design-system, and i18n into persona-ui, with the copy rules.** Seam: `persona-ui/SKILL.md`. Conditions: C10, C11, C14.
+  - Add a generic UI copy section: heading and button case follows the repo's sibling strings, and an error message says how to recover. A repo's house style goes in an addendum.
+  - Done: `persona-ui` exists, C10 and C11 pass, and a run on a throwaway diff that adds an error message with no recovery step returns a finding. Proves M.
+- [ ] **3.6. Merge form-behaviour, text-input, value-display, url-state, and file-upload into persona-ui-input.** Seam: `persona-ui-input/SKILL.md`. Conditions: C10, C11.
+  - Move each lane's `fixtures.md` and `catalogue.md` to `persona-ui-input/references/<old lane>/`. Change the `/sad-path` lane table to the new paths.
+  - Done: `persona-ui-input` exists, `/sad-path` links resolve, and C10 and C11 pass.
+- [ ] **3.7. Merge vue-reactivity, tanstack, and bundle-size into persona-performance.** Seam: `persona-performance/SKILL.md`. Conditions: C10, C11.
+  - Done: `persona-performance` exists, and C10 and C11 pass for its lanes.
+- [ ] **3.8. Merge integration-test and browser-e2e into one persona-integration-test.** Seam: `persona-integration-test/SKILL.md`. Conditions: C10, C11.
+  - Done: one `persona-integration-test` covers both suites, `persona-browser-e2e` is gone, and C10 and C11 pass.
+- [ ] **3.9. Prove the merged panel.** Seam: `panel.spec.py` class `RealRepo`. Conditions: C10, C11.
+  - Run the full `RealRepo` class. Count the lanes. Check each `persona-*` path that `/sad-path`, `/self-improve`, `/update-personas`, and `/visualise-pr` read. Change the README skill table, the engineering `CLAUDE.md` Personas section, and the plugin version to match.
+  - Done: `RealRepo` passes, the lane count is in this line, and each of the four callers resolves its paths. Proves C, D, N.
+
+### Phase 4: Addenda and merge triage
+
+- [ ] **4.1. Join a repo's addendum to its lane brief.** Seam: `panel.py` addendum part. Conditions: C9.
+  - Add the addendum part of `panel.py` test-first, with `--repo`. `mob-review` Step 3 adds one line to the lane brief: read the addendum after the persona, and its rules win on a conflict. Document the file in `docs/agents/` setup text of `set-up-dev-workflow-skills`.
+  - Done: the C9 tests pass, and a run with a throwaway `docs/agents/personas/ui.md` names it in the `persona-ui` brief and launches no extra subagent. Proves I.
+- [ ] **4.2. Triage findings at the merge.** Seam: `mob-review` Step 4. Conditions: C13.
+  - Add two rules to Step 4: drop a performance finding with a minor cost, and show a change-requested finding as a nit when it names no production failure.
+  - Done: on a throwaway branch, the report drops the minor performance finding and shows the second finding as a nit. Proves J, K.
+
+### Phase 5: Replay and scrub
+
+- [ ] **5.1. Replay past review diffs through the new panel.** Seam: `/mob-review`, end to end. Conditions: C12.
+  - Pick up to five reports with change-requested findings. Rebuild each diff from the `Base`, head, and `Folder` meta. Run the new panel on it. Compare the subagent count and the CR findings with the old run.
+  - Done: a table in Progress gives old and new subagent counts for each replay, and each old CR finding is found again or is listed under Follow-ups as a known loss. Proves H.
+- [ ] **5.2. Run the scrub over the branch.** Seam: `.githooks/pre-commit`. Conditions: C15.
+  - Run `.githooks/pre-commit` from the repo root, and `sh .githooks/pre-commit_test.sh`.
+  - Done: both pass on the branch head. Proves O.
+- [ ] **5.3. Test.** Run the gates from Context: `python3 lane_stats.spec.py`, `python3 panel.spec.py`, `python3 skills/engineering/skills/work-on/scripts/check_principles.py .`, and both hook tests. This step changes no behaviour.
+  - Done: the gates are green.
+- [ ] **5.4. Review.** Depends on every earlier step. Review the branch with this plan: `/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`. This step changes no code.
+  - Done: the report path and the reviewed base and head SHAs are in this line.
+- [ ] **5.5. Push.** Push the branch and open a draft PR with `/create-pr @/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`.
+  - Done: the draft PR URL is in this line.
+
+## Suggested skills
+
+- `/build @/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`: every step, then the test and review loop, from the worktree.
+- `/implement @/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`: one step per session, from the worktree.
+- `/tdd`: each step that changes behaviour.
+- `/engineering:mob-review`: the review step.
+- `/create-pr`: the push step.
+
+## Progress
+
+- 2026-12-02: plan written on `feat/mob-review-lane-merge`.
