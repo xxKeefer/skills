@@ -1,3 +1,5 @@
 decision	reason	evidence	result
 A finding row whose result starts with fixed also counts as kept, as applied and posted do	The panel rows in the reports say Fixed, not applied	Result cells over 39 coverage tables: 20 say Fixed, none say applied	lane_stats.py counts fixed, applied, and posted rows
 A light run with a coverage table counts as a panel run	It has the same coverage table, and its lanes ran	15 reports hold 39 coverage tables, not the 21 panel runs in Context	The stats cover 39 runs
+A lane stays apart from its merge when it has 10 runs or fewer, 3 findings or more, and a kept rate of 75% or more	The spec says few runs and a high kept rate but gives no numbers, and a rate on 1 or 2 findings is noise	The median lane has about 17 runs. Form-behaviour has 100% on 1 finding. Kept rates are lower bounds	The stats cancel no merge and no deletion
+Async-state rules stay in the persona-failure-paths SKILL.md body, not in a reference file	It is the nearest case to the stay-apart test: 20 runs and 11 of 11 kept	lane_stats table in Progress	Step 3.3 keeps the async-state section in SKILL.md

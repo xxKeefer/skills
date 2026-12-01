@@ -26,7 +26,7 @@ Rebuild `/mob-review` on the overbridge design: lane stats first, then a compute
 ## Acceptance criteria
 
 - [x] **A.** Run the stats on the existing review reports → a table gives runs, findings, kept findings, and kept rate for each persona.
-- [ ] **B.** Read the stats before the merge → each merge or deletion that the stats contradict is dropped or recorded with its reason in the plan.
+- [x] **B.** Read the stats before the merge → each merge or deletion that the stats contradict is dropped or recorded with its reason in the plan.
 - [ ] **C.** List the persona folders after the merge → the panel has about 20 lanes, and each old lane's rules exist as a section or a reference file of its new lane.
 - [ ] **D.** Measure each persona `SKILL.md` → none is over 10 KB.
 - [ ] **E.** Read `PANEL.md` → it holds no guard condition. Each guard lives only in its persona's frontmatter.
@@ -75,6 +75,18 @@ Planning decisions and assumptions:
 - Version: the engineering plugin takes a major bump, because 26 `persona-*` skills that a user can start by name are removed.
 - Hotspot: `mob-review/SKILL.md` has 11 fix commits. Its rows rate one step higher.
 - Approval: the user approved the plan on 2026-12-02.
+
+Stats check of the merge map (step 1.2). The stats cancel no merge and no deletion. The test: a lane stays apart when it has 10 runs or fewer, 3 findings or more, and a kept rate of 75% or more. The median lane has about 17 runs. A rate on fewer than 3 findings is not evidence. A kept rate is a lower bound, because a status such as `ran, fixed` gives no count. For each merge group:
+
+- readability: comments (35 runs, 78%) has a high rate but many runs, so it merges. Naming (0%) and typing (5%) support the merge.
+- structure: code-quality (12%), architecture (12%), and best-practice (1 finding in 21 runs) support the merge.
+- failure-paths: async-state (20 runs, 11 of 11 kept) is the nearest case. It has more runs than the median lane, so it merges. Step 3.3 keeps its rules in the `SKILL.md` body, not in a reference file, so that each failure-paths run reads them. Resilience (9 runs, 2 of 4) and error-handling (20%) are not high.
+- tests: test-design (20%), test-quality (50%), and vitest (0%) support the merge.
+- ui: a11y, design-system, and i18n all keep 0%.
+- ui-input: form-behaviour (9 runs, 1 of 1 kept) has a rate on 1 finding only, so it merges. Url-state (33%), value-display (0%), and text-input (0%) support the merge. File-upload has no runs.
+- performance: vue-reactivity (27 runs, 2 of 3) has many runs and too few findings. Tanstack (0%) and bundle-size (no findings) support the merge.
+- integration-test: integration-test and browser-e2e have no runs, so the stats give no evidence against the merge.
+- pr-size deletion: 11 runs, 2 findings, none kept. The deletion stands.
 
 Production gate: none. The marketplace loads this repo in place, so the change goes live at the next session start after the merge to `main`. This is safe because `/mob-review` is the only caller of the personas, step 5.1 replays real diffs before the push, and a revert of the merge commit restores the old panel.
 
@@ -142,7 +154,7 @@ Design note (the seam between `/mob-review` and the personas):
   - Write `skills/engineering/skills/mob-review/scripts/lane_stats.py` test-first. It reads the `<script id="runs">` JSON of each report, and prints one markdown row per persona: runs, findings, kept findings, kept rate.
   - Run it on the 15 reports on this machine. Put the table in Progress. The table holds only persona names and counts, so it names no employer code.
   - Done: `lane_stats.spec.py` passes, and the table is in Progress. Proves A.
-- [ ] **1.2. Check the merge map against the stats.** Kind: docs.
+- [x] **1.2. Check the merge map against the stats.** Kind: docs.
   - For each lane in a merge group, and for `persona-pr-size`, read its runs and kept rate. A lane with few runs and a high kept rate stays apart. Drop that lane from its group in this plan, and write the reason in Context.
   - Done: Context lists each merge that the stats cancel, with its reason, or says that the stats cancel none. Proves B.
 
@@ -257,5 +269,7 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 | decisions-log | 2 | 0 | 0 | — |
 | charts | 1 | 0 | 0 | — |
 | scrub (orchestrator) | 1 | 2 | 2 | 100% |
+
+- 2026-12-02: step 1.2 done. The stats cancel no merge and no deletion. Context lists the test and the result for each merge group. Async-state is the nearest case, so step 3.3 keeps its rules in the `SKILL.md` body.
 
 - Decision log: decisions_mob-review-lane-merge.tsv
