@@ -27,8 +27,8 @@ Rebuild `/mob-review` on the overbridge design: lane stats first, then a compute
 
 - [x] **A.** Run the stats on the existing review reports → a table gives runs, findings, kept findings, and kept rate for each persona.
 - [x] **B.** Read the stats before the merge → each merge or deletion that the stats contradict is dropped or recorded with its reason in the plan.
-- [ ] **C.** List the persona folders after the merge → the panel has about 20 lanes, and each old lane's rules exist as a section or a reference file of its new lane.
-- [ ] **D.** Measure each persona `SKILL.md` → none is over 10 KB.
+- [x] **C.** List the persona folders after the merge → the panel has about 20 lanes, and each old lane's rules exist as a section or a reference file of its new lane.
+- [x] **D.** Measure each persona `SKILL.md` → none is over 10 KB.
 - [x] **E.** Read `PANEL.md` → it holds no guard condition. Each guard lives only in its persona's frontmatter.
 - [x] **F.** Run the guard script on a changed-file list and a patch → it prints the lanes to launch with their models, the judge lanes, and each skipped lane with its reason.
 - [x] **G.** Run the guard script's tests → they pass, and each frontmatter key has a test.
@@ -38,7 +38,7 @@ Rebuild `/mob-review` on the overbridge design: lane stats first, then a compute
 - [ ] **K.** Run the panel on a change-requested finding with no production failure behind it → the report shows it as a nit.
 - [x] **L.** Run the panel on a diff over the size limit → Step 1 reports the line count and a split proposal, and no pr-size subagent runs.
 - [x] **M.** Run `persona-ui` on a diff that adds an error message with no recovery step → it raises a finding.
-- [ ] **N.** Run `/sad-path`, `/self-improve`, `/update-personas`, and `/visualise-pr` after the merge → each one resolves every persona path that it reads.
+- [x] **N.** Run `/sad-path`, `/self-improve`, `/update-personas`, and `/visualise-pr` after the merge → each one resolves every persona path that it reads.
 - [ ] **O.** Commit the change → the pre-commit scrub passes, and no shipped persona names employer code.
 
 ## Context
@@ -193,9 +193,9 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
   - Done: `persona-performance` exists, and C10 and C11 pass for its lanes.
 - [x] **3.8. Merge integration-test and browser-e2e into one persona-integration-test.** Seam: `persona-integration-test/SKILL.md`. Conditions: C10, C11.
   - Done: one `persona-integration-test` covers both suites, `persona-browser-e2e` is gone, and C10 and C11 pass.
-- [ ] **3.9. Prove the merged panel.** Seam: `panel.spec.py` class `RealRepo`. Conditions: C10, C11.
+- [x] **3.9. Prove the merged panel.** Seam: `panel.spec.py` class `RealRepo`. Conditions: C10, C11.
   - Run the full `RealRepo` class. Count the lanes. Check each `persona-*` path that `/sad-path`, `/self-improve`, `/update-personas`, and `/visualise-pr` read. Change the README skill table, the engineering `CLAUDE.md` Personas section, and the plugin version to match.
-  - Done: `RealRepo` passes, the lane count is in this line, and each of the four callers resolves its paths. Proves C, D, N.
+  - Done: `RealRepo` passes, the lane count is in this line, and each of the four callers resolves its paths. Proves C, D, N. Result: 20 lanes.
 
 ### Phase 4: Addenda and merge triage
 
@@ -289,5 +289,6 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 
 - 2026-12-02: step 3.7 done. `persona-performance` holds a 6.7 KB `SKILL.md` with a Guard line for each section, and vue-reactivity, tanstack, and bundle-size in `references/<old lane>.md`, with each rule number kept. The two `diff-signals.md` files are now `<lane>-diff-signals.md`, and the other reference files moved beside them. The bundle-size Out of section list keeps its pointer to the Step 1 `size:` line. The vue-reactivity category is now `vue-reactivity`, not `reactivity`. Each pointer to the old lanes names `persona-performance`, with the section in brackets, and `README.md` and `PANEL.md` have one row for the lane. `panel.spec.py` passes 31 tests.
 - 2026-12-02: step 3.8 done. `persona-integration-test` holds a 4.0 KB `SKILL.md` with a Guard line for each section, and integration-test and browser-e2e in `references/<old lane>.md`, with each rule number kept. `persona-browser-e2e` is gone, and each pointer to it names `persona-integration-test`. The C11 test skips the folder check for the old lane that keeps the new lane's name. A mutation check proved that C11 still goes red for browser-e2e. `panel.spec.py` passes 31 tests.
+- 2026-12-02: step 3.9 done. The panel has 20 lanes. `RealRepo` checks every persona `SKILL.md` for the 10 KB limit, and checks the lane count. `persona-charts` rules 7 and 8 moved to `references/axes-and-tooltips.md`, and `persona-production-protector` rule 5 moved to `references/flag-mechanics.md`, each with a load line and its rule number. The largest `SKILL.md` is now 10,234 bytes. Each `persona-*` path in `/sad-path`, `/self-improve`, `/update-personas`, and `/visualise-pr` resolves. The README table has 20 rows, the engineering `CLAUDE.md` Personas section names 20 broad lanes and `panel.py`, and the engineering plugin is 4.0.0. The marketplace registry holds no version. `panel.spec.py` passes 33 tests.
 
 - Decision log: decisions_mob-review-lane-merge.tsv
