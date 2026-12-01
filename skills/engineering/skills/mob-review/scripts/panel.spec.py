@@ -239,6 +239,14 @@ class RealRepo(unittest.TestCase):
         self.assertEqual({lane for lane, role in roles.items() if role == "reviewer"},
                          REVIEWER_LANES & roles.keys())
 
+    def test_every_persona_skill_md_is_at_or_under_10_kb(self):
+        for lane, _ in self.personas():
+            with self.subTest(lane=lane):
+                self.assertLessEqual(os.path.getsize(os.path.join(SKILLS, f"persona-{lane}", "SKILL.md")), 10240)
+
+    def test_the_panel_has_twenty_lanes(self):
+        self.assertEqual(len(list(self.personas())), 20)
+
     def test_panel_md_holds_no_guard_and_no_model_list(self):
         with open(os.path.join(SKILLS, "mob-review", "PANEL.md")) as f:
             text = f.read()
@@ -275,7 +283,6 @@ class RealRepo(unittest.TestCase):
     def test_each_old_lane_is_a_section_or_a_reference_file_of_its_new_lane(self):
         for lane, olds in MERGED.items():
             folder = os.path.join(SKILLS, f"persona-{lane}")
-            self.assertLessEqual(os.path.getsize(os.path.join(folder, "SKILL.md")), 10240, lane)
             with open(os.path.join(folder, "SKILL.md")) as f:
                 headings = {line.lstrip("#").strip() for line in f if line.startswith("#")}
             for old in olds:

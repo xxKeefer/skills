@@ -56,7 +56,7 @@ Lane paths: `'apps/**' 'libs/**' 'src/**' ':!*.spec.ts' ':!*.test.ts' ':!*.stori
 
 To learn the ticket intent or the state of a flag, read [references/extra-context.md](references/extra-context.md). Use it when the diff names a flag you do not know.
 
-When the diff adds a flag or edits a flag gate, read [references/flag-mechanics.md](references/flag-mechanics.md). It lists the flag mechanisms, the rule for a new flag, and rules 4 and 6 (unknown flag string, stale gate).
+When the diff adds a flag or edits a flag gate, read [references/flag-mechanics.md](references/flag-mechanics.md). It lists the flag mechanisms, the rule for a new flag, and rules 4 to 6 (unknown flag string, untested flag-off path, stale gate).
 
 ## What you review
 
@@ -70,7 +70,6 @@ When the diff adds a flag or edits a flag gate, read [references/flag-mechanics.
    - flag checked on the happy path only, so an error/empty/redirect branch reaches the new behaviour.
    The gate must cover the **whole delta**, including work that happens before render.
 3. **Gate fails open (Change Requested).** With the flag absent/off the user must get **exactly today's behaviour**. Flag inverted double-negatives, `?? true` defaults, an override read that defaults on, or a gate whose off-branch is a new "safe" path rather than the current path. All fail open. Note that a flag composable that falls back to off makes a *missing provider* fail closed; hand-rolled gates often don't.
-5. **Flag-off path not exercised (Nit).** Neither the change nor its tests cover the off state, so nobody knows the fallback still works. Ask for the off-path assertion.
 
 When the diff changes shared code, defaults, global scope, persisted data, contracts, or files the ticket did not need, read [references/non-flag-exposure.md](references/non-flag-exposure.md). It holds rules 7 to 15.
 
