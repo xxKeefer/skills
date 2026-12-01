@@ -46,7 +46,7 @@ When the diff touches a list fetch's page size or limit, an export or download, 
 - **A logout or company switch in another tab that this tab never hears about** → `persona-failure-paths`.
 - **`@click="router.push"` on a row or button, so cmd-click and middle-click don't open a new tab** → `persona-ui` (a11y 2).
 - **Out-of-order search responses, a route param read after `await`, loading and error states** → `persona-failure-paths`.
-- **A filter or page missing from the query key, `placeholderData` between pages** → `persona-tanstack`.
+- **A filter or page missing from the query key, `placeholderData` between pages** → `persona-performance` (tanstack).
 - **User text in a URL or regex unescaped, search not trimmed or accent-folded** → `persona-ui-input` (text-input).
 - **An unchecked `?redirect=`** → `persona-security` #6.
 - **A blank page or endless spinner for an unknown id** → `persona-failure-paths`.

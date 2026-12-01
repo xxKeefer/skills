@@ -10,7 +10,7 @@ Per-lib modern-API checklists, grounded in the versions each file names, sit bes
 - [`typescript.md`](typescript.md): TS 6.0 (`import type`, `satisfies`, no-`enum`, `const` type params, `using`)
 - [`pinia.md`](pinia.md): Pinia 4 (setup stores, `storeToRefs`, ESM-only, `@vue/devtools-api` peer)
 - [`vue-router.md`](vue-router.md): Router 5 (core file-based routes via `vue-router/vite`, `definePage`, typed navigation)
-- [`tanstack-query.md`](tanstack-query.md): TanStack Query 5 (currency only; deep review is `persona-tanstack`)
+- [`tanstack-query.md`](tanstack-query.md): TanStack Query 5 (currency only; deep review is `persona-performance` (tanstack))
 - [`node.md`](node.md): Node 22/23/24 built-ins (tooling/scripts only, not app runtime)
 
 Consult the file for the lib a changed line touches; each lists the recommended form, the legacy form to flag, and the severity.
@@ -57,10 +57,10 @@ When the diff touches `reka-ui` components such as `Select`, `Dialog`, or `Confi
 ## Out of section: do NOT report
 
 - Tailwind v4 / token / CSS currency → `persona-ui` (design-system).
-- TanStack v5 API (`queryOptions`, object syntax, `gcTime`, `isPending`) → `persona-tanstack`.
+- TanStack v5 API (`queryOptions`, object syntax, `gcTime`, `isPending`) → `persona-performance` (tanstack).
 - `@vueuse/core`/`es-toolkit` vs hand-rolled utilities, structure, immutability → the code-quality section.
-- Lazy loading (`defineAsyncComponent`, `() => import()` routes), tree-shaking, new/heavy dependencies, and Vite/Rolldown chunk or Vue compile-flag config → `persona-bundle-size`. You keep no-`enum` and duplicate/skewed resolved versions.
-- Reactivity correctness (whether a `computed`/`watch` is right) → `persona-vue-reactivity`. You only flag "there's a newer API"; they flag "this reactivity is wrong."
+- Lazy loading (`defineAsyncComponent`, `() => import()` routes), tree-shaking, new/heavy dependencies, and Vite/Rolldown chunk or Vue compile-flag config → `persona-performance` (bundle-size). You keep no-`enum` and duplicate/skewed resolved versions.
+- Reactivity correctness (whether a `computed`/`watch` is right) → `persona-performance` (vue-reactivity). You only flag "there's a newer API"; they flag "this reactivity is wrong."
 - Test-library currency → `persona-tests` (vitest 12).
 - Unsafe or unreadable type shape (casts, `as unknown as`, `!`, `Omit<>` pyramids, missing generics, `readonly`/`as const`) → `persona-readability`. Split rule: you flag "a newer language feature exists"; it flags "this type shape is unsafe or unreadable."
 - `as` casts and their proliferation → `persona-readability`, even when the modern API you have in mind would remove them. Report a framework API only when the replacement changes runtime behaviour or the current one is deprecated: "the newer pattern is also better typed" is their finding, not yours.

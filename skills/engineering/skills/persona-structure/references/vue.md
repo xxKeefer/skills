@@ -76,5 +76,5 @@ leans on watcher flush ordering.
 
 ## Not your lane
 
-Reactivity *correctness* (is this `computed`/`watch` right?) → `persona-vue-reactivity`.
+Reactivity *correctness* (is this `computed`/`watch` right?) → `persona-performance` (vue-reactivity).
 You only flag "a newer API exists".

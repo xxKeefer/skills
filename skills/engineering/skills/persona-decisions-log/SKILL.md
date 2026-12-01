@@ -50,7 +50,7 @@ Never invent a rule that is not in the record. If a decision is stale, the findi
 - Semantic color tokens, utility-class usage, reinvented design-system components → `persona-ui` (design-system).
 - ARIA, roles, focus order, keyboard reachability → `persona-ui` (a11y).
 - Hardcoded strings vs `t()` keys, namespaces, key naming → `persona-ui` (i18n). You review the **wording** a decision governs. They review the **plumbing**.
-- Disabled-state implementation correctness (computed/`:disabled` binding) → `persona-vue-reactivity`.
+- Disabled-state implementation correctness (computed/`:disabled` binding) → `persona-performance` (vue-reactivity).
 - Naming of variables, files, or exports → `persona-readability`.
 - Anything not in the recorded decisions. No freelancing on taste.
 

@@ -5,8 +5,8 @@ holds. This file is a currency reference only.
 
 > **Lane boundary:** deep TanStack review (query-key correctness, invalidation bugs,
 > `staleTime`/`gcTime` misuse, optimistic updates, API-client usage in `queryFn`) belongs to
-> **`persona-tanstack`**, not this persona. The best-practice section only flags a v4→v5 API-shape
-> regression if it appears in the diff and no other persona is running. When `persona-tanstack`
+> **`persona-performance` (tanstack)**, not this persona. The best-practice section only flags a v4→v5 API-shape
+> regression if it appears in the diff and no other persona is running. When `persona-performance` (tanstack)
 > is in the panel, defer entirely.
 
 ## v5 API shape (what "current" looks like)
@@ -26,4 +26,4 @@ const { data, isPending } = useQuery(opts)
 ```
 
 A v4 positional signature / `cacheTime` / `isLoading`-as-pending in changed lines → hand to
-`persona-tanstack`; only raise it yourself if that persona is absent from the run.
+`persona-performance` (tanstack); only raise it yourself if that persona is absent from the run.

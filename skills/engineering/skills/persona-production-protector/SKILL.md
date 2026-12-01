@@ -79,7 +79,7 @@ When the diff changes shared code, defaults, global scope, persisted data, contr
 - Whether the diff is too big / should be a stack → the `size:` line of `mob-review` Step 1. You judge production exposure, not reviewability.
 - Whether the diff satisfies the ticket's acceptance criteria → `persona-ac-check`.
 - Dev-flag overrides readable in production, XSS, `postMessage`, secrets/PII to telemetry → `persona-security`.
-- Flag-off users still *downloading* the gated code (a statically imported component behind the `v-if`, a heavy library imported top-level) → `persona-bundle-size`. You own whether the gate covers the behaviour; they own whether it covers the bytes.
+- Flag-off users still *downloading* the gated code (a statically imported component behind the `v-if`, a heavy library imported top-level) → `persona-performance` (bundle-size). You own whether the gate covers the behaviour; they own whether it covers the bytes.
 - Where logic lives / layering / coupling → `persona-structure`.
 - The design of an API change (field shape, versioning) → not this lane. You keep the client blast radius of the change.
 - Deploy windows, staging-before-production and service deploy pairing in deploy workflows are not reviewed by any persona. `.github/**` is outside this guard, and `persona-github-actions` leaves environment ordering out of lane.

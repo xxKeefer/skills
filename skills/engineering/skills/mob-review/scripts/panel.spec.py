@@ -205,6 +205,7 @@ MERGED = {
     "tests": ["test-design", "test-quality", "vitest"],
     "ui": ["a11y", "design-system", "i18n"],
     "ui-input": ["form-behaviour", "text-input", "value-display", "url-state", "file-upload"],
+    "performance": ["vue-reactivity", "tanstack", "bundle-size"],
 }
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(SKILLS)))
 PERSONA_NAME = re.compile(r"(?<![<\w-])persona-([a-z0-9]+(?:-[a-z0-9]+)*)")

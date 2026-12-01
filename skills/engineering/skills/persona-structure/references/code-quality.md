@@ -50,10 +50,10 @@ Rules 12 to 21 are the Fowler code smells (_Refactoring_, chapter 3) that no oth
 - A logic error that gives a wrong result or a crash → `persona-correctness`. Rule 10 stays here.
 - Comment quality → `persona-readability`. Dead code and an export with no caller (23) stay here.
 - Newer Vue/TS API (`defineModel`, `satisfies`, no-`enum`) → the best-practice section.
-- TanStack query structure → `persona-tanstack`; Tailwind/UI reuse → `persona-ui` (design-system); test code → `persona-tests`.
+- TanStack query structure → `persona-performance` (tanstack); Tailwind/UI reuse → `persona-ui` (design-system); test code → `persona-tests`.
 - Duplication **across apps or layers** that should be hoisted into a shared lib (an auth lib, a UI lib, …) → the architecture section. This section owns local extraction within a file/module; architecture owns where code should live.
 - A shared lib hardcoding one app's private vocabulary (route-meta keys, store shapes, domain constants only that app sets) → the architecture section. Direction-of-knowledge, inner knowing outer, is architecture's, even when the fix reads like parameterising a function.
-- Composable/store call sites: a `use*()` called inside a `computed`, outside setup, or repeatedly inline → `persona-vue-reactivity`.
+- Composable/store call sites: a `use*()` called inside a `computed`, outside setup, or repeatedly inline → `persona-performance` (vue-reactivity).
 - A bare `string` return, param or field for a closed set of values → `persona-readability` (typing 13).
 - A dependency that points from an inner layer to an outer one, such as a composable that imports from a component folder, and where that file belongs → the architecture section.
 - A new lib barrel re-export with no consumer outside its own lib → architecture 4.

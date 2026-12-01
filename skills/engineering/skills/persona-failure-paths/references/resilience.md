@@ -36,7 +36,7 @@ When the diff touches a spinner or paused state, a request timeout, polling, chu
 ## Out of section: do NOT report
 
 - **A request still in flight writing into state after logout, a company switch, or a revert, a route param re-read after an await, double submit** → the async-state section. You own whether the other tab or the next request hears about the change; they own the race in this tab.
-- **Query keys missing the company or user ID, invalidation, `staleTime`/`gcTime` choices, optimistic updates** → `persona-tanstack`. You own `retry`, `networkMode`, and polling under failure.
+- **Query keys missing the company or user ID, invalidation, `staleTime`/`gcTime` choices, optimistic updates** → `persona-performance` (tanstack). You own `retry`, `networkMode`, and polling under failure.
 - **Sentry versus toast routing, swallowed errors, reporting `CanceledError` to Sentry, `fetch` with no `res.ok` check** → the error-handling section.
 - **Tokens written to storage, an unsafe `deepLink` or open redirect, `postMessage` origins** → `persona-security`.
 - **Losing the URL or query params on the login redirect** → `persona-ui-input` (url-state).

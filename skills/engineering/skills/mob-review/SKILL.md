@@ -202,4 +202,4 @@ calibration signals."
 
 ## Notes
 
-- Personas are independently invocable too (e.g. run just `persona-tanstack`). This skill is for the full sweep.
+- Personas are independently invocable too (e.g. run just `persona-performance`). This skill is for the full sweep.

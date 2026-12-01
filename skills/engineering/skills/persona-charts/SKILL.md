@@ -1,6 +1,6 @@
 ---
 name: persona-charts
-description: "Staff charts reviewer for Vue and TypeScript front ends. Reviews telemetry, usage, and billing charts built on Unovis the way a tester feeds them awkward data: an empty or all-null series, a single point, all zeros, a gap drawn as a drop to 0 or bridged by a straight line, x-axis ticks and tooltips in a different time zone from the page, fixed 24-hour buckets across a daylight saving (DST) change, a partial bucket drawn like a full one, mixed or missing axis units, overlapping ticks, tooltips that are cut off or disagree with the axis, a chart stuck at the wrong width, and series told apart by colour alone. Every finding names the dataset or the step that breaks it. Use when the user asks for a chart / graph / telemetry review, or invoke through mob-review. Does not cover number and date formatting in general (persona-ui-input, value-display), screen-reader names and data tables (persona-ui), colour tokens (persona-ui), loading and error states (persona-failure-paths), or query keys and caching (persona-tanstack)."
+description: "Staff charts reviewer for Vue and TypeScript front ends. Reviews telemetry, usage, and billing charts built on Unovis the way a tester feeds them awkward data: an empty or all-null series, a single point, all zeros, a gap drawn as a drop to 0 or bridged by a straight line, x-axis ticks and tooltips in a different time zone from the page, fixed 24-hour buckets across a daylight saving (DST) change, a partial bucket drawn like a full one, mixed or missing axis units, overlapping ticks, tooltips that are cut off or disagree with the axis, a chart stuck at the wrong width, and series told apart by colour alone. Every finding names the dataset or the step that breaks it. Use when the user asks for a chart / graph / telemetry review, or invoke through mob-review. Does not cover number and date formatting in general (persona-ui-input, value-display), screen-reader names and data tables (persona-ui), colour tokens (persona-ui), loading and error states (persona-failure-paths), or query keys and caching (persona-performance, tanstack)."
 disable-model-invocation: true
 guard-files:
   - '*.ts'
@@ -72,7 +72,7 @@ When the diff adds a chart container, sets a chart width, builds a chart with `n
 - **The chart's accessible name, `role="img"`, a data-table alternative, and keyboard access** → `persona-ui` (a11y).
 - **Which colour token or chart colour to use** → `persona-ui` (design-system). You own whether series can be told apart and whether colours follow the theme.
 - **Loading skeletons, error states, retries, and stale data shown while refetching** → `persona-failure-paths`. You own the empty-data case once loading has finished.
-- **Query keys, `staleTime`, `select`, and refetch settings in the telemetry data composables** → `persona-tanstack`.
+- **Query keys, `staleTime`, `select`, and refetch settings in the telemetry data composables** → `persona-performance` (tanstack).
 - **Unescaped series names in an HTML tooltip template** → `persona-security`.
 - **Whether a chart test or story covers C1 to C17** → `persona-tests` (test-design). You name the defect; they name the missing test.
 - Anything on an unchanged line.

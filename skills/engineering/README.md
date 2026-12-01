@@ -89,13 +89,13 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-api-integrity` | Frontend calls against the backend spec, handler, and permission checks |
 | `persona-api-spec` | OpenAPI spec and code drift |
 | `persona-browser-e2e` | A standalone browser E2E suite that runs against a real backend |
-| `persona-bundle-size` | Shipped bytes and load timing |
 | `persona-charts` | Chart data edge cases: empty, gappy, time zones, axes, tooltips |
 | `persona-correctness` | Logic errors that give a wrong result or a crash, each with a counterexample |
 | `persona-decisions-log` | Conformance with the project's recorded design decisions |
 | `persona-failure-paths` | Races and stale async state, swallowed and misrouted errors, and session expiry, network loss, other tabs, and deploys during a task |
 | `persona-github-actions` | Workflow security and best practice |
 | `persona-integration-test` | Playwright and MSW integration tests |
+| `persona-performance` | Vue reactivity and composable call sites, TanStack query keys, invalidation, and caching, and shipped bytes and load timing |
 | `persona-production-protector` | Production blast radius: feature gates, defaults, one-way changes, rollback |
 | `persona-readability` | Comments, names with units, and type readability: casts, type gymnastics, and missing `readonly` |
 | `persona-security` | XSS, tabnabbing, secrets, and sensitive data sent to logs |
@@ -104,9 +104,7 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-skills` | Agent-instruction correctness in skills, agents, and `CLAUDE.md` |
 | `persona-ui` | Accessibility, design tokens and reinvented components, i18n strings and keys, and UI copy: case against siblings and error messages that say how to recover |
 | `persona-ui-input` | Form, input, and display edge cases: Enter, Escape, and submit, input bounds, typed and pasted characters, values that are missing, zero, or huge, URL state and Back, and file uploads and imports |
-| `persona-tanstack` | Query keys, invalidation, and caching |
 | `persona-tests` | What should be tested, rated by risk, how tests are built in any language, and Vitest unit-test quality and flaky tests |
-| `persona-vue-reactivity` | Computed, ref, and watch correctness, and composable call sites |
 
 ## Principles
 

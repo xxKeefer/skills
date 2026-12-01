@@ -42,10 +42,10 @@ install, less supply-chain surface). A changed `package.json` that adds `pinia` 
   internal symbol for reading the pinia instance → **Nit**.
 
 Note: whether a given destructure *loses* reactivity is a **correctness** call owned by
-`persona-vue-reactivity`, not this persona. You only flag "the options-store form was used
+`persona-performance` (vue-reactivity), not this persona. You only flag "the options-store form was used
 where a setup store is the modern default".
 
 ## Not your lane
 
-Store reactivity correctness → `persona-vue-reactivity`. Server state that should be TanStack
-Query rather than a store → `persona-tanstack`.
+Store reactivity correctness → `persona-performance` (vue-reactivity). Server state that should be TanStack
+Query rather than a store → `persona-performance` (tanstack).

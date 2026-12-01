@@ -97,10 +97,10 @@ lane, report the finding once, in that section. When it names another persona, d
   as`, `Omit<>`, `readonly`) → `persona-readability`.
 - A logic error that gives a wrong result or a crash → `persona-correctness`. Code-quality rule 10
   stays here.
-- TanStack query structure and API → `persona-tanstack`. Tailwind, tokens, and UI reuse →
+- TanStack query structure and API → `persona-performance` (tanstack). Tailwind, tokens, and UI reuse →
   `persona-ui` (design-system). Test code → `persona-tests` and `persona-integration-test`.
-- Reactivity correctness and composable call sites → `persona-vue-reactivity`.
-- Lazy loading, tree-shaking, heavy dependencies, and bundler config → `persona-bundle-size`.
+- Reactivity correctness and composable call sites → `persona-performance` (vue-reactivity).
+- Lazy loading, tree-shaking, heavy dependencies, and bundler config → `persona-performance` (bundle-size).
 - `peerDependencies` range changes on a published package → `persona-production-protector`.
 
 ## Severity

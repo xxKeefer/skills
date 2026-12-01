@@ -93,7 +93,7 @@ Each lane below owns its class of defect in its own file types. A plain logic er
 - A truthiness guard that drops a valid `0` or `''` → `persona-structure` (code-quality 10). A value that renders wrong on screen → `persona-ui-input` (value-display).
 - Races, out-of-order responses, and in-flight writes into reset UI state → `persona-failure-paths` (async-state). Session expiry, other tabs, network loss, and deploys → `persona-failure-paths` (resilience).
 - Swallowed errors, error routing, and floating promises → `persona-failure-paths` (error-handling).
-- Lost reactivity, and watch versus computed → `persona-vue-reactivity`. Query keys and cache invalidation → `persona-tanstack`.
+- Lost reactivity, and watch versus computed → `persona-performance` (vue-reactivity). Query keys and cache invalidation → `persona-performance` (tanstack).
 - Shell exit statuses, quoting, and pipes → `persona-shell`. This includes a crash that follows an unchecked failed shell command, such as an empty variable after a failed command. Workflow YAML → `persona-github-actions`.
 - Injection, secrets, and unsafe redirects → `persona-security`.
 - A request or response that does not match the backend → `persona-api-integrity`. This includes a request body that omits a field the server stores, and a value the frontend derives where the backend owns the real value. Report it only when the cause is local logic, not the shape of the request.
