@@ -84,7 +84,6 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 
 | Persona | Reviews |
 |---|---|
-| `persona-a11y` | Semantic HTML, ARIA, labels, focus, keyboard |
 | `persona-ac-check` | PR coverage of the acceptance criteria in a plan, a spec, or the ticket |
 | `persona-analytics` | Product event tracking: over-tracking, naming, and missing milestones |
 | `persona-api-integrity` | Frontend calls against the backend spec, handler, and permission checks |
@@ -94,12 +93,10 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-charts` | Chart data edge cases: empty, gappy, time zones, axes, tooltips |
 | `persona-correctness` | Logic errors that give a wrong result or a crash, each with a counterexample |
 | `persona-decisions-log` | Conformance with the project's recorded design decisions |
-| `persona-design-system` | Design tokens, reinvented components, CSS hygiene, long-value layout |
 | `persona-failure-paths` | Races and stale async state, swallowed and misrouted errors, and session expiry, network loss, other tabs, and deploys during a task |
 | `persona-file-upload` | File pickers, drop zones, and imports |
 | `persona-form-behaviour` | Enter, Escape, and submit, input bounds, and stale hidden fields |
 | `persona-github-actions` | Workflow security and best practice |
-| `persona-i18n` | Hardcoded strings, dynamic keys, and namespaces |
 | `persona-integration-test` | Playwright and MSW integration tests |
 | `persona-production-protector` | Production blast radius: feature gates, defaults, one-way changes, rollback |
 | `persona-readability` | Comments, names with units, and type readability: casts, type gymnastics, and missing `readonly` |
@@ -107,6 +104,7 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-shell` | Shell correctness: exit statuses, quoting, pipes, and signals |
 | `persona-structure` | Code quality, layering, and framework API currency: extraction, duplication, code smells, cross-layer coupling, and outdated APIs |
 | `persona-skills` | Agent-instruction correctness in skills, agents, and `CLAUDE.md` |
+| `persona-ui` | Accessibility, design tokens and reinvented components, i18n strings and keys, and UI copy: case against siblings and error messages that say how to recover |
 | `persona-tanstack` | Query keys, invalidation, and caching |
 | `persona-tests` | What should be tested, rated by risk, how tests are built in any language, and Vitest unit-test quality and flaky tests |
 | `persona-text-input` | What happens to the characters a user types or pastes |

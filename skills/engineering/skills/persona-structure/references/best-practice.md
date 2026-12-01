@@ -56,7 +56,7 @@ When the diff touches `reka-ui` components such as `Select`, `Dialog`, or `Confi
 
 ## Out of section: do NOT report
 
-- Tailwind v4 / token / CSS currency → `persona-design-system`.
+- Tailwind v4 / token / CSS currency → `persona-ui` (design-system).
 - TanStack v5 API (`queryOptions`, object syntax, `gcTime`, `isPending`) → `persona-tanstack`.
 - `@vueuse/core`/`es-toolkit` vs hand-rolled utilities, structure, immutability → the code-quality section.
 - Lazy loading (`defineAsyncComponent`, `() => import()` routes), tree-shaking, new/heavy dependencies, and Vite/Rolldown chunk or Vue compile-flag config → `persona-bundle-size`. You keep no-`enum` and duplicate/skewed resolved versions.

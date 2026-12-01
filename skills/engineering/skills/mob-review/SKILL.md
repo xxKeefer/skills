@@ -137,7 +137,7 @@ Add one line to the `persona-readability` brief from the Step 1 ownership check:
 
 Wait until every persona subagent has returned, then collect each persona's JSON. Skip any that failed, and combine all `findings`. Write no report while a persona still runs.
 
-- **Name each result by the lane you spawned**, such as `persona-a11y`. Ignore the returned `persona` field. A lane can return a short name or a wrong name.
+- **Name each result by the lane you spawned**, such as `persona-ui`. Ignore the returned `persona` field. A lane can return a short name or a wrong name.
 - **Check each `file:line` against the branch file** (`git show HEAD:<file>`, or the working tree for uncommitted work). A lane can cite the line number in `diff.patch`. When the line does not hold the code that the finding names, find that code in the file, and correct `line`.
 - **When two personas report one problem, one of them strayed.** One problem is the same file and problem within a few lines, as [`COPILOT.md`](COPILOT.md) Step 4 says. Drop the out-of-lane finding.
 - **When a lane finding and a `persona-ac-check` finding name the same file, line, and problem,** fold the lane finding into the ac-check finding. Keep the higher of the two tiers, and add any risk that only the lane names as one sentence of the ac-check `detail`.

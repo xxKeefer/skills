@@ -345,7 +345,7 @@ See FM-H1 (persona-form-behaviour).
 
 ### NV-E5. Focus and announcement not moved on navigation
 - **Bug:** Screen reader users get no cue that the page changed; focus stays on the clicked link (now gone).
-- **Fix:** Move focus to the main heading or announce the route change after navigation. (Overlaps with persona-a11y.)
+- **Fix:** Move focus to the main heading or announce the route change after navigation. (Overlaps with persona-ui, a11y section.)
 - **Ref:** https://www.gatsbyjs.com/blog/2019-07-11-user-testing-accessible-client-routing/ `[uncertain: path]`
 
 ## F. Links: new tab, middle click, semantics

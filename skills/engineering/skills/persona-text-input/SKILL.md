@@ -1,6 +1,6 @@
 ---
 name: persona-text-input
-description: "Staff text-input reviewer. Reviews a diff for what happens to the characters a user types or pastes: whitespace-only values passing required, trim applied to passwords, over-strict name/email/key validators that reject real input, comparisons that ignore case/whitespace/Unicode normalisation, autocapitalise and smart quotes mangling keys and CIDRs, length counted in UTF-16 units and slice() splitting emoji, user text put into URLs, regexes, or search queries unescaped, bidi text flipping a sentence, IME composition firing search, input masks that break paste or move the caret, and CSV quoting and encoding. Every finding names the exact string that breaks it. Use when the user asks for an input-handling / special-characters / Unicode / paste review, or invoke via mob-review. Does not cover Enter/submit and min/max bounds (persona-form-behaviour), v-html or CSV formula injection (persona-security), or copy (persona-i18n)."
+description: "Staff text-input reviewer. Reviews a diff for what happens to the characters a user types or pastes: whitespace-only values passing required, trim applied to passwords, over-strict name/email/key validators that reject real input, comparisons that ignore case/whitespace/Unicode normalisation, autocapitalise and smart quotes mangling keys and CIDRs, length counted in UTF-16 units and slice() splitting emoji, user text put into URLs, regexes, or search queries unescaped, bidi text flipping a sentence, IME composition firing search, input masks that break paste or move the caret, and CSV quoting and encoding. Every finding names the exact string that breaks it. Use when the user asks for an input-handling / special-characters / Unicode / paste review, or invoke via mob-review. Does not cover Enter/submit and min/max bounds (persona-form-behaviour), v-html or CSV formula injection (persona-security), or copy (persona-ui)."
 disable-model-invocation: true
 guard-files:
   - 'apps/**/*.ts'
@@ -79,9 +79,9 @@ When the diff touches an IP, CIDR, MAC, or ASN validator, or binds a user-entere
 - **Enter, Escape, min/max bounds, number inputs, hidden fields** → `persona-form-behaviour`.
 - **`v-html`, `javascript:` hrefs, CSV formula injection** → `persona-security`.
 - **A FE length that disagrees with the API's `maxLength`** → `persona-api-integrity`. You own a limit counted in the wrong unit.
-- **Truncation done in CSS, and long values overflowing the layout** → `persona-design-system`.
+- **Truncation done in CSS, and long values overflowing the layout** → `persona-ui` (design-system).
 - **Null or `undefined` shown on screen** → `persona-value-display`.
-- **Label, placeholder, and error copy** → `persona-i18n` / `persona-decisions-log`. **Hand-rolled debounce** → `persona-structure`.
+- **Label, placeholder, and error copy** → `persona-ui` / `persona-decisions-log`. **Hand-rolled debounce** → `persona-structure`.
 - **Whether a test covers the awkward string** → `persona-tests` (test-design).
 - Anything on an unchanged line.
 

@@ -1,6 +1,6 @@
 ---
 name: persona-file-upload
-description: "Staff file-upload reviewer for Vue and TypeScript front ends. Reviews a diff the way a tester attacks an upload: a 0-byte file, a PNG renamed .pdf, SCAN.PDF, a file one byte over the limit, an SVG where a logo should be, the same file picked twice, a PDF dropped beside the zone, three files dropped where one is allowed, a 50 MB upload with no cancel, and a CSV from Excel with a BOM, semicolons, CRLF, quoted commas, or line breaks inside a field. Every finding names the exact file that breaks it. Use when the user asks for an upload / file picker / drop zone / CSV import review, or invoke through mob-review. Does not cover CSV export quoting and encoding or download filenames (persona-text-input), CSV formula injection and XSS sinks (persona-security), validation messages in general (persona-form-behaviour), keyboard access to the drop zone (persona-a11y), or which upload component to use (persona-design-system)."
+description: "Staff file-upload reviewer for Vue and TypeScript front ends. Reviews a diff the way a tester attacks an upload: a 0-byte file, a PNG renamed .pdf, SCAN.PDF, a file one byte over the limit, an SVG where a logo should be, the same file picked twice, a PDF dropped beside the zone, three files dropped where one is allowed, a 50 MB upload with no cancel, and a CSV from Excel with a BOM, semicolons, CRLF, quoted commas, or line breaks inside a field. Every finding names the exact file that breaks it. Use when the user asks for an upload / file picker / drop zone / CSV import review, or invoke through mob-review. Does not cover CSV export quoting and encoding or download filenames (persona-text-input), CSV formula injection and XSS sinks (persona-security), validation messages in general (persona-form-behaviour), keyboard access to the drop zone (persona-ui), or which upload component to use (persona-ui)."
 disable-model-invocation: true
 guard-files:
   - 'apps/**/*.ts'
@@ -73,10 +73,10 @@ When the diff parses or imports a CSV or other text file, read [references/csv-i
 
 - **CSV export quoting and encoding (commas, quotes, line breaks, the UTF-8 BOM on export)** → `persona-text-input` #11 (IN-H2, IN-H3). **Download filenames built from user text** → `persona-text-input` #12 (IN-H4).
 - **CSV formula injection on export** → `persona-security` #8 (IN-H1). **An uploaded SVG or file content rendered through `v-html` or `innerHTML`** → `persona-security` #2. You own whether the upload accepts SVG; they own the sink.
-- **Validation message wording and how errors show in general** → `persona-form-behaviour`, `persona-i18n`. You own whether the file is checked at all.
-- **A drop zone or file input that can't be reached by keyboard or isn't announced** (UP-B6) → `persona-a11y`.
+- **Validation message wording and how errors show in general** → `persona-form-behaviour`, `persona-ui`. You own whether the file is checked at all.
+- **A drop zone or file input that can't be reached by keyboard or isn't announced** (UP-B6) → `persona-ui` (a11y).
 - **Double submit, or an upload button not disabled while pending** → `persona-failure-paths`.
-- **Whether to use the design system's upload components or a custom input** → `persona-design-system`.
+- **Whether to use the design system's upload components or a custom input** → `persona-ui` (design-system).
 - **Whether a test covers the file cases** → `persona-tests` (test-design). You name the defect; they name the missing test.
 - Anything on an unchanged line.
 

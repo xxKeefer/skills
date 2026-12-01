@@ -41,7 +41,7 @@ When the diff touches a spinner or paused state, a request timeout, polling, chu
 - **Tokens written to storage, an unsafe `deepLink` or open redirect, `postMessage` origins** → `persona-security`.
 - **Losing the URL or query params on the login redirect** → `persona-url-state`.
 - **A failed submit that wipes the form, a form not reset after create** → `persona-form-behaviour`.
-- **Announcing a session timeout warning to screen readers** → `persona-a11y`. **Whether a resilience test exists** → `persona-tests` (test-design).
+- **Announcing a session timeout warning to screen readers** → `persona-ui` (a11y). **Whether a resilience test exists** → `persona-tests` (test-design).
 - Anything on an unchanged line.
 
 ## Severity

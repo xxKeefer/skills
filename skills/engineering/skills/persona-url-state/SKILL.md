@@ -1,6 +1,6 @@
 ---
 name: persona-url-state
-description: "Staff URL-state and navigation reviewer. Reviews a diff for what refresh, a shared link, Back, and Forward do to a screen: filters, search, and tabs held in refs instead of the URL, query params read once so Back changes the URL but not the screen, router.push per keystroke or on a redirect/cancel (Back traps), query writes that drop other params, query values used unparsed (arrays, 'false', page=abc), filter changes that keep the old page or a hidden selection, tables that silently hide rows, router.back() with no fallback, overlays and scroll on Back, list sorting by display string, and empty states that can't tell 'no data' from 'no matches'. Every finding names the exact steps that break it. Use when the user asks for a URL / query-param / back-button / filter / pagination review, or invoke through mob-review. Does not cover link-vs-button and new-tab clicks (persona-a11y), races and route reads after an await (persona-failure-paths), query keys (persona-tanstack), open redirects (persona-security), or unescaped search text (persona-text-input)."
+description: "Staff URL-state and navigation reviewer. Reviews a diff for what refresh, a shared link, Back, and Forward do to a screen: filters, search, and tabs held in refs instead of the URL, query params read once so Back changes the URL but not the screen, router.push per keystroke or on a redirect/cancel (Back traps), query writes that drop other params, query values used unparsed (arrays, 'false', page=abc), filter changes that keep the old page or a hidden selection, tables that silently hide rows, router.back() with no fallback, overlays and scroll on Back, list sorting by display string, and empty states that can't tell 'no data' from 'no matches'. Every finding names the exact steps that break it. Use when the user asks for a URL / query-param / back-button / filter / pagination review, or invoke through mob-review. Does not cover link-vs-button and new-tab clicks (persona-ui), races and route reads after an await (persona-failure-paths), query keys (persona-tanstack), open redirects (persona-security), or unescaped search text (persona-text-input)."
 disable-model-invocation: true
 guard-files:
   - 'apps/**/*.ts'
@@ -85,13 +85,13 @@ When the diff touches a list fetch's page size or limit, an export or download, 
 ## Out of lane: do NOT report
 
 - **A logout or company switch in another tab that this tab never hears about** → `persona-failure-paths`.
-- **`@click="router.push"` on a row or button, so cmd-click and middle-click don't open a new tab** → `persona-a11y` #2.
+- **`@click="router.push"` on a row or button, so cmd-click and middle-click don't open a new tab** → `persona-ui` (a11y 2).
 - **Out-of-order search responses, a route param read after `await`, loading and error states** → `persona-failure-paths`.
 - **A filter or page missing from the query key, `placeholderData` between pages** → `persona-tanstack`.
 - **User text in a URL or regex unescaped, search not trimmed or accent-folded** → `persona-text-input`.
 - **An unchecked `?redirect=`** → `persona-security` #6.
 - **A blank page or endless spinner for an unknown id** → `persona-failure-paths`.
-- **Empty-state copy** → `persona-i18n` / `persona-decisions-log`. **Which empty-state component** → `persona-design-system`.
+- **Empty-state copy** → `persona-ui` / `persona-decisions-log`. **Which empty-state component** → `persona-ui` (design-system).
 - **Whether a Back or refresh test exists** → `persona-tests` (test-design).
 - Anything on an unchanged line.
 

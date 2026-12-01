@@ -5,10 +5,8 @@ Each persona keeps its guard and its role in its own frontmatter. Step 1 runs
 
 | Persona skill | Reviews |
 |---|---|
-| `persona-a11y` | semantic HTML, ARIA, labels, focus, keyboard |
-| `persona-i18n` | hardcoded strings, dynamic keys, product names, namespaces, casing against sibling messages |
+| `persona-ui` | a11y (semantic HTML, ARIA, labels, focus, keyboard), design-system (semantic tokens, reinvented design-system components, CSS hygiene, long-value layout: truncate without `min-w-0`, no tooltip, unbroken values), i18n (hardcoded strings, dynamic keys, product names, namespaces, casing against sibling messages), and copy (heading and button case against sibling strings, error messages that do not say how to recover) |
 | `persona-vue-reactivity` | computed/ref/watch correctness, needless re-renders, composable call sites (outside setup, inside a computed, repeated inline calls, inline `.value` snapshots), watchers that should be event handlers or one-off setup code |
-| `persona-design-system` | semantic tokens, reinvented design-system components, CSS hygiene, long-value layout (truncate without `min-w-0`, no tooltip, unbroken values) |
 | `persona-decisions-log` | conformance with the project's recorded decisions (ADRs, `CONTEXT.md`, or a decision log the repo's instructions name): accepted versus convention versus proposed decisions, decisions reversed with no new record |
 | `persona-tanstack` | query keys, invalidation, caching, API client usage |
 | `persona-tests` | test-design (what *should* be tested: risk-rated behaviours (likelihood × impact), conditions from partitions/boundaries, decision tables, state transitions, pairwise across product/role/account/flag/state, interruption heuristics; high-risk gaps, wrong test level, PR "Tested by"/Conditions claims no test backs, plan-time test-approach conditions dropped without a Gaps entry, test cases that a moved or split spec drops. Capped at five findings), test-quality (tests in any language: coupling to the implementation, mocks of the project's own code, expected values that restate the code, tests that pass when the feature breaks), and vitest (unit-test quality, selectors, builders, flakiness) |

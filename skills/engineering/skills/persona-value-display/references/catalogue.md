@@ -1,6 +1,6 @@
 # persona-value-display catalogue: display, truncation and formatting
 
-The DS-A items (long text and truncation) are reviewed by persona-design-system rules 13-16.
+The DS-A items (long text and truncation) are reviewed by persona-ui design-system rules 13-16.
 
 Scope: Vue 3 + TypeScript SPA (Tailwind, Reka UI, vue-i18n). Tables of services, prices, bandwidth (Mbps), dates.
 

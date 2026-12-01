@@ -203,6 +203,7 @@ MERGED = {
     "structure": ["code-quality", "architecture", "best-practice"],
     "failure-paths": ["error-handling", "async-state", "resilience"],
     "tests": ["test-design", "test-quality", "vitest"],
+    "ui": ["a11y", "design-system", "i18n"],
 }
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(SKILLS)))
 PERSONA_NAME = re.compile(r"(?<![<\w-])persona-([a-z0-9]+(?:-[a-z0-9]+)*)")

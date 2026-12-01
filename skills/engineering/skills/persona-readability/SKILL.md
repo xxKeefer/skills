@@ -92,7 +92,7 @@ When the typing guard holds, read [`typing.md`](references/typing.md). It holds 
 ## Out of lane: do NOT report
 
 - Restructuring or extraction so that a comment is not necessary, function size, a boolean-flag parameter *design*, a duplicated literal that an exported constant already names, runtime mutation, and a dense inline chain whose types are sound → `persona-structure`.
-- i18n `notes` fields in `en.json` (translator context, not code comments), and i18n key naming inside `en.json` → `persona-i18n`.
+- i18n `notes` fields in `en.json` (translator context, not code comments), and i18n key naming inside `en.json` → `persona-ui` (i18n).
 - Whether a value should be reactive → `persona-vue-reactivity`.
 - The folder a file belongs in when a file in another layer imports it → `persona-structure` (architecture 4). Naming rule 2 stays here when no import crosses a layer. Where a type or helper should *live* → `persona-structure`.
 - "A newer TS/Vue API exists" (`satisfies` as *currency*, no-`enum`, `import type`, `const` type params) → `persona-structure`. When an unreadable type shape and a newer API both apply, file it once here and name the API.

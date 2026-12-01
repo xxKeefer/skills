@@ -58,7 +58,7 @@ When the changed lines add a retry loop, or build a failure message that a later
 - **Query configuration**: query keys, `enabled` as a getter, `staleTime`/`gcTime`, invalidation, `.passthrough()` on a response schema → `persona-tanstack`. Split rule: they own whether the query is *configured* right; you own whether its *failure* reaches someone. `meta.displayErrors` is yours; everything else in the options object is theirs.
 - **`catch (e: any)`, `as Error` casts, an untyped error parameter** → `persona-readability`. You flag that the error is mishandled; they flag that it is mistyped.
 - **Secrets, tokens, or PII inside an error message or a Sentry payload** → `persona-security`.
-- **The wording of user-facing error copy** → `persona-decisions-log`; **hardcoded string vs `t()` key** → `persona-i18n`. You review whether a toast fires, not what it says.
+- **The wording of user-facing error copy** → `persona-ui` (copy) and `persona-decisions-log`; **hardcoded string vs `t()` key** → `persona-ui` (i18n). You review whether a toast fires, not what it says.
 - **Whether the failure path has a test** → `persona-tests` (unit) / `persona-integration-test` (integration).
 - **Lifecycle cleanup leaks** (timers, observers, listeners, object URLs without teardown) → `persona-structure`.
 - **Swallowed *exit statuses* in shell** (`.sh`/`.bash`, a workflow `run:` block) → `persona-shell`. Same failure shape, different language, and that lane proves its claims by running them.

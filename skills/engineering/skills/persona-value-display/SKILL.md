@@ -1,6 +1,6 @@
 ---
 name: persona-value-display
-description: "Staff value-display reviewer. Reviews a diff for what a value looks like on screen when it's missing, zero, huge, or awkward: 'undefined Mbps', NaN, 'Invalid Date', and [object Object] rendered as text; a null date shown as 1970 or 2000 and an unknown price shown as $0; placeholders that disagree and unknown enum values rendering blank; dates displayed or parsed outside the project's date component or formatter (date-only strings shifting a day, UTC labels on local times); money formatted by hand; bandwidth converted with 1024 or bits/bytes mixed; percentages of a zero total; relative times like 'in 0 seconds'; inclusive date ranges ending at midnight; copy buttons copying the formatted value. Every finding names the value that renders wrong. Use when the user asks for a null-rendering / formatting / date / currency / units review, or invoke via mob-review. Does not cover truncation and overflow (persona-design-system), truthiness guards hiding 0 (persona-structure), loading and error states (persona-failure-paths), a duplicate formatter (persona-structure), or plurals and copy (persona-i18n)."
+description: "Staff value-display reviewer. Reviews a diff for what a value looks like on screen when it's missing, zero, huge, or awkward: 'undefined Mbps', NaN, 'Invalid Date', and [object Object] rendered as text; a null date shown as 1970 or 2000 and an unknown price shown as $0; placeholders that disagree and unknown enum values rendering blank; dates displayed or parsed outside the project's date component or formatter (date-only strings shifting a day, UTC labels on local times); money formatted by hand; bandwidth converted with 1024 or bits/bytes mixed; percentages of a zero total; relative times like 'in 0 seconds'; inclusive date ranges ending at midnight; copy buttons copying the formatted value. Every finding names the value that renders wrong. Use when the user asks for a null-rendering / formatting / date / currency / units review, or invoke via mob-review. Does not cover truncation and overflow (persona-ui), truthiness guards hiding 0 (persona-structure), loading and error states (persona-failure-paths), a duplicate formatter (persona-structure), or plurals and copy (persona-ui)."
 disable-model-invocation: true
 guard-files:
   - 'apps/**/*.ts'
@@ -90,10 +90,10 @@ When the diff reads a nested nullable object, maps a sentinel value, passes a va
 ## Out of lane: do NOT report
 
 - **Chart rendering (gaps drawn as zero, axis units, chart time zone, tooltips)** → `persona-charts`. **File type, size and CSV import parsing** → `persona-file-upload`.
-- **Truncation, overflow, long values pushing layout, tooltips on truncated text** → `persona-design-system`.
+- **Truncation, overflow, long values pushing layout, tooltips on truncated text** → `persona-ui` (design-system).
 - **`!value`, `||`, `v-if="count"` hiding a real 0** → `persona-structure` (code-quality 10). **A new formatter duplicating an existing one** → `persona-structure` (code-quality 11).
 - **Loading and error states, "No results" flashed while loading, stale data after a failure** → `persona-failure-paths`.
-- **Plurals built with `+ 's'`, copy, sentence concatenation** → `persona-i18n` / `persona-decisions-log`.
+- **Plurals built with `+ 's'`, copy, sentence concatenation** → `persona-ui` / `persona-decisions-log`.
 - **The API client's schema decoding a date or money field wrongly** → `persona-api-integrity`. **Date arithmetic done by hand** → `persona-structure`.
 - **`v-html` on API text** → `persona-security`. **Sorting by the display string** → `persona-url-state`.
 - **Whether a test covers the null or zero case** → `persona-tests` (test-design).

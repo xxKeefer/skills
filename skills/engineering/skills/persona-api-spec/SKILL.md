@@ -78,7 +78,7 @@ Never infer the contract from the DTO alone. Follow the value to where the respo
 - Security properties of the endpoint (authz, rate limiting, leakage) → `persona-security`.
 - Whether the change is covered by tests → the relevant test persona.
 - Whether the change matches the ticket's acceptance criteria → `persona-ac-check`.
-- Copy quality of user-facing message strings → `persona-decisions-log` / `persona-i18n`.
+- Copy quality of user-facing message strings → `persona-decisions-log` / `persona-ui`.
 - Pre-existing spec violations the diff did not touch or worsen. Say so once in `detail` if useful; do not open findings.
 - Whether the API *design* is right (casing, versioning, methods and status-code choice, formats, pagination), and public-contract and deprecation rules → not this lane. You own whether the spec *matches* the server. Hand-edited generated files, regeneration, stale or mistyped examples, and undocumented status codes stay with you.
 

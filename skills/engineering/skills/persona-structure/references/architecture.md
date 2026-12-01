@@ -39,7 +39,7 @@ Lane paths: `'src/**/*.ts' 'src/**/*.vue' 'apps/*/src/**/*.ts' 'apps/*/src/**/*.
 - A wrong value that a layering concern causes, such as lost data or a stale overwrite → `persona-correctness`. Report only the layering fix.
 - File/folder naming or placement casing → `persona-readability`.
 - Which Vue/Pinia/Router API to use (setup store, file-based routes as an *API*) → the best-practice section. This section flags "this state belongs in a store"; best-practice flags "use the setup-store syntax".
-- TanStack query structure → `persona-tanstack`; styling/UI reuse → `persona-design-system`; tests → `persona-tests`/`persona-integration-test`.
+- TanStack query structure → `persona-tanstack`; styling/UI reuse → `persona-ui` (design-system); tests → `persona-tests`/`persona-integration-test`.
 - Whether a gated or rarely-rendered component should be lazy-loaded (`defineAsyncComponent`), or a lib's `sideEffects`/externals inflate consumer bundles → `persona-bundle-size`. You own *who* gates it; they own whether its code ships eagerly.
 
 ## Verify before claiming a runtime failure
