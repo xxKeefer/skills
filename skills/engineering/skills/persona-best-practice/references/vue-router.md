@@ -33,7 +33,7 @@ Prefer the typed helpers (`router.push({ name: 'route-name', params })`, typed `
 over `router.push('/some/path')` where the generated `RouteNamedMap` covers the route → **Nit**.
 
 Route meta read through an untyped cast is a **typing** finding, not this persona's. See the
-lane split with `persona-typing` in `SKILL.md`.
+lane split with `persona-readability` in `SKILL.md`.
 
 ## Generated types must stay wired up
 

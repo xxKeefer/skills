@@ -91,20 +91,20 @@ Rules 12 to 21 are the Fowler code smells (_Refactoring_, chapter 3) that no oth
 
 ## Out of lane: do NOT report
 
-- Naming of files/vars/exports/units, and a name that does not say what a thing does (Mysterious Name) → `persona-naming`.
+- Naming of files/vars/exports/units, and a name that does not say what a thing does (Mysterious Name) → `persona-readability`.
 - A logic error that gives a wrong result or a crash → `persona-correctness`. Rule 10 stays here.
-- Comment quality → `persona-comments`. Dead code and an export with no caller (23) stay here.
+- Comment quality → `persona-readability`. Dead code and an export with no caller (23) stay here.
 - Newer Vue/TS API (`defineModel`, `satisfies`, no-`enum`) → `persona-best-practice`.
 - TanStack query structure → `persona-tanstack`; Tailwind/UI reuse → `persona-design-system`; test code → `persona-vitest`.
 - Duplication **across apps or layers** that should be hoisted into a shared lib (an auth lib, a UI lib, …) → `persona-architecture`. You own local extraction within a file/module; it owns where code should live.
 - A shared lib hardcoding one app's private vocabulary (route-meta keys, store shapes, domain constants only that app sets) → `persona-architecture`. Direction-of-knowledge, inner knowing outer, is theirs, even when the fix reads like parameterising a function.
 - Composable/store call sites: a `use*()` called inside a `computed`, outside setup, or repeatedly inline → `persona-vue-reactivity`.
-- A bare `string` return, param or field for a closed set of values → `persona-typing` (rule 13).
+- A bare `string` return, param or field for a closed set of values → `persona-readability` (typing 13).
 - A dependency that points from an inner layer to an outer one, such as a composable that imports from a component folder, and where that file belongs → `persona-architecture`.
 - A new lib barrel re-export with no consumer outside its own lib → `persona-architecture` rule 4.
-- Type shape: casts, `as unknown as`, generics, `Omit<>`/`ReturnType<>`, `readonly`/`as const` → `persona-typing`.
-- A wrapper or factory whose **signature advertises an option it then ignores** (spread-then-override, a parameter type wider than what the function honours) → `persona-typing`. The fix is a narrowed parameter type, so it lands there even though it reads as an API-design smell.
-- **Python:** type-hint style and naming → not this lane (`persona-naming` for names); shell embedded via `subprocess` → `persona-shell` only when it is a standalone script.
+- Type shape: casts, `as unknown as`, generics, `Omit<>`/`ReturnType<>`, `readonly`/`as const` → `persona-readability`.
+- A wrapper or factory whose **signature advertises an option it then ignores** (spread-then-override, a parameter type wider than what the function honours) → `persona-readability`. The fix is a narrowed parameter type, so it lands there even though it reads as an API-design smell.
+- **Python:** type-hint style and naming → not this lane (`persona-readability` for names); shell embedded via `subprocess` → `persona-shell` only when it is a standalone script.
 
 ## Severity
 

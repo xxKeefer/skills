@@ -98,7 +98,7 @@ Each lane below owns its class of defect in its own file types. A plain logic er
 - Injection, secrets, and unsafe redirects → `persona-security`.
 - A request or response that does not match the backend → `persona-api-integrity`. This includes a request body that omits a field the server stores, and a value the frontend derives where the backend owns the real value. Report it only when the cause is local logic, not the shape of the request.
 - Form, text input, URL, file upload, and chart edge cases → `persona-form-behaviour`, `persona-text-input`, `persona-url-state`, `persona-file-upload`, `persona-charts`.
-- Structure, smells, duplication, and library reuse → `persona-code-quality`. Names → `persona-naming`. Type readability → `persona-typing`.
+- Structure, smells, duplication, and library reuse → `persona-code-quality`. Names and type readability → `persona-readability`.
 - Whether a test covers the case → `persona-test-design`. Test code → `persona-vitest`.
 - Whether the change does what the ticket or spec asks → `persona-ac-check`.
 

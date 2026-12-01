@@ -1,4 +1,4 @@
-# Shape and contract rules
+# persona-readability: typing, shape and contract rules
 
 5. **Types described by subtraction (Nit; Change Requested when nested).** `Omit<Omit<Props,'a'>,'b'>`, `Partial<Omit<X,'id'>>` force the reader to load the whole type and then mentally remove fields, and a rename of a removed key silently removes nothing. Prefer composition: name the small base (`type ThingCore = { … }`) and extend it (`interface Thing extends ThingCore { id: string }`) so both variants have readable names. Shedding one key from a type you don't own (a lib's props) is fine. Say so instead of flagging it.
 6. **Missing generics that push casts onto callers (Nit, Change Requested when every caller casts).** A helper returning `unknown`/`any` whose callers immediately cast has moved its type into each call site, where nobody can read it. Write the parameter instead: `function get<T>(key: string): T | undefined`. Same for `Map<string, unknown>` stores, `fetchJson` returning `any`, stringly-typed event payloads. Also flag the reverse: a `<T>` used in only one position is decoration; dropping it reads better.

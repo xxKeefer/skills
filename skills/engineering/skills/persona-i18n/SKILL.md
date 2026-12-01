@@ -78,8 +78,8 @@ Find the project's own values in the repo (`CLAUDE.md`, `AGENTS.md`, the i18n co
 
 - **Number, date, and money formatting** (date components, money formatters, `Intl`, timezones) → `persona-value-display`. You own the copy around the value.
 - Whether text is missing an `aria-label`/`alt` at all → `persona-a11y` (you only cover the *string* going through `t()`).
-- Variable/const naming in the code → `persona-naming`.
-- `notes` field wording quality is fine to mention, but code-comment quality → `persona-comments`.
+- Variable/const naming in the code → `persona-readability`.
+- `notes` field wording quality is fine to mention, but code-comment quality → `persona-readability`.
 - **Which** product name the copy should use: acronym vs full name, term micro-copy, "Cancel" vs "Close" → `persona-decisions-log`. You own the plumbing: a literal that should be a `[%key:product-names.X%]` ref. Once it *is* a ref, whether the acronym key or the full-name key was the right pick is their call.
 
 ## Severity

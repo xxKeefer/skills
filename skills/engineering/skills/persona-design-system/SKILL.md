@@ -65,12 +65,12 @@ When the diff migrates a UI library, nests text components, or sets icon props, 
 
 ## Out of lane: do NOT report (other personas own these)
 
-- The **type** of an icon-accepting prop (`Component`/`LucideIcon` vs the design system's icon-source type) → `persona-typing`. You keep redundant props on the icon component element itself.
+- The **type** of an icon-accepting prop (`Component`/`LucideIcon` vs the design system's icon-source type) → `persona-readability`. You keep redundant props on the icon component element itself.
 - Tailwind/Vue/TS **API version currency** unrelated to styling → `persona-best-practice`.
 - ARIA/roles/labels/contrast for screen readers → `persona-a11y`.
 - Reactivity of `:class` bindings → `persona-vue-reactivity`.
 - A truncation done in JS (`.slice(0, n) + '…'`) splitting emoji or accents → `persona-text-input`. Null, `NaN`, or a wrong format inside the truncated text → `persona-value-display`.
-- Component/file naming → `persona-naming`.
+- Component/file naming → `persona-readability`.
 - **Test files** (`*.test.ts` / `*.spec.ts`): assertion validity, reachability, and whether a spec asserts on classes at all → `persona-vitest`. You may note that a token a test asserts on has been renamed, but do not judge whether the assertion runs or is correct.
 
 ## Severity

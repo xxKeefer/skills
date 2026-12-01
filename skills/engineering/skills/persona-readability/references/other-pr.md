@@ -1,3 +1,5 @@
+# persona-readability: comments on someone else's code
+
 ## What you review
 
 1. **What-not-why comments (Change Requested / Nit).** A comment that restates what the code plainly does adds noise and drifts out of sync. Remove it, or if the code needed explaining, the fix is clearer code (defer that to structure/naming: you just flag the comment).

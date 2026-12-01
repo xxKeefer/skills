@@ -198,6 +198,12 @@ class Lanes(unittest.TestCase):
 ROLES = {"reviewer", "mechanical reviewer"}
 REVIEWER_LANES = {"security", "production-protector", "architecture", "skills", "api-integrity",
                   "test-design", "correctness"}
+MERGED = {
+    "readability": ["comments", "naming", "typing"],
+}
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(SKILLS)))
+PERSONA_NAME = re.compile(r"(?<![<\w-])persona-([a-z0-9]+(?:-[a-z0-9]+)*)")
+NOT_LANES = {"name", "rule"}
 
 
 class RealRepo(unittest.TestCase):
@@ -244,6 +250,31 @@ class RealRepo(unittest.TestCase):
                                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
         lanes = [line.split()[1] for line in r.stdout.splitlines() if not line.startswith("size:")]
         self.assertEqual(lanes, names)
+
+    def test_every_persona_that_a_markdown_file_names_exists(self):
+        for root, dirs, files in os.walk(REPO):
+            dirs[:] = [d for d in dirs if d not in (".git", ".ai")]
+            for name in files:
+                if not name.endswith(".md"):
+                    continue
+                path = os.path.join(root, name)
+                with open(path) as f:
+                    lanes = set(PERSONA_NAME.findall(f.read())) - NOT_LANES
+                for lane in lanes:
+                    with self.subTest(file=os.path.relpath(path, REPO), lane=lane):
+                        self.assertTrue(os.path.isdir(os.path.join(SKILLS, f"persona-{lane}")))
+
+    # C11
+    def test_each_old_lane_is_a_section_or_a_reference_file_of_its_new_lane(self):
+        for lane, olds in MERGED.items():
+            folder = os.path.join(SKILLS, f"persona-{lane}")
+            self.assertLessEqual(os.path.getsize(os.path.join(folder, "SKILL.md")), 10240, lane)
+            with open(os.path.join(folder, "SKILL.md")) as f:
+                headings = {line.lstrip("#").strip() for line in f if line.startswith("#")}
+            for old in olds:
+                with self.subTest(lane=lane, old=old):
+                    self.assertFalse(os.path.exists(os.path.join(SKILLS, f"persona-{old}")))
+                    self.assertTrue(old in headings or os.path.isfile(os.path.join(folder, "references", f"{old}.md")))
 
 
 if __name__ == "__main__":

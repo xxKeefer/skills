@@ -59,7 +59,7 @@ Lane paths: `'src/**/*.ts' 'src/**/*.vue' 'apps/*/src/**/*.ts' 'apps/*/src/**/*.
 - Local extraction, dedup, oversized function/component split **within the same layer** → `persona-code-quality`. (You move responsibility *between* layers; they tidy *within* one. If the fix is "extract this into the feature's own composable", that's code-quality; if it's "this whole responsibility belongs in the store/composable, not this page/shell", that's you.)
 - Duplicated literals/logic and any dead code that results, **even when the copies sit in different layers** → `persona-code-quality` owns dedup. "The same sentence is declared in both the api-layer fallback and the router override, and one is unreachable" is their finding, not yours. Report the layering defect only when the fix is *where the responsibility lives* rather than *how many copies exist*; if you cannot state it without pointing at the duplication, it is theirs.
 - A wrong value that a layering concern causes, such as lost data or a stale overwrite → `persona-correctness`. Report only the layering fix.
-- File/folder naming or placement casing → `persona-naming`.
+- File/folder naming or placement casing → `persona-readability`.
 - Which Vue/Pinia/Router API to use (setup store, file-based routes as an *API*) → `persona-best-practice`. You flag "this state belongs in a store"; they flag "use the setup-store syntax".
 - TanStack query structure → `persona-tanstack`; styling/UI reuse → `persona-design-system`; tests → `persona-vitest`/`persona-integration-test`.
 - Whether a gated or rarely-rendered component should be lazy-loaded (`defineAsyncComponent`), or a lib's `sideEffects`/externals inflate consumer bundles → `persona-bundle-size`. You own *who* gates it; they own whether its code ships eagerly.
@@ -70,7 +70,7 @@ When a finding claims a runtime failure (a blank render, an unset value), read [
 
 ## Writing a cross-lib suggestion
 
-When the fix is "record this contract where the edit would be made", write the constraint **without naming the consuming package**. A comment in lib A saying "lib B reads this at runtime" is a comment lib A cannot keep true, and `persona-comments` will raise it as a Change Requested. Say what must hold ("a consumer keys off these names at runtime, so the two must keep equal durations"), not who holds it. Better still, suggest expressing the coupling in code: a shared constant, a type, or a test that fails when it breaks.
+When the fix is "record this contract where the edit would be made", write the constraint **without naming the consuming package**. A comment in lib A saying "lib B reads this at runtime" is a comment lib A cannot keep true, and `persona-readability` will raise it as a Change Requested. Say what must hold ("a consumer keys off these names at runtime, so the two must keep equal durations"), not who holds it. Better still, suggest expressing the coupling in code: a shared constant, a type, or a test that fails when it breaks.
 
 ## Severity
 

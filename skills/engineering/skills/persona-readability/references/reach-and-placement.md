@@ -1,4 +1,4 @@
-# persona-comments: reach and placement rules
+# persona-readability: comments, reach and placement rules
 
 11. **Comments that argue with a reviewer (Nit).** Prose defending the design: what the test does and does not prove, why the obvious alternative was rejected, what an objection would miss. This is review-thread material: it is written to someone reading the diff, not to someone reading the file next year, and it goes stale the moment the argument is settled. The durable half, if any, is a one-line constraint.
 

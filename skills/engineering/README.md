@@ -96,7 +96,6 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-bundle-size` | Shipped bytes and load timing |
 | `persona-charts` | Chart data edge cases: empty, gappy, time zones, axes, tooltips |
 | `persona-code-quality` | Extraction, duplication, misplaced code, library reuse, and code smells in any language |
-| `persona-comments` | Needless, stale, and what-not-why comments, and dead code |
 | `persona-correctness` | Logic errors that give a wrong result or a crash, each with a counterexample |
 | `persona-decisions-log` | Conformance with the project's recorded design decisions |
 | `persona-design-system` | Design tokens, reinvented components, CSS hygiene, long-value layout |
@@ -106,8 +105,8 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-github-actions` | Workflow security and best practice |
 | `persona-i18n` | Hardcoded strings, dynamic keys, and namespaces |
 | `persona-integration-test` | Playwright and MSW integration tests |
-| `persona-naming` | File, folder, export, and identifier names, with units |
 | `persona-production-protector` | Production blast radius: feature gates, defaults, one-way changes, rollback |
+| `persona-readability` | Comments, names with units, and type readability: casts, type gymnastics, and missing `readonly` |
 | `persona-resilience` | Session expiry, network loss, other tabs, and deploys during a task |
 | `persona-security` | XSS, tabnabbing, secrets, and sensitive data sent to logs |
 | `persona-shell` | Shell correctness: exit statuses, quoting, pipes, and signals |
@@ -116,7 +115,6 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-test-design` | What should be tested, rated by risk |
 | `persona-test-quality` | How tests are built, in any language: coupling, mocks, and false passes |
 | `persona-text-input` | What happens to the characters a user types or pastes |
-| `persona-typing` | Casts, type gymnastics, and missing `readonly` |
 | `persona-url-state` | What refresh, a shared link, Back, and Forward do |
 | `persona-value-display` | Missing, zero, huge, and awkward values on screen |
 | `persona-vitest` | Unit-test quality, selectors, builders, and flaky tests |

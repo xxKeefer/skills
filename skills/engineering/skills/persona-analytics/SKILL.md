@@ -76,10 +76,10 @@ When the diff imports or calls a Segment client, read [references/platform-split
 - **Analytics firing while a flag gate hides the template** (setup-level side effects under `v-if`), a gate that fails open, flipped defaults → `persona-production-protector`.
 - **Secrets, tokens or PII to Sentry / console / logs** → `persona-security`. You own analytics event and profile payloads.
 - **Where analytics session setup lives** (page vs store vs composable) → `persona-architecture`.
-- **TS/Vue identifier naming** of the constants, composables and files → `persona-naming`. You own the event-name *strings*, steps and property keys that land in PostHog.
+- **TS/Vue identifier naming** of the constants, composables and files → `persona-readability`. You own the event-name *strings*, steps and property keys that land in PostHog.
 - **How a spec is written** (selectors, builders, flakiness) → `persona-vitest`.
 - **Bundle weight of `posthog-js`** or an analytics import → `persona-bundle-size`.
-- **`as` casts and typing gymnastics** in the event map → `persona-typing`.
+- **`as` casts and typing gymnastics** in the event map → `persona-readability`.
 
 
 Before you report, read [references/calibration.md](references/calibration.md). It holds the rules on noise.

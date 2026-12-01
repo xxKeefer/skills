@@ -78,4 +78,4 @@ Verify every finding by reading the referenced files (and tool schemas where rel
 - `category`: `skills`.
 - `detail`: what the agent does when it hits the line.
 - `suggestion`: the fix.
-- Example `summary`: `the release skill tells the agent to invoke persona-naming, which is disable-model-invocation`.
+- Example `summary`: `the release skill tells the agent to invoke persona-readability, which is disable-model-invocation`.

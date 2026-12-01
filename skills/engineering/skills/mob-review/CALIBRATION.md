@@ -13,7 +13,7 @@ mkdir -p "$(dirname "$BACKLOG")"
 
 Signals to look for:
 
-- **Convention conflict → false positive.** A finding contradicts a documented convention (`CLAUDE.md`, `AGENTS.md`, the lint config, or a recalled memory). The persona is missing that exception. → An exception in its "What you review". *(Example: persona-naming flags a project's API-client composables for CRUD-verb names until that exception is added.)*
+- **Convention conflict → false positive.** A finding contradicts a documented convention (`CLAUDE.md`, `AGENTS.md`, the lint config, or a recalled memory). The persona is missing that exception. → An exception in its "What you review". *(Example: persona-readability flags a project's API-client composables for CRUD-verb names until that exception is added.)*
 - **Lane stray.** A persona reported something another lane owns (a finding you dropped in Step 4). → A tighter "Out of lane" list.
 - **Mis-guard.** A persona was spawned but returned `inScope:false` (guard too loose), or a clearly-relevant persona got skipped (guard too tight). → A guard change, in the persona's Guard section and in its `guard-files` or `judge-hunks` frontmatter.
 - **Repeated noise or miss.** A persona keeps firing the same low-value nit, or misses a pattern its lane claims. → A severity or scope change.

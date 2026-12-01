@@ -129,7 +129,7 @@ Give each the same diff context and this exact brief:
 
 When Step 1 has a plan or spec path, when an earlier run on this branch wrote a review report, or when the change is a refactor or a migration, read [`BRIEF-EXTRAS.md`](BRIEF-EXTRAS.md), and add the lines that it gives.
 
-Add one line to the `persona-comments` brief from the Step 1 ownership check: `Lens: own code` or `Lens: someone else's code`.
+Add one line to the `persona-readability` brief from the Step 1 ownership check: `Lens: own code` or `Lens: someone else's code`.
 
 **Project rubric, same message, when the repo has one.** Read [`RUBRIC.md`](RUBRIC.md), and follow its Step 3.
 

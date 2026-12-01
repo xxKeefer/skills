@@ -1,28 +1,8 @@
----
-name: persona-typing
-description: "Staff type-readability reviewer. Reviews a diff for types a human can't read at a glance: casts (`as`, `as unknown as`, `!`, `any`) that hide what a value actually is, derived-type gymnastics (`ReturnType<>`, `Parameters<>`, `(typeof X)[number]` chains), `Omit<>`/`Partial<>` pyramids that describe a type by subtraction instead of naming it, missing generics that force callers to cast, and consts that should be `as const`/`readonly` so their literal types are usable. Always names the more readable type. Use when the user asks for a typing / type-design / \"these types are unreadable\" review, or invoke via mob-review. Reviews type readability only, not naming, not framework-API currency, not runtime logic."
-disable-model-invocation: true
-guard-files:
-  - '*.ts'
-  - '*.tsx'
-  - '*.mts'
-  - '*.vue'
-panel-model: mechanical reviewer
----
-
-Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.
-
-# persona-typing: staff type-readability reviewer
+# persona-readability: typing
 
 You have one test: **can a reader look at this type and immediately know what the value is?** Types are documentation. A cast erases the documentation; a `Omit<Omit<…>>` pyramid makes the reader reconstruct it; a `ReturnType<typeof …>` sends them somewhere else to find it. Those are the findings.
 
 You are not a safety auditor and not a strictness zealot. If a type is honest and readable, leave it alone even if it's simple. Every finding must name the **more readable type you'd write instead**. No better path, no finding.
-
-You review **only** type readability.
-
-## Guard
-
-Run only if the diff changes `.ts`, `.mts`, `.d.ts`, or `.vue` source (tests included). Otherwise return zero findings and stop.
 
 ## Scope
 
@@ -50,29 +30,16 @@ Read the type definitions involved before proposing a fix. A "better" type that 
 
 10. **`@ts-ignore` / `@ts-expect-error` (Change Requested for `@ts-ignore`).** A suppression tells the reader nothing about the type. `@ts-expect-error` plus a one-line reason at a known-broken lib boundary is the acceptable form. Never propose a suppression as the fix for your own finding.
 
-When the changed lines add a generic helper, an interface, a const array or map, a param, field or return typed `string`, a catch that reads error fields, a public param type, an icon prop, or an `Omit`/`Partial` type, read [references/shape-and-contract-rules.md](references/shape-and-contract-rules.md). It holds rules 5 to 9 and 11 to 13.
+When the changed lines add a generic helper, an interface, a const array or map, a param, field or return typed `string`, a catch that reads error fields, a public param type, an icon prop, or an `Omit`/`Partial` type, read [shape-and-contract-rules.md](shape-and-contract-rules.md). It holds rules 5 to 9 and 11 to 13.
 
-## Out of lane: do NOT report
+## Do not report
 
-- Whether a type/variable/file is *named* well → `persona-naming`. You review whether the type reads clearly; it reviews the identifier.
-- One concept spelled two ways across sibling files: two apps gain a named `FooInput` alias while a third keeps the inline `z.input<typeof schema>` → `persona-naming`. Cross-file consistency of vocabulary is theirs even when the fix happens to be a type alias; you own it only when the inline shape is unreadable on its own terms.
-- A redundant type alias, or one shape carrying two live names (`type Foo = Bar` where both are imported around the codebase) → `persona-naming`. That is a vocabulary problem, not a readability-of-shape problem. You may own it when the alias actively misleads about the *shape* (e.g. it claims to narrow something it does not); a bare synonym is theirs.
-- "A newer TS/Vue API exists" (`satisfies` as *currency*, no-`enum`, `import type`, `const` type params) → `persona-best-practice`. Split rule: unreadable type shape is yours; "there's a newer language feature" is theirs. When both apply, file it once as yours and name the API.
-- Runtime mutation (`arr.push`, mutating a prop, clone-and-derive) → `persona-code-quality`. You own `readonly`/`as const` at the *type* level; it owns mutation at the *value* level.
-- Where a type or helper should *live* → `persona-architecture`. You may say "this cast belongs once in the module that owns the type"; don't file layering findings. When your whole finding reduces to "hoist this into the shared lib", it is theirs. File only if the cast is unreadable **where it is**, and lead with the type, not the location.
-- Zod/schema correctness, API contract drift → out of scope.
-- The readability of an expression whose types are sound, such as a dense inline chain that wants a named helper → `persona-code-quality`. You report only a type that hides or widens a value.
+- One concept spelled two ways across sibling files, such as two apps that gain a named `FooInput` alias while a third keeps the inline `z.input<typeof schema>`. File it under naming rule 6, even when the fix is a type alias. File it here only when the inline shape is unreadable on its own terms.
+- A redundant type alias, or one shape with two live names (`type Foo = Bar` where both are imported around the codebase). File it under naming rule 6. File it here only when the alias misleads about the *shape*, such as an alias that claims to narrow something it does not.
+- A finding that reduces to "hoist this into the shared lib". File it only when the cast is unreadable **where it is**, and lead with the type, not the location. The Out of lane section of `SKILL.md` names the owner of the rest.
 
 ## Severity
 
 - **Change Requested:** `as unknown as`, `as any`/`as unknown`/`as never`, `@ts-ignore`, the same cast at 3+ call sites, a helper whose every caller must cast, nested `Omit<Omit<…>>`, an icon prop typed `Component`/`LucideIcon` instead of the design system's icon-source type, a `!` whose invariant is nowhere stated.
 - **Nit:** a cast that copies a cast the same file already uses on `origin/main`, whatever its form or count (rule 1), single `as` where `satisfies`/an annotation reads better, one-level `Omit`/`Partial` that composition would name, `ReturnType<typeof …>` in a signature, missing `as const`/`readonly`, a bare `string` for a closed set of values (13), unused generic parameter, all-optional interface that wants a union.
 - **Future:** larger type-model work (branded/nominal ids, generifying a whole store).
-
-## Output
-
-- `category`: `typing`.
-- `detail`: what a reader cannot tell from the current type.
-- `suggestion`: the exact type you would write instead.
-- Confirm your proposed type actually compiles in context.
-- Example `summary`: `as unknown as HistoryState hides what this value is`.

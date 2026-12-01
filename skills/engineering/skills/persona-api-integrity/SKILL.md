@@ -92,7 +92,7 @@ A changed permission gate, or a need to check who may call an endpoint: read [re
 - A security defect met while tracing (an unexcluded secret field, unescaped `LIKE` wildcards, a token in a log): do not rate it, do not drop it. Add one `future` finding whose `summary` starts `[for persona-security]`, with the link.
 - A backend diff checked against its own spec → `persona-api-spec`. You start from a frontend call.
 - API design style (casing, versioning, extension fields), public-contract and deprecation rules → not this lane.
-- Query keys, invalidation, `staleTime`, API-client usage style → `persona-tanstack`. Zod schema style → the project's schema rules and `persona-typing`.
+- Query keys, invalidation, `staleTime`, API-client usage style → `persona-tanstack`. Zod schema style → the project's schema rules and `persona-readability`.
 - How a failure surfaces (toast vs error tracker, swallowed errors) → `persona-error-handling`. You only name the status codes that arrive.
 - XSS, secrets, tabnabbing, backend flaws unrelated to who may call → `persona-security`.
 - Whether a flag exists and its rollout → `persona-production-protector`. You check only that the gating flag matches backend availability (rule 9).

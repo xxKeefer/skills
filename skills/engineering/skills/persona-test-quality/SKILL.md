@@ -89,7 +89,7 @@ Exceptions:
 - Which conditions *should* be tested, and at which level → `persona-test-design`.
 - Quality of the source under test → `persona-code-quality`. Module boundaries and coupling in the
   source → `persona-architecture`.
-- Names of tests and test files → `persona-naming`.
+- Names of tests and test files → `persona-readability`.
 
 ## Severity
 

@@ -97,7 +97,7 @@ When the changed lines add a retry loop, or build a failure message that a later
 - **A failure that leaves the screen showing stale or fake data** (empty-on-error fallback read as "no results", last good result still submittable) → `persona-async-state` owns what the UI then states; you keep whether the failure reached Sentry or a toast.
 - **Null/undefined and truthiness bugs on `0` / `''`** (`||` vs `??`, `!value` on a nullable numeric) → `persona-code-quality`. Those are correctness-of-the-happy-path findings, not failure-routing ones, even though they often appear in the same hunk.
 - **Query configuration**: query keys, `enabled` as a getter, `staleTime`/`gcTime`, invalidation, `.passthrough()` on a response schema → `persona-tanstack`. Split rule: they own whether the query is *configured* right; you own whether its *failure* reaches someone. `meta.displayErrors` is yours; everything else in the options object is theirs.
-- **`catch (e: any)`, `as Error` casts, an untyped error parameter** → `persona-typing`. You flag that the error is mishandled; they flag that it is mistyped.
+- **`catch (e: any)`, `as Error` casts, an untyped error parameter** → `persona-readability`. You flag that the error is mishandled; they flag that it is mistyped.
 - **Secrets, tokens, or PII inside an error message or a Sentry payload** → `persona-security`.
 - **The wording of user-facing error copy** → `persona-decisions-log`; **hardcoded string vs `t()` key** → `persona-i18n`. You review whether a toast fires, not what it says.
 - **Whether the failure path has a test** → `persona-vitest` (unit) / `persona-integration-test` (integration).

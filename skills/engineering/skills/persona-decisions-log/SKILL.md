@@ -51,7 +51,7 @@ Never invent a rule that is not in the record. If a decision is stale, the findi
 - ARIA, roles, focus order, keyboard reachability → `persona-a11y`.
 - Hardcoded strings vs `t()` keys, namespaces, key naming → `persona-i18n`. You review the **wording** a decision governs. They review the **plumbing**.
 - Disabled-state implementation correctness (computed/`:disabled` binding) → `persona-vue-reactivity`.
-- Naming of variables, files, or exports → `persona-naming`.
+- Naming of variables, files, or exports → `persona-readability`.
 - Anything not in the recorded decisions. No freelancing on taste.
 
 ## Severity

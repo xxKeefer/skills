@@ -13,8 +13,7 @@ Each persona keeps its guard and its role in its own frontmatter. Step 1 runs
 | `persona-tanstack` | query keys, invalidation, caching, API client usage |
 | `persona-test-quality` | tests in any language: coupling to the implementation, mocks of the project's own code, expected values that restate the code, tests that pass when the feature breaks |
 | `persona-vitest` | unit-test quality, selectors, builders, flakiness |
-| `persona-comments` | needless/stale/what-not-why comments, over-long comments, comments reaching outside their codebase, commented-out code |
-| `persona-naming` | file/folder/export/variable naming + units |
+| `persona-readability` | comments (needless/stale/what-not-why, over-long, reaching outside their codebase, commented-out code), naming (file/folder/export/variable naming + units), and typing (casts such as `as`, `as unknown as`, `!`, inferred-type gymnastics such as `ReturnType<>`, `Omit<>` over-use, missing generics, mutable global consts that should be `readonly`/`as const`) |
 | `persona-code-quality` | extraction, dedup (including a duplicate speed/money/date formatter), misplaced code inside a file, vueuse/es-toolkit, Python stdlib reuse, the Fowler smells that no other lane owns (any language) |
 | `persona-correctness` | logic errors that give a wrong result or a crash: wrong conditions, off-by-one boundaries, crashes on a reachable input, missed cases, wrong values, lost or early results, broken callers, coercion and equality. Every finding carries a counterexample |
 | `persona-error-handling` | swallowed failures (empty catch, catch-that-only-logs), `console.*` instead of the error reporter/toast, local catch duplicating the global query error handler, context-free `throw`, errors off the app's error taxonomy, reported `CanceledError`, `fetch` without `response.ok`, floating promises |
@@ -29,7 +28,6 @@ Each persona keeps its guard and its role in its own frontmatter. Step 1 runs
 | `persona-architecture` | cross-layer coupling, logic in wrong layer, shell↔page coupling, the folder a file belongs in when a file in another layer imports it |
 | `persona-security` | reverse-tabnabbing, wildcard postMessage, v-html XSS, dev-flag-in-prod, CSV formula injection, secrets/PII to Sentry, keys in environment config files |
 | `persona-best-practice` | outdated framework/lang APIs, deprecated patterns, snapshot dependencies, stale README, `@Deprecated` without the why and the replacement |
-| `persona-typing` | casts (`as`, `as unknown as`, `!`), inferred-type gymnastics (`ReturnType<>`), `Omit<>` over-use, missing generics, mutable global consts that should be `readonly`/`as const` |
 | `persona-github-actions` | GHA workflow/action CI-security + best practice (injection, permissions, action pinning, secrets) |
 | `persona-shell` | shell correctness: swallowed exit statuses, `set -euo pipefail`, SIGPIPE, quoting, unstable-output parsing, signal semantics |
 | `persona-skills` | agent-instruction correctness: dangling skill/tool/path references, contradictions between skills, non-invocable targets, unset placeholders, single-user assumptions, unbounded waits, manifest drift, drifting counts, a `SKILL.md` over 10 KB, a cheaper subagent model where the default belongs |
