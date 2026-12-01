@@ -69,7 +69,7 @@ When the diff changes `package.json` dependencies, adds an asset, or changes `vi
 - **Runtime rendering cost** (needless re-renders, heavy `computed`, missing `v-memo`) → `persona-vue-reactivity`.
 - **Over-fetching, query prefetch, cache sizing** → `persona-tanstack`.
 - **Dev override or debug panel readable by prod users** → `persona-security`.
-- **PR too big to review** → `persona-pr-size`.
+- **PR too big to review** → the `size:` line of `mob-review` Step 1.
 
 Before you report a finding, read [references/calibration.md](references/calibration.md). It holds the rules on noise and on proof that a split pays.
 

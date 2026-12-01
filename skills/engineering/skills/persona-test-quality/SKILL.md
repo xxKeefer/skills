@@ -53,6 +53,10 @@ When you judge a test against the interface, read
    Also report an assertion on an attribute that the source sets only for the test, such as a
    `data-*` attribute that carries state. An id attribute used only to find an element is not
    this rule.
+7. **Condition tested at two levels (Nit).** When the diff adds more than twice as many test lines
+   as source lines, find each condition that two levels test, such as a unit spec and an
+   integration spec that assert the same result. Raise one finding that names each such condition
+   and the test to keep. If no condition is tested twice, raise nothing.
 
 Exceptions:
 
@@ -81,7 +85,8 @@ Exceptions:
 - **Change Requested:** a test coupled to the implementation (1), a mock of the project's own
   code (2), an expected value that restates the implementation (3), and a test that passes when
   the feature breaks (4), and an assertion that cannot fail (6).
-- **Nit:** a unit that a test can reach only by patching a global (5).
+- **Nit:** a unit that a test can reach only by patching a global (5), and a condition tested at
+  two levels (7).
 - **Future:** a suite-wide move from mocks of internals to tests at the interface.
 
 ## Output

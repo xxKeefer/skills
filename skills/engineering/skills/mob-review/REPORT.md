@@ -31,7 +31,9 @@ Give `/write-report` these inputs:
   - `meta`: `Base` (the base branch and the base SHA), `PR` (the PR URL from
     `gh pr view --json url -q .url`, when the branch has a PR), `Folder` (the absolute path of the
     repo folder), `Spec` (the source of the acceptance criteria, when `persona-ac-check` ran), and
-    `Copilot` (`dropped N (<persona>: n, …)`, when the filter dropped a finding).
+    `Copilot` (`dropped N (<persona>: n, …)`, when the filter dropped a finding), and `Size` (the
+    Step 1 `size:` line). When the size is over the limit, add `Split` and `Concerns`, the two
+    Step 1 lines.
     `/engineering:post-review-comments` reads `PR`, `Base`, and `Folder`. Add `Plan` (the
     absolute plan path) when Step 1 has a plan. `/engineering:build` reads it.
   - `answer`: on someone else's code, the count in each tier, and what the user does next. On

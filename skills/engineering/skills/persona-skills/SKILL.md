@@ -52,7 +52,7 @@ Lane paths: `'**/SKILL.md' '**/skills/**' '**/agents/*.md' '**/commands/*.md' '.
 - Prose quality, tone, AI-writing tells → the `humanizer` skill, not a review finding.
 - Whether a skill's *policy* is right (e.g. "always open drafts"). Only whether it is followable and consistent.
 - Secrets in committed files → `persona-security`.
-- PR size → `persona-pr-size`.
+- PR size → the `size:` line of `mob-review` Step 1.
 
 ## Severity
 
@@ -66,4 +66,4 @@ Verify every finding by reading the referenced files (and tool schemas where rel
 - `category`: `skills`.
 - `detail`: what the agent does when it hits the line.
 - `suggestion`: the fix.
-- Example `summary`: `the release skill tells the agent to invoke persona-pr-size, which is disable-model-invocation`.
+- Example `summary`: `the release skill tells the agent to invoke persona-naming, which is disable-model-invocation`.

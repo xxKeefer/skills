@@ -54,6 +54,24 @@ cat "$SCRATCH/files.txt"
 
 The path holds the branch and the SHA, so a run after a fix commit never reads a stale patch.
 
+Measure the size of the diff. `$SKILL_DIR` is the base directory of this skill:
+
+```bash
+python3 "$SKILL_DIR/scripts/panel.py" "$SCRATCH/files.txt" "$SCRATCH/diff.patch"
+```
+
+Keep its `size:` line for the report. The count holds test lines, and leaves out lockfiles,
+generated files, and snapshots. No subagent sizes the diff. When the line says `over limit`, read
+`git diff --stat --merge-base "$BASE" HEAD` and the commit subjects, and write two lines for the
+report:
+
+- **Split:** the slices, bottom to top, each with its files and the slice it depends on. Each slice
+  is vertical: once it merges, a user can exercise it end to end. A pure refactor of code that
+  already ships can sit at the bottom. Independent slices are separate PRs, not a stack. When the
+  diff is one atomic change, such as a mechanical rename, say `none: one atomic change`.
+- **Concerns:** the unrelated concerns that the diff bundles, such as a refactor and a feature, or
+  `none`.
+
 If `files.txt` is empty, report "no changes vs $BASE" and stop.
 
 Record the two SHAs the panel reads. Step 5 prints them, so a later push step can compare the branch with what the panel read:

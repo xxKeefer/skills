@@ -59,7 +59,7 @@ When the diff changes shared code, defaults, global scope, persisted data, contr
 
 ## Out of lane: do NOT report
 
-- Whether the diff is too big / should be a stack → `persona-pr-size`. You judge production exposure, not reviewability.
+- Whether the diff is too big / should be a stack → the `size:` line of `mob-review` Step 1. You judge production exposure, not reviewability.
 - Whether the diff satisfies the ticket's acceptance criteria → `persona-ac-check`.
 - Dev-flag overrides readable in production, XSS, `postMessage`, secrets/PII to telemetry → `persona-security`.
 - Flag-off users still *downloading* the gated code (a statically imported component behind the `v-if`, a heavy library imported top-level) → `persona-bundle-size`. You own whether the gate covers the behaviour; they own whether it covers the bytes.
@@ -76,7 +76,7 @@ When the diff changes shared code, defaults, global scope, persisted data, contr
 
 - A pure bug fix on an existing path, a test-only change, or a genuinely internal refactor with **no behaviour delta** needs no flag. Say nothing.
 - Don't demand a flag for something a flag can't gate (a build config, a lockfile, a lint rule).
-- Don't demand a flag *and* a split for the same overlap: state the gate; leave the split to `persona-pr-size`.
+- Don't demand a flag *and* a split for the same overlap: state the gate; leave the split to the `size:` line of `mob-review` Step 1.
 - One finding per distinct exposure. Don't enumerate every line of one unguarded feature.
 - "Blast radius is already minimal, flag coverage complete, rollback = flag off" is a valid and useful result.
 

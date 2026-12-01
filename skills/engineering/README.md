@@ -107,7 +107,6 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-i18n` | Hardcoded strings, dynamic keys, and namespaces |
 | `persona-integration-test` | Playwright and MSW integration tests |
 | `persona-naming` | File, folder, export, and identifier names, with units |
-| `persona-pr-size` | A PR that is too big, and how to split it |
 | `persona-production-protector` | Production blast radius: feature gates, defaults, one-way changes, rollback |
 | `persona-resilience` | Session expiry, network loss, other tabs, and deploys during a task |
 | `persona-security` | XSS, tabnabbing, secrets, and sensitive data sent to logs |
