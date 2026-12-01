@@ -1,4 +1,4 @@
-# persona-url-state catalogue: URL state, history and lists
+# persona-ui-input: url-state catalogue: URL state, history and lists
 
 Stack assumed: Vue 3 + TypeScript SPA, vue-router 4, TanStack Query (Vue), and Reka UI.
 Each item: **Bug** (what the user sees), **Cause**, **Test** (concrete steps), **Spot** (diff pattern), **Fix**, and **Ref**.
@@ -181,7 +181,7 @@ Verified facts the reviewer can rely on:
 
 ### NV-B7. Optimistic/unsaved changes lost silently on Back
 
-See FM-H1 (persona-form-behaviour).
+See FM-H1 (persona-ui-input, form-behaviour).
 
 ### NV-B8. Forward button broken after Back
 - **Bug:** Back, then Forward, lands somewhere unexpected or shows default filters.
@@ -421,7 +421,7 @@ See FM-H1 (persona-form-behaviour).
 
 ### NV-G5. Unsaved changes in a drawer closed by Back without prompt
 
-See FM-B6 (persona-form-behaviour).
+See FM-B6 (persona-ui-input, form-behaviour).
 
 ## H. Query param parsing and validation
 
@@ -475,7 +475,7 @@ See FM-B6 (persona-form-behaviour).
 
 ### NV-H8. Unicode normalisation mismatch
 
-See IN-C5 (persona-text-input).
+See IN-C5 (persona-ui-input, text-input).
 
 ### NV-H9. Stale/unknown params kept after a rename
 - **Bug:** Old bookmarks `?state=live` silently ignored after renaming to `status`.
@@ -844,7 +844,7 @@ See NV-J1.
 - **Cause:** Permission checks map straight to `v-if` or `disabled`, with no thought about whether the user needs to know the option exists.
 - **Test:** Sign in with each role (admin, technical, finance, read-only) and compare the actions on the same screen. Tab to each disabled control and check whether a reason is announced.
 - **Spot:** `v-if="can('order')"` on actions users expect to see; `:disabled` with no tooltip or helper text; native `disabled` on a control that should explain itself.
-- **Fix:** Show unavailable options instead of hiding them when users need to know they exist. Use `aria-disabled` (focusable and announced) with a reason, and block the click in JS. See DS-N3 (persona-value-display) for tooltips on disabled buttons.
+- **Fix:** Show unavailable options instead of hiding them when users need to know they exist. Use `aria-disabled` (focusable and announced) with a reason, and block the click in JS. See DS-N3 (persona-ui-input, value-display) for tooltips on disabled buttons.
 - **Sources:** [Smashing Magazine: Frustrating design patterns, disabled buttons](https://www.smashingmagazine.com/2021/08/frustrating-design-patterns-disabled-buttons/), [CSS-Tricks: Making disabled buttons more inclusive](https://css-tricks.com/making-disabled-buttons-more-inclusive/)
 
 ### NV-Q2. Deep link to a forbidden action shows a blank page or a misleading "not found"
@@ -877,7 +877,7 @@ See NV-J1.
 
 ### NV-R1. Actions offered when they can't be taken (nothing to act on)
 - **Bug:** "Export CSV" is enabled on an empty table and downloads a header-only file. "Delete selected" is enabled with 0 selected. "Download invoice" appears before the invoice exists and leads to a 404. A "Next" step link is active before the current step is valid.
-- **Cause:** Toolbar actions are rendered without reference to the data state. This differs from FM-C4 (persona-form-behaviour) (a disabled submit that gives no reason): here the action should be disabled, or explained, but isn't.
+- **Cause:** Toolbar actions are rendered without reference to the data state. This differs from FM-C4 (persona-ui-input, form-behaviour) (a disabled submit that gives no reason): here the action should be disabled, or explained, but isn't.
 - **Test:** For every toolbar and row action: an empty list, a list filtered to zero, 0 selected, and a resource in a pending state.
 - **Spot:** Action buttons with no `:disabled` tied to `rows.length`, `selected.size`, or status.
 - **Fix:** Disable with a reason (tooltip or inline text), or hide the action when it does not apply to the state.

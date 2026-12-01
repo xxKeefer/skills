@@ -11,7 +11,7 @@ Each item has: **Bug** (what the user sees), **Cause**, **Test** (concrete steps
 ## A. Session and auth mid-task
 
 ### RS-A1. Token expires mid-form, and re-login throws away what was typed
-- **Bug:** The user spends 10 to 20 minutes on a long order form. The token expires and Submit returns 401. The app redirects to login, and after login the user lands on the dashboard or on an empty form. NV-E1 (persona-url-state) covers losing the URL; this item covers losing the form contents.
+- **Bug:** The user spends 10 to 20 minutes on a long order form. The token expires and Submit returns 401. The app redirects to login, and after login the user lands on the dashboard or on an empty form. NV-E1 (persona-ui-input, url-state) covers losing the URL; this item covers losing the form contents.
 - **Cause:** A global 401 interceptor does a hard redirect (`window.location =` or `router.push('/login')`), and the form state lives only in component memory. There is no in-place re-authentication and no draft.
 - **Test:** Open a form, fill it, then delete or expire the access token (see fixtures), and submit. Repeat with a token refresh that fails (block the refresh endpoint). Check what the form holds after login.
 - **Spot:** An axios or fetch 401 interceptor that calls `window.location =` or `router.push('/login')` with no in-place re-auth path; long forms with no draft persistence.
@@ -43,7 +43,7 @@ Each item has: **Bug** (what the user sees), **Cause**, **Test** (concrete steps
 - **Sources:** [TanStack Query (Vue): Query retries](https://tanstack.com/query/latest/docs/framework/vue/guides/query-retries), [MDN: 403 Forbidden](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403)
 
 ### RS-A5. Role change mid-session isn't picked up
-- **Bug:** An admin removes a user's ordering rights. The Order button stays enabled for that user until a hard reload, and then the order fails with a 403 at the end of the flow (compare FM-O8 (persona-form-behaviour)).
+- **Bug:** An admin removes a user's ordering rights. The Order button stays enabled for that user until a hard reload, and then the order fails with a 403 at the end of the flow (compare FM-O8 (persona-ui-input, form-behaviour)).
 - **Cause:** Permissions are read once at login and kept with `staleTime: Infinity`, or stored once in Pinia and never refreshed.
 - **Test:** Sign in as user A in one browser and as an admin in another. Remove a permission from A. Without reloading, switch back to A's tab, focus it, and try the action.
 - **Spot:** The profile or permissions query with `staleTime: Infinity` and `refetchOnWindowFocus: false`; permissions copied into a store at login.
@@ -51,7 +51,7 @@ Each item has: **Bug** (what the user sees), **Cause**, **Test** (concrete steps
 - **Sources:** [TanStack Query (Vue): Window focus refetching](https://tanstack.com/query/latest/docs/framework/vue/guides/window-focus-refetching), [MDN: 403 Forbidden](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403)
 
 ### RS-A6. Back after logout shows authenticated pages from the back/forward cache
-- **Bug:** On a shared machine, the next person presses Back after logout and sees the previous user's dashboard, with data. NV-O4 (persona-url-state) covers bfcache staleness; this is the security angle.
+- **Bug:** On a shared machine, the next person presses Back after logout and sees the previous user's dashboard, with data. NV-O4 (persona-ui-input, url-state) covers bfcache staleness; this is the security angle.
 - **Cause:** The browser restores the page from the back/forward cache. No `pageshow` handler checks whether the session still exists.
 - **Test:** Sign in, open a page with customer data, log out, press Back. Check DevTools > Application > Back/forward cache to confirm the page was restored from the cache.
 - **Spot:** No `pageshow` listener checking `event.persisted`; logout that only clears the store and redirects.
@@ -79,7 +79,7 @@ Each item has: **Bug** (what the user sees), **Cause**, **Test** (concrete steps
 - **Sources:** [MDN: BroadcastChannel](https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel), [MDN: Window storage event](https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event), [Hendrickson, Lyndsay and Emery: Test Heuristics Cheat Sheet](https://web.archive.org/web/2020/http://testobsessed.com/wp-content/uploads/2011/04/testheuristicscheatsheetv1.pdf)
 
 ### RS-B2. A different user or company in another tab, and this tab mixes identities
-- **Bug:** The user switches company, or a different user signs in, in tab B. Tab A still shows company A's services, but its next request goes out with company B's context (header, cookie, or token), so an order or edit lands in the wrong company or account. NV-O5 (persona-url-state) is the same-tab version.
+- **Bug:** The user switches company, or a different user signs in, in tab B. Tab A still shows company A's services, but its next request goes out with company B's context (header, cookie, or token), so an order or edit lands in the wrong company or account. NV-O5 (persona-ui-input, url-state) is the same-tab version.
 - **Cause:** The active company or token sits in localStorage or a cookie shared by every tab, while each tab caches its own in-memory copy for the UI. Nothing listens for cross-tab changes. The `storage` event does fire in other same-origin tabs, but not in the tab that made the change.
 - **Test:** Open two tabs. In one, switch company, or log out and log in as another user. In the other, without reloading, edit and save a record, then check which company or account the change landed in.
 - **Spot:** The active company read once into a Pinia store from localStorage; request headers built from a different source than what the UI shows; query keys with no user or company ID; the token read from localStorage on each request; no `storage` or `BroadcastChannel` listener.
@@ -87,7 +87,7 @@ Each item has: **Bug** (what the user sees), **Cause**, **Test** (concrete steps
 - **Sources:** [MDN: Window storage event](https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event), [MDN: BroadcastChannel](https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel), [Hendrickson, Lyndsay and Emery: Test Heuristics Cheat Sheet](https://web.archive.org/web/2020/http://testobsessed.com/wp-content/uploads/2011/04/testheuristicscheatsheetv1.pdf)
 
 ### RS-B3. Two tabs or two users edit the same record, and the last write silently wins
-- **Bug:** A colleague changes a service's rate limit in tab A. The user, in tab B with an older copy, renames the same service and saves. B's PUT sends the whole object and reverts the rate limit. Or the colleague deleted it, and B's save fails with a generic error. FM-H8 (persona-form-behaviour) is the same-tab refetch problem; this is the cross-tab or cross-user one.
+- **Bug:** A colleague changes a service's rate limit in tab A. The user, in tab B with an older copy, renames the same service and saves. B's PUT sends the whole object and reverts the rate limit. Or the colleague deleted it, and B's save fails with a generic error. FM-H8 (persona-ui-input, form-behaviour) is the same-tab refetch problem; this is the cross-tab or cross-user one.
 - **Cause:** A full-object PUT built from stale form state, with no `If-Match`, ETag, or version field.
 - **Test:** Open the same edit form in two tabs, or as two users. Save one field in A, then save a different field in B, and reload. Repeat with A deleting the record.
 - **Spot:** A mutation payload that spreads the whole loaded object (`{ ...service, name }`, `api.update(id, { ...original, ...values })`); no version or ETag in the request.
@@ -119,7 +119,7 @@ Each item has: **Bug** (what the user sees), **Cause**, **Test** (concrete steps
 - **Sources:** [MDN: Window storage event](https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event)
 
 ### RS-B7. The same order submitted from two tabs
-- **Bug:** The user duplicates the checkout tab (or reopens it from history) and submits in both. Two services are created. FM-C1 (persona-form-behaviour) is a double click in one tab.
+- **Bug:** The user duplicates the checkout tab (or reopens it from history) and submits in both. Two services are created. FM-C1 (persona-ui-input, form-behaviour) is a double click in one tab.
 - **Cause:** Nothing ties the submission to the draft, so the server can't tell a repeat from a new order.
 - **Test:** Reach the final order step, duplicate the tab, and submit in both. Count the created services.
 - **Spot:** An order create call with no idempotency key; a key generated per request rather than per draft.
@@ -207,7 +207,7 @@ Each item has: **Bug** (what the user sees), **Cause**, **Test** (concrete steps
 - **Sources:** [TanStack Query (Vue): Window focus refetching](https://tanstack.com/query/latest/docs/framework/vue/guides/window-focus-refetching), [Chrome: Timer throttling in Chrome 88](https://developer.chrome.com/blog/timer-throttling-in-chrome-88)
 
 ### RS-D7. A client timeout is reported as a failure though the server committed
-- **Bug:** "Order failed". The user retries and ends up with two services. FM-C7 (persona-form-behaviour) is the duplicate; this item is the false "failed" message.
+- **Bug:** "Order failed". The user retries and ends up with two services. FM-C7 (persona-ui-input, form-behaviour) is the duplicate; this item is the false "failed" message.
 - **Cause:** A timeout or dropped connection after the server committed is treated the same as a rejected request.
 - **Test:** Add a delay on the response longer than the client timeout, while the server still completes (mock or proxy). Read the message, then check the server record.
 - **Spot:** A timeout or network error branch that shows "failed" for a non-idempotent create.
@@ -215,7 +215,7 @@ Each item has: **Bug** (what the user sees), **Cause**, **Test** (concrete steps
 - **Sources:** [Stripe: Idempotent requests](https://docs.stripe.com/api/idempotent_requests)
 
 ### RS-D8. A late response from the previous record lands in the new view
-- **Bug:** The user switches fast from service A to service B, and A's slow telemetry is drawn on B's chart. NV-I3 (persona-url-state) is the search-results version.
+- **Bug:** The user switches fast from service A to service B, and A's slow telemetry is drawn on B's chart. NV-I3 (persona-ui-input, url-state) is the search-results version.
 - **Cause:** The record ID is not in the query key, or the fetch ignores the query's abort signal, so the old response writes into shared state.
 - **Test:** Add 2 to 3 seconds of latency. Open service A, then switch to B at once. Check the chart, the header, and the details for A's data.
 - **Spot:** Query keys that leave out the route ID; a `queryFn` that doesn't pass `signal` to `fetch`; results written to a store from `onSuccess`.

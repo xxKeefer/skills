@@ -33,6 +33,6 @@ One line per catalogue case the resilience section owns that can be seen in a di
 - RS-E1: Chunk-error handling, `router.onError` or a new app entry that misses `vite:preloadError`, swallows the error, or reloads with no loop guard → Reload once on `vite:preloadError`, with a loop guard [default: change-requested] (rule 13)
 - RS-E2: `QueryCache({ onError: toast })` or an interceptor with no `isCancelledError` / `axios.isCancel` / `AbortError` filter; catch around an aborted fetch setting an error ref → Filter cancellations out of user-facing errors; log at debug [default: nit] (rule 14)
 
-## [persona-form-behaviour catalogue](../../persona-form-behaviour/references/catalogue.md)
+## [persona-ui-input: form-behaviour catalogue](../../persona-ui-input/references/form-behaviour/catalogue.md)
 
 - FM-C7: `useMutation({ retry: 3 })` or any non-zero `retry` on a non-idempotent POST → `retry: 0` for creates, or send an idempotency key [default: change-requested] (rule 7)

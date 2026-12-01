@@ -1,4 +1,4 @@
-# persona-text-input catalogue: text input and character handling
+# persona-ui-input: text-input catalogue: text input and character handling
 
 Scope: individual input, keypress, paste and render behaviours in a Vue 3 + TypeScript SPA (Reka UI, vue-router, TanStack Query, and vue-i18n). It does not cover architecture.
 
@@ -124,7 +124,7 @@ Each item has: **User sees**, **Root cause**, **Try**, **Review signal** (what t
 
 ### IN-B5. Internal whitespace collapsed in display, preserved in data
 
-See DS-G6 (persona-value-display).
+See DS-G6 (persona-ui-input, value-display).
 
 ### IN-B6. Newlines in single-line fields
 
@@ -137,7 +137,7 @@ See DS-G6 (persona-value-display).
 
 ### IN-B7. Copy-to-clipboard copies extra whitespace or hidden text
 
-See DS-F2 (persona-value-display), DS-F5 (persona-value-display).
+See DS-F2 (persona-ui-input, value-display), DS-F5 (persona-ui-input, value-display).
 
 ---
 
@@ -154,11 +154,11 @@ See DS-F2 (persona-value-display), DS-F5 (persona-value-display).
 
 ### IN-C2. Frontend limit and backend limit disagree
 
-See FM-E1 (persona-form-behaviour).
+See FM-E1 (persona-ui-input, form-behaviour).
 
 ### IN-C3. Truncation splits a surrogate pair or grapheme
 
-See DS-A7 (persona-value-display).
+See DS-A7 (persona-ui-input, value-display).
 
 ### IN-C4. Reversing, splitting, or indexing strings by code unit
 
@@ -237,7 +237,7 @@ See DS-A7 (persona-value-display).
 
 ### IN-C12. Long unbroken strings overflow
 
-See DS-A1 (persona-value-display).
+See DS-A1 (persona-ui-input, value-display).
 
 ### IN-C13. Emoji and astral characters rejected by allowlist regex without `u` flag
 
@@ -263,7 +263,7 @@ See DS-A1 (persona-value-display).
 
 ### IN-D2. Pasting formatted numbers into numeric fields
 
-See FM-D18 (persona-form-behaviour).
+See FM-D18 (persona-ui-input, form-behaviour).
 
 ### IN-D3. Paste blocked or mangled by a keydown-based filter
 
@@ -325,31 +325,31 @@ See FM-D18 (persona-form-behaviour).
 
 ### IN-E2. Scroll wheel or arrow keys change a focused number
 
-See FM-D5 (persona-form-behaviour).
+See FM-D5 (persona-ui-input, form-behaviour).
 
 ### IN-E3. `type=number` accepts `e`, `+`, `-`, `.` and reports `''`
 
-See FM-D1 (persona-form-behaviour).
+See FM-D1 (persona-ui-input, form-behaviour).
 
 ### IN-E4. Falsy zero
 
-See FM-D3 (persona-form-behaviour) (input side), DS-B2 (persona-value-display) (display side).
+See FM-D3 (persona-ui-input, form-behaviour) (input side), DS-B2 (persona-ui-input, value-display) (display side).
 
 ### IN-E5. Empty number becomes `0`, `NaN`, `''` or `null` inconsistently
 
-See FM-D2 (persona-form-behaviour).
+See FM-D2 (persona-ui-input, form-behaviour).
 
 ### IN-E6. Locale decimal separator
 
-See FM-D7 (persona-form-behaviour).
+See FM-D7 (persona-ui-input, form-behaviour).
 
 ### IN-E7. Full-width and non-Latin digits
 
-See FM-D16 (persona-form-behaviour).
+See FM-D16 (persona-ui-input, form-behaviour).
 
 ### IN-E8. Floating-point display of user-entered decimals
 
-See DS-D2 (persona-value-display).
+See DS-D2 (persona-ui-input, value-display).
 
 ---
 
@@ -479,7 +479,7 @@ See DS-D2 (persona-value-display).
 
 ### IN-G7. Literal `null` / `undefined` rendering
 
-See DS-B1 (persona-value-display).
+See DS-B1 (persona-ui-input, value-display).
 
 ---
 
@@ -595,7 +595,7 @@ See DS-B1 (persona-value-display).
 
 ### IN-J2. Validation fires on first keystroke ("premature error")
 
-See FM-F1 (persona-form-behaviour).
+See FM-F1 (persona-ui-input, form-behaviour).
 
 ### IN-J3. Caret jumps to end when the model is transformed
 
@@ -608,15 +608,15 @@ See FM-F1 (persona-form-behaviour).
 
 ### IN-J4. Enter in an input submits an unexpected form or does nothing
 
-See FM-A1 (persona-form-behaviour), FM-A2 (persona-form-behaviour).
+See FM-A1 (persona-ui-input, form-behaviour), FM-A2 (persona-ui-input, form-behaviour).
 
 ### IN-J5. Double submit on Enter + click, or Enter key repeat
 
-See FM-C1 (persona-form-behaviour).
+See FM-C1 (persona-ui-input, form-behaviour).
 
 ### IN-J6. Textarea: Enter versus Shift+Enter, and line-ending normalisation
 
-See FM-A5 (persona-form-behaviour).
+See FM-A5 (persona-ui-input, form-behaviour).
 
 ### IN-J7. Clearing a field leaves stale value in state
 
@@ -629,11 +629,11 @@ See FM-A5 (persona-form-behaviour).
 
 ### IN-J8. Escape in a text input inside a dialog closes the dialog and discards edits
 
-See FM-B1 (persona-form-behaviour).
+See FM-B1 (persona-ui-input, form-behaviour).
 
 ### IN-J9. Search filter regex built from input
 
-See NV-I9 (persona-url-state).
+See NV-I9 (persona-ui-input, url-state).
 
 ### IN-J10. ReDoS in validators
 
@@ -646,11 +646,11 @@ See NV-I9 (persona-url-state).
 
 ### IN-J11. Highlighting search matches breaks on special or decomposed characters
 
-See NV-I10 (persona-url-state).
+See NV-I10 (persona-ui-input, url-state).
 
 ### IN-J12. Sorting user text with default `sort()`
 
-See NV-M2 (persona-url-state).
+See NV-M2 (persona-ui-input, url-state).
 
 ### IN-J13. Placeholder used as the label or example value mistaken for content
 
@@ -703,7 +703,7 @@ See NV-M2 (persona-url-state).
 
 ### IN-K4. VLAN ID 0 and 4095 accepted, or "untagged" encoded as 0 and then shown as a VLAN
 
-- **User sees**: The VLAN field accepts 0 or 4095 (both reserved), or the range is wrong at one end (1 to 4096). Or "untagged" is stored as `0` or `null`, then rendered as "VLAN 0" or blank (compare DS-B2 (persona-value-display) and DS-L3 (persona-value-display)).
+- **User sees**: The VLAN field accepts 0 or 4095 (both reserved), or the range is wrong at one end (1 to 4096). Or "untagged" is stored as `0` or `null`, then rendered as "VLAN 0" or blank (compare DS-B2 (persona-ui-input, value-display) and DS-L3 (persona-ui-input, value-display)).
 - **Root cause**: `min(0).max(4096)`, a copied range, or a sentinel value that the display layer doesn't know about.
 - **Try**: 0, 1, 4094, 4095, 4096, empty, and the "untagged" toggle on then off.
 - **Review signal**: VLAN schema bounds; `vlan || '-'`; a sentinel such as `-1` or `0` with no display mapping.

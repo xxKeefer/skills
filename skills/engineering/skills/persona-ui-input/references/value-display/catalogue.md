@@ -1,4 +1,4 @@
-# persona-value-display catalogue: display, truncation and formatting
+# persona-ui-input: value-display catalogue: display, truncation and formatting
 
 The DS-A items (long text and truncation) are reviewed by persona-ui design-system rules 13-16.
 
@@ -239,7 +239,7 @@ The JS outputs quoted below were checked locally in Node (`en-AU` machine in AES
 
 ### DS-B6. Same empty message for "no data" and "no filter matches"
 
-See NV-K1 (persona-url-state).
+See NV-K1 (persona-ui-input, url-state).
 
 ### DS-B7. Empty state shown while loading ("No records" flash)
 - **Bug:** "No services found" flashes before the data arrives. NN/g says a misleading status during loading breaks user trust.
@@ -353,7 +353,7 @@ See NV-K1 (persona-url-state).
 
 ### DS-C6. Pagination range text wrong at edges
 
-See NV-J2 (persona-url-state).
+See NV-J2 (persona-ui-input, url-state).
 
 ### DS-C7. Overflow counts and "99+"
 - **Bug:** The badge shows "1234" and overflows the pill, or "99+" when there are exactly 99.
@@ -481,7 +481,7 @@ See NV-J2 (persona-url-state).
 
 ### DS-D15. Parsing localised numbers
 
-See FM-D18 (persona-form-behaviour).
+See FM-D18 (persona-ui-input, form-behaviour).
 
 ### DS-D16. Numbers not right-aligned or not tabular
 - **Bug:** Price columns are hard to compare; digits jitter as values update.
@@ -492,7 +492,7 @@ See FM-D18 (persona-form-behaviour).
 
 ### DS-D17. Sorting numbers as strings
 
-See NV-M1 (persona-url-state).
+See NV-M1 (persona-ui-input, url-state).
 
 ---
 
@@ -500,7 +500,7 @@ See NV-M1 (persona-url-state).
 
 ### DS-E1. Date-only string parsed as UTC shifts a day
 
-See FM-J1 (persona-form-behaviour).
+See FM-J1 (persona-ui-input, form-behaviour).
 
 ### DS-E2. Timezone not shown, or UTC versus local mixed
 - **Bug:** The maintenance window shows "02:00" and users don't know whether that's UTC or local; one screen shows UTC and another local for the same event; CSV exports differ from the UI.
@@ -561,7 +561,7 @@ See FM-J1 (persona-form-behaviour).
 
 ### DS-E9. DST and day-length assumptions
 
-See FM-J7 (persona-form-behaviour).
+See FM-J7 (persona-ui-input, form-behaviour).
 
 ### DS-E10. End-of-day range not inclusive
 - **Bug:** Filtering "1 Oct – 13 Oct" excludes everything that happened on 13 Oct after 00:00.
@@ -573,7 +573,7 @@ See FM-J7 (persona-form-behaviour).
 
 ### DS-E11. Sorting by display string
 
-See NV-M4 (persona-url-state).
+See NV-M4 (persona-ui-input, url-state).
 
 ### DS-E12. Wrong locale for date and month names
 - **Bug:** The UI is in Japanese and the dates are in English ("Oct 13"); the date picker starts the week on Sunday for AU users.
@@ -584,7 +584,7 @@ See NV-M4 (persona-url-state).
 
 ### DS-E13. 12 h / 24 h and midnight/noon
 
-See FM-J10 (persona-form-behaviour).
+See FM-J10 (persona-ui-input, form-behaviour).
 
 ### DS-E14. Durations and countdowns
 - **Bug:** "1 hours 60 minutes", "0h 0m" for 30 s, "-1 days remaining" after expiry, "Term: 12 month".
@@ -596,11 +596,11 @@ See FM-J10 (persona-form-behaviour).
 
 ### DS-E15. Client clock trusted
 
-See FM-J6 (persona-form-behaviour).
+See FM-J6 (persona-ui-input, form-behaviour).
 
 ### DS-E16. Month and year arithmetic edge cases
 
-See FM-J8 (persona-form-behaviour).
+See FM-J8 (persona-ui-input, form-behaviour).
 
 ---
 
@@ -665,15 +665,15 @@ See FM-J8 (persona-form-behaviour).
 
 ### DS-G3. `v-html` with user or API content (XSS)
 
-See IN-G1 (persona-text-input).
+See IN-G1 (persona-ui-input, text-input).
 
 ### DS-G4. User-provided URL in `:href`
 
-See IN-G5 (persona-text-input).
+See IN-G5 (persona-ui-input, text-input).
 
 ### DS-G5. Markdown or rich-text injection
 
-See IN-G2 (persona-text-input).
+See IN-G2 (persona-ui-input, text-input).
 
 ### DS-G6. Newlines and leading spaces collapsed
 - **Bug:** Multi-line notes or descriptions show as one paragraph; ASCII tables or configs lose indentation; leading spaces disappear (so users don't see why a name "doesn't match").
@@ -692,7 +692,7 @@ See IN-G2 (persona-text-input).
 
 ### DS-G8. RTL text flips punctuation or layout
 
-See IN-C10 (persona-text-input).
+See IN-C10 (persona-ui-input, text-input).
 
 ### DS-G9. Emoji and unusual glyphs break line height or alignment
 - **Bug:** A row with emoji is taller; emoji show as tofu (□) on old OSes; zalgo text overflows vertically.
@@ -936,7 +936,7 @@ See IN-C10 (persona-text-input).
 
 ### DS-J6. Locale-unaware string sort
 
-See NV-M2 (persona-url-state).
+See NV-M2 (persona-ui-input, url-state).
 
 ### DS-J7. Search and filter mismatch with the display
 - **Bug:** Searching "10 Gbps" finds nothing because the data is 10000; searching "Zurich" doesn't find "Zürich"; leading or trailing spaces in the search box return nothing.
@@ -963,7 +963,7 @@ See NV-M2 (persona-url-state).
 - **Cause:** One toast per item or per request; toasts created outside the shared toast viewport (their own `position: fixed` element, or a separate stacking context), so they don't stack.
 - **Try:** Bulk-update 50 items with 2 forced failures. Trigger two programmatic toasts within 100 ms of each other. Check with VoiceOver what is read.
 - **Spot:** `toast()` inside a `forEach` or per-item `onSuccess`; toast markup mounted outside the app-level provider; hand-made `fixed bottom-4 right-4` toasts.
-- **Fix:** One summary toast ("48 updated, 2 failed"), with details inline (see FM-N9 (persona-form-behaviour)). Route every toast through one viewport that stacks them. Avoid several foreground toasts at once.
+- **Fix:** One summary toast ("48 updated, 2 failed"), with details inline (see FM-N9 (persona-ui-input, form-behaviour)). Route every toast through one viewport that stacks them. Avoid several foreground toasts at once.
 - **Sources:** [Reka UI: Toast (type)](https://reka-ui.com/docs/components/toast)
 
 ### DS-K3. A toast disappears before it can be read, or holds information found nowhere else
@@ -971,12 +971,12 @@ See NV-M2 (persona-url-state).
 - **Cause:** One global toast duration for every severity; key details shown only in the toast.
 - **Try:** Trigger each error and success toast and time them. Hover and focus them, and switch window. Check whether the information is also on the page or on the record.
 - **Spot:** `toast({ duration: 3000 })` for errors; order IDs or error reasons only in toasts; time-critical actions (Undo) inside toasts.
-- **Fix:** Errors stay until dismissed (`duration: Infinity`). Pause on hover, focus, and window blur. Put key IDs and reasons on the page or record too, and keep time-critical actions out of toasts. WCAG 2.2.1 applies when the toast is the only way to get the information. See FM-F16 (persona-form-behaviour) for success messages in forms.
+- **Fix:** Errors stay until dismissed (`duration: Infinity`). Pause on hover, focus, and window blur. Put key IDs and reasons on the page or record too, and keep time-critical actions out of toasts. WCAG 2.2.1 applies when the toast is the only way to get the information. See FM-F16 (persona-ui-input, form-behaviour) for success messages in forms.
 - **Sources:** [Reka UI: Toast](https://reka-ui.com/docs/components/toast), [WCAG 2.2 Understanding 2.2.1 Timing Adjustable](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html), [Kaner et al., Common Software Errors](https://web.archive.org/web/2015/http://www.testingeducation.org/BBST/testdesign/kaner_common_software_errors.pdf)
 
 ### DS-K4. A toast is lost on navigation, or outlives its context
 - **Bug:** A redirect after success unmounts the component, so the toast never shows. Or "Service renamed" or "Failed to load port X" stays visible after the user moves to a different service or switches company, so it now seems to describe the current screen.
-- **Cause:** Toasts rendered inside the page component; or global toast and banner stores that are not keyed to a route, record, or company, with nothing clearing them on navigation. NV-P5 (persona-url-state) covers a late response from an in-flight request; NV-K5 (persona-url-state) covers error state that filters should clear.
+- **Cause:** Toasts rendered inside the page component; or global toast and banner stores that are not keyed to a route, record, or company, with nothing clearing them on navigation. NV-P5 (persona-ui-input, url-state) covers a late response from an in-flight request; NV-K5 (persona-ui-input, url-state) covers error state that filters should clear.
 - **Try:** Save a form that redirects on success. Trigger an error on record A, then open record B, switch company, and press Back.
 - **Spot:** A toast provider or viewport inside a route component; a global alert store with no `router.afterEach` clearing and no context key on messages; messages that don't name the object.
 - **Fix:** A single app-level provider and viewport (portalled to body). Tag messages with their context (route, resource ID, company) and dismiss them when it changes, or name the resource in the message.
@@ -987,7 +987,7 @@ See NV-M2 (persona-url-state).
 - **Cause:** The live region is inserted together with its text, so it isn't registered in time; or nested live regions both announce.
 - **Try:** VoiceOver and NVDA: trigger a success and an error toast; listen.
 - **Spot:** `<div v-if="show" aria-live="polite">`; `aria-live` on both the viewport and each toast.
-- **Fix:** A live region that always exists, with content injected later; `role="status"` (and `aria-live="polite"`) for passive messages. Reka's `type` (`foreground` or `background`) controls urgency. See FM-F16 (persona-form-behaviour) for form success messages.
+- **Fix:** A live region that always exists, with content injected later; `role="status"` (and `aria-live="polite"`) for passive messages. Reka's `type` (`foreground` or `background`) controls urgency. See FM-F16 (persona-ui-input, form-behaviour) for form success messages.
 - **Sources:** [Inclusive Components: Notifications](https://inclusive-components.design/notifications/), [Reka UI: Toast](https://reka-ui.com/docs/components/toast)
 
 ### DS-K6. A toast covers the focused control
@@ -1028,7 +1028,7 @@ See NV-M2 (persona-url-state).
 
 ### DS-L3. Sentinel or placeholder values render as real data
 - **Bug:** "Max Mbps: 9007199254740991", "Preferred VLAN -1" for an untagged connection, or "Speed change from Unknown".
-- **Cause:** An internal sentinel stands in for "no value" (`Number.MAX_SAFE_INTEGER` for unlimited, `-1` for untagged, the string "Unknown" for a missing old value) and is never mapped back for display. Related to DS-D8 and DS-B13, and to IN-K4 (persona-text-input) for VLAN input.
+- **Cause:** An internal sentinel stands in for "no value" (`Number.MAX_SAFE_INTEGER` for unlimited, `-1` for untagged, the string "Unknown" for a missing old value) and is never mapped back for display. Related to DS-D8 and DS-B13, and to IN-K4 (persona-ui-input, text-input) for VLAN input.
 - **Try:** Records with no upper limit, an untagged VLAN, and a change history with no previous value. Refresh mid-load.
 - **Spot:** `?? Number.MAX_SAFE_INTEGER`, `?? -1`, `|| 'Unknown'` in data mappers whose output also feeds the template.
 - **Fix:** Model "none" explicitly (`null` or a tagged union), and map it to a display label ("Unlimited", "Untagged", "Not set") in one place.
@@ -1064,7 +1064,7 @@ See NV-M2 (persona-url-state).
 
 ### DS-M1. A pending or scheduled change is shown as if it were already in effect
 - **Bug:** After a speed upgrade order, the detail page shows the new speed while provisioning is still pending. "Terminate" says "Deleted", yet the service runs and bills until the end of the term, with no "terminating on 30 Nov" badge. A price change for the next billing cycle shows as the current price.
-- **Cause:** The UI writes the requested value into the displayed field (optimistic `setQueryData`), or the copy uses an immediate verb for a deferred action. FM-C6 (persona-form-behaviour) and NV-O2 (persona-url-state) cover optimistic updates that hide failures; here the request succeeded, but its effect is deferred.
+- **Cause:** The UI writes the requested value into the displayed field (optimistic `setQueryData`), or the copy uses an immediate verb for a deferred action. FM-C6 (persona-ui-input, form-behaviour) and NV-O2 (persona-ui-input, url-state) cover optimistic updates that hide failures; here the request succeeded, but its effect is deferred.
 - **Try:** For each change type, check what the detail, list, and invoice views show between "requested" and "effective", and what the success copy claims.
 - **Spot:** `setQueryData` writing requested values into "current" fields; success copy such as "updated" or "deleted" for actions the API marks as pending or scheduled.
 - **Fix:** Show current and pending side by side ("1 Gbps → 10 Gbps, pending") with the effective date, and use deferred verbs ("Scheduled to terminate on …").
@@ -1107,7 +1107,7 @@ See NV-M2 (persona-url-state).
 - **Sources:** [WCAG 2.2 Understanding 1.4.13 Content on Hover or Focus](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html), [Reka UI: Tooltip](https://reka-ui.com/docs/components/tooltip)
 
 ### DS-N2. Tooltip can't be dismissed without moving the pointer
-- **Bug:** A tooltip covers content and Esc does nothing. FM-B2 (persona-form-behaviour) covers Escape in popovers and selects.
+- **Bug:** A tooltip covers content and Esc does nothing. FM-B2 (persona-ui-input, form-behaviour) covers Escape in popovers and selects.
 - **Cause:** No Esc handler on hand-made tooltips; Esc handled by a parent dialog instead.
 - **Try:** Hover or focus a trigger, then press Esc. Inside a dialog, check that Esc closes only the tooltip.
 - **Spot:** Custom tooltip with no `keydown.esc`.
@@ -1119,7 +1119,7 @@ See NV-M2 (persona-url-state).
 - **Cause:** The tooltip trigger is the `disabled` button itself.
 - **Try:** Hover and Tab to every disabled action that has an explanation.
 - **Spot:** `<TooltipTrigger as-child><Button disabled>`.
-- **Fix:** Wrap it in a `span tabindex="0"` trigger with `pointer-events: none` on the button (Reka's documented pattern), or use `aria-disabled`. See NV-Q1 (persona-url-state) for permission-gated actions.
+- **Fix:** Wrap it in a `span tabindex="0"` trigger with `pointer-events: none` on the button (Reka's documented pattern), or use `aria-disabled`. See NV-Q1 (persona-ui-input, url-state) for permission-gated actions.
 - **Sources:** [Reka UI: Tooltip](https://reka-ui.com/docs/components/tooltip), [CSS-Tricks: Making disabled buttons more inclusive](https://css-tricks.com/making-disabled-buttons-more-inclusive/)
 
 ### DS-N4. Essential information only in a hover tooltip
@@ -1164,7 +1164,7 @@ See NV-M2 (persona-url-state).
 
 ### DS-N9. Row menu state stays with the position, not the row
 - **Bug:** After deleting a row from its menu, the menu reopens on the row that took its place.
-- **Cause:** Open state keyed by index; Vue's in-place patch keeps DOM and component state at that position. Related to NV-L3 (persona-url-state).
+- **Cause:** Open state keyed by index; Vue's in-place patch keeps DOM and component state at that position. Related to NV-L3 (persona-ui-input, url-state).
 - **Try:** Open a row menu, delete the row, and watch the next row. Also sort while a menu is open.
 - **Spot:** `:key="index"` on rows; `openMenuIndex` refs.
 - **Fix:** Key rows by ID; close the menu before the destructive action.
@@ -1199,7 +1199,7 @@ See NV-M2 (persona-url-state).
 - **Sources:** [MDN: user-select](https://developer.mozilla.org/en-US/docs/Web/CSS/user-select)
 
 ### DS-O4. Multi-line paste into a single field isn't turned into rows
-- **Bug:** Pasting 10 prefixes from a spreadsheet joins them into one value or keeps only the first. IN-B6 (persona-text-input) covers newlines in single-line fields; this is bulk entry.
+- **Bug:** Pasting 10 prefixes from a spreadsheet joins them into one value or keeps only the first. IN-B6 (persona-ui-input, text-input) covers newlines in single-line fields; this is bulk entry.
 - **Cause:** A single-line input with no paste handling on a field that is one of many rows.
 - **Try:** Paste a column of 10 values copied from Excel, with and without a trailing newline and CRLF line endings.
 - **Spot:** Repeating row inputs with no `@paste` handler.

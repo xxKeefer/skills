@@ -27,7 +27,7 @@ When the diff adds long class ternaries, arbitrary values, or `@apply`, read [cl
 9. **Invalid / no-op Tailwind utilities (Change Requested).** Class names that don't exist in the project's (prefixed) scale silently do nothing: the style never applies and it's invisible in review. Flag non-existent utilities (`tw:w-3xl`, `tw:min-w-md`, `tw:z-5`, `tw:p-13`, `tw:max-h-17`, `tw:min-w-37`, `tw:background-black`, `tw:leading-0`), the **wrong important-modifier position** (`tw:m-0!` or `tw:!m-0`: use the position the installed Tailwind version requires), **unprefixed** utilities under prefix mode (`flex`, `gap-2` with no `tw:`), **mid-chain `tw:`** (the prefix must come first, before variants), and runtime-built arbitrary classes the scanner can't extract (`` tw:w-[${x}] `` → use a `:style` binding). `tailwindcss/no-custom-classname` is imperfect for v4+prefix, so hand-check.
 When the diff migrates a UI library, nests text components, or sets icon props, read [component-props-and-icons.md](component-props-and-icons.md). It holds rules 10 to 12.
 
-**Long values.** Test with the longest real value: a 120-character item name, a 60-character email, a UID or ARN with no spaces, and a German label. The item IDs refer to [persona-value-display/references/catalogue.md](../../persona-value-display/references/catalogue.md).
+**Long values.** Test with the longest real value: a 120-character item name, a 60-character email, a UID or ARN with no spaces, and a German label. The item IDs refer to [persona-ui-input/references/value-display/catalogue.md](../../persona-ui-input/references/value-display/catalogue.md).
 
 13. **`truncate` that can't truncate (Change Requested).** `tw:truncate` on a flex or grid child with no `tw:min-w-0` on that child (or `minmax(0,1fr)` on the grid track). The text never truncates and the row grows, pushing the action buttons out of view. (DS-A2, DS-A15, DS-J4)
 14. **Truncated value with no way to read it (Nit; Change Requested for IDs, emails and names that differ only at the end).** A truncated user or API value with no tooltip, no `title`, and no detail view, so "Production Primary Link A" and "…Link B" look the same. Use the project's truncation-detection helper (such as a `useIsTruncated` composable) with the design system's tooltip, so the tooltip only appears when the text is truncated, or the text component's `truncate`/`lineClamp` props. (DS-A3, DS-A4, DS-A6)
@@ -44,7 +44,7 @@ When the diff migrates a UI library, nests text components, or sets icon props, 
 - Tailwind/Vue/TS **API version currency** unrelated to styling → `persona-structure`.
 - ARIA/roles/labels/contrast for screen readers → the a11y section.
 - Reactivity of `:class` bindings → `persona-vue-reactivity`.
-- A truncation done in JS (`.slice(0, n) + '…'`) splitting emoji or accents → `persona-text-input`. Null, `NaN`, or a wrong format inside the truncated text → `persona-value-display`.
+- A truncation done in JS (`.slice(0, n) + '…'`) splitting emoji or accents → `persona-ui-input` (text-input). Null, `NaN`, or a wrong format inside the truncated text → `persona-ui-input` (value-display).
 - Component/file naming → `persona-readability`.
 - **Test files** (`*.test.ts` / `*.spec.ts`): assertion validity, reachability, and whether a spec asserts on classes at all → `persona-tests` (vitest). You may note that a token a test asserts on has been renamed, but do not judge whether the assertion runs or is correct.
 

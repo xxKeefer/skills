@@ -94,8 +94,6 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-correctness` | Logic errors that give a wrong result or a crash, each with a counterexample |
 | `persona-decisions-log` | Conformance with the project's recorded design decisions |
 | `persona-failure-paths` | Races and stale async state, swallowed and misrouted errors, and session expiry, network loss, other tabs, and deploys during a task |
-| `persona-file-upload` | File pickers, drop zones, and imports |
-| `persona-form-behaviour` | Enter, Escape, and submit, input bounds, and stale hidden fields |
 | `persona-github-actions` | Workflow security and best practice |
 | `persona-integration-test` | Playwright and MSW integration tests |
 | `persona-production-protector` | Production blast radius: feature gates, defaults, one-way changes, rollback |
@@ -105,11 +103,9 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-structure` | Code quality, layering, and framework API currency: extraction, duplication, code smells, cross-layer coupling, and outdated APIs |
 | `persona-skills` | Agent-instruction correctness in skills, agents, and `CLAUDE.md` |
 | `persona-ui` | Accessibility, design tokens and reinvented components, i18n strings and keys, and UI copy: case against siblings and error messages that say how to recover |
+| `persona-ui-input` | Form, input, and display edge cases: Enter, Escape, and submit, input bounds, typed and pasted characters, values that are missing, zero, or huge, URL state and Back, and file uploads and imports |
 | `persona-tanstack` | Query keys, invalidation, and caching |
 | `persona-tests` | What should be tested, rated by risk, how tests are built in any language, and Vitest unit-test quality and flaky tests |
-| `persona-text-input` | What happens to the characters a user types or pastes |
-| `persona-url-state` | What refresh, a shared link, Back, and Forward do |
-| `persona-value-display` | Missing, zero, huge, and awkward values on screen |
 | `persona-vue-reactivity` | Computed, ref, and watch correctness, and composable call sites |
 
 ## Principles

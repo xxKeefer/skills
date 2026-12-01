@@ -1,8 +1,8 @@
-# persona-url-state diff signals
+# persona-ui-input: url-state diff signals
 
 One line per catalogue case this persona owns that can be seen in a diff. After applying your numbered rules, check every changed hunk against these lines. Report a match only when you can name the changed line, the input or steps that break it, and the wrong result; otherwise drop it. Lines marked `(rule N)` are already covered by that rule. The full case (cause, inputs, fix, sources) is in the linked catalogue under the same ID.
 
-## [persona-url-state catalogue](catalogue.md)
+## [persona-ui-input: url-state catalogue](catalogue.md)
 
 - NV-A1: `ref(1)`, `ref('')` or a Pinia store holding page, search, filter or active tab on a list page, with no `route.query` read or write → Derive from `route.query` through a typed query composable [default: nit] (rule 1)
 - NV-A2: `ref(route.query.x)` or `ref(route.params.x)` with no watcher, or `onMounted(() => { filters.value = route.query })` → `computed` get from `route.query`, set through `router.replace` [default: nit] (rule 2)

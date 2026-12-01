@@ -1,8 +1,8 @@
-# persona-form-behaviour diff signals
+# persona-ui-input: form-behaviour diff signals
 
 One line per catalogue case this persona owns that can be seen in a diff. After applying your numbered rules, check every changed hunk against these lines. Report a match only when you can name the changed line, the input or steps that break it, and the wrong result; otherwise drop it. Lines marked `(rule N)` are already covered by that rule. The full case (cause, inputs, fix, sources) is in the linked catalogue under the same ID.
 
-## [persona-form-behaviour catalogue](catalogue.md)
+## [persona-ui-input: form-behaviour catalogue](catalogue.md)
 
 - FM-A1: A `<form>` with no `@submit.prevent`, or search/filter inputs wrapped in `<form>` only for layout, so Enter reloads or submits → `<form @submit.prevent="onSubmit" novalidate>`, or `<div role="search">` [default: nit] (rule 4)
 - FM-A2: `<button @click>` with no `type` inside a form; a `Button.vue` not defaulting `type="button"`; Reka `*Trigger` `as-child` onto a native button → `type="button"` on every non-submit button [default: change-requested] (rule 3)
@@ -109,7 +109,7 @@ One line per catalogue case this persona owns that can be seen in a diff. After 
 - FM-O7: `:disabled="!meta.valid"` on the Order button with no check on the quote query state; payload reads `quote.value?.price` → Block submit until the quote matches current inputs [default: change-requested]
 - FM-O8: Permission or eligibility query used only in the last wizard step, or a 4xx on create as the only check → Check prerequisites and permission on wizard entry [default: change-requested]
 
-## [persona-text-input catalogue](../../persona-text-input/references/catalogue.md)
+## [persona-ui-input: text-input catalogue](../text-input/catalogue.md)
 
 - IN-A1: `@keydown.enter`, `@keyup.enter` or `e.key === 'Enter'` on a text input, textarea, tag input or combobox with no `isComposing` guard → Return early on `e.isComposing || e.keyCode === 229` [default: change-requested] (rule 2)
 - IN-A2: An Enter guard on `e.isComposing` alone with no `keyCode === 229` fallback, or a `composing` ref cleared inside `compositionend` → Check both; clear the ref on the next tick [default: change-requested] (rule 2)

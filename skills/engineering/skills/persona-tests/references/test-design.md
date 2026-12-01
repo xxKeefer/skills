@@ -35,7 +35,7 @@ A condition in a shared library function, or a suggested test that asserts a cal
 
 ## Out of section: do NOT report
 
-- **The defect itself** on a boundary, Enter key, Back press, awkward string or null → `persona-form-behaviour` / `persona-text-input` / `persona-url-state` / `persona-value-display`. You keep whether a test covers it. Both can fire on one field.
+- **The defect itself** on a boundary, Enter key, Back press, awkward string or null → `persona-ui-input` (form-behaviour, text-input, url-state, or value-display). You keep whether a test covers it. Both can fire on one field.
 - How a test is written: flakiness, waits, selectors, mocks, builders, `waitFor`, fake timers, vacuous asserts, isolation, naming → the test-quality and vitest sections (unit), `persona-integration-test` (Playwright+MSW), `persona-browser-e2e` (standalone browser E2E). You may say a condition is untested. Never critique how an existing test is built.
 - Whether the PR delivers each AC → `persona-ac-check`. You judge whether delivered behaviour is tested.
 - The feature-flag off path → `persona-production-protector` rule 5.

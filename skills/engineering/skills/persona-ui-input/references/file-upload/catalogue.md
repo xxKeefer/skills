@@ -1,4 +1,4 @@
-# persona-file-upload catalogue: file upload and CSV import
+# persona-ui-input: file-upload catalogue: file upload and CSV import
 
 Scope: file pickers, drop zones, uploads (documents, images, attachments), and CSV import in a Vue 3 and TypeScript single-page app (SPA) built on Reka UI, vue-router, TanStack Query, and vue-i18n.
 
@@ -147,7 +147,7 @@ Each item has a **Bug** (what the user sees), **Cause**, **Test** (files and ste
 - **Sources:** [TanStack Query: Invalidations from mutations](https://tanstack.com/query/latest/docs/framework/vue/guides/invalidations-from-mutations)
 
 ### UP-C4. Long, unusual or unicode filename breaks the file chip or the server
-- **Bug:** A 200-character name pushes "Remove" off the card. `报价单 (最终版).pdf`, a name with `:`, or a name starting with `.` or `-` is rejected or mangled by the server. Long text in general is DS-A1 and DS-A6 (persona-value-display), and filenames built from user text are IN-H4 (persona-text-input); this item covers the upload chip and the round trip.
+- **Bug:** A 200-character name pushes "Remove" off the card. `报价单 (最终版).pdf`, a name with `:`, or a name starting with `.` or `-` is rejected or mangled by the server. Long text in general is DS-A1 and DS-A6 (persona-ui-input, value-display), and filenames built from user text are IN-H4 (persona-ui-input, text-input); this item covers the upload chip and the round trip.
 - **Cause:** No truncation on the chip, and the server sanitises names differently from how the client displays them.
 - **Test:** A 255-byte name, emoji, RTL text, `a:b.pdf`, `-x.pdf`, `..pdf`.
 - **Spot:** A file chip with no `min-w-0 truncate`; the server's file list matched to the local `file.name`.
@@ -159,7 +159,7 @@ Each item has a **Bug** (what the user sees), **Cause**, **Test** (files and ste
 ## D. CSV import
 
 ### UP-D1. CSV import breaks on BOM, delimiter, CRLF, or blank lines
-- **Bug:** The first header reads `﻿name` and doesn't match "name". A European Excel export uses `;` and parses as one column. `\r` stays on the last field. A trailing blank line gives an "empty row" error. CSV export is covered by IN-H2 and IN-H3 (persona-text-input).
+- **Bug:** The first header reads `﻿name` and doesn't match "name". A European Excel export uses `;` and parses as one column. `\r` stays on the last field. A trailing blank line gives an "empty row" error. CSV export is covered by IN-H2 and IN-H3 (persona-ui-input, text-input).
 - **Cause:** A hand-written `split('\n').map(l => l.split(','))`.
 - **Test:** CSV UTF-8 from Excel (with BOM), de-DE Excel (`;`), Windows CRLF, a trailing newline, and quoted fields that hold commas and newlines.
 - **Spot:** `split('\n')`, `split(',')`, or a regex-based CSV parser in import code.

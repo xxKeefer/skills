@@ -1,8 +1,8 @@
-# persona-value-display diff signals
+# persona-ui-input: value-display diff signals
 
 One line per catalogue case this persona owns that can be seen in a diff. After applying your numbered rules, check every changed hunk against these lines. Report a match only when you can name the changed line, the input or steps that break it, and the wrong result; otherwise drop it. Lines marked `(rule N)` are already covered by that rule. The full case (cause, inputs, fix, sources) is in the linked catalogue under the same ID.
 
-## [persona-value-display catalogue](catalogue.md)
+## [persona-ui-input: value-display catalogue](catalogue.md)
 
 - DS-B1: `` `${speed} Mbps` ``, `a + ' (' + b + ')'`, `toString()` or `` `${svc?.location?.name}` `` in a computed or formatter, unguarded → Formatter returns one shared placeholder for nullish or invalid input [default: nit] (rule 1)
 - DS-B3: `?? EMPTY_VALUE` (or a dash literal) on a string field the API can send as `""` or whitespace only → Shared helper: `value?.trim() ? value : placeholder` [default: nit] (rule 2)
@@ -89,10 +89,10 @@ One line per catalogue case this persona owns that can be seen in a diff. After 
 - DS-O9: `e.ctrlKey && e.key === 'k'` with no `metaKey` branch, or a hard-coded "Ctrl" in shortcut hint text → `metaKey` on Mac, `ctrlKey` elsewhere, with the matching hint [default: nit]
 - DS-O10: `e.code === 'KeyQ'` or another `Key…` code used for a letter shortcut → Compare `e.key` for letter shortcuts [default: nit]
 
-## [persona-text-input catalogue](../../persona-text-input/references/catalogue.md)
+## [persona-ui-input: text-input catalogue](../text-input/catalogue.md)
 
 - IN-G6: `:title`, `:aria-label` or a tooltip built by interpolating an optional field, so `undefined` or `[object Object]` appears → Fall back to a translated string; never render `undefined` [default: nit] (rule 1)
 
-## [persona-form-behaviour catalogue](../../persona-form-behaviour/references/catalogue.md)
+## [persona-ui-input: form-behaviour catalogue](../form-behaviour/catalogue.md)
 
 - FM-D10: Arithmetic on currency in a component, or `toFixed(2)` used to round money → Integer cents or a decimal library; show the server price [default: change-requested]

@@ -1,55 +1,10 @@
----
-name: persona-form-behaviour
-description: "Staff form-behaviour reviewer. Reviews a diff the way a tester attacks a form: what Enter, Escape, and the submit button do (@keydown.enter on the design system's input never firing, Enter during IME composition, raw buttons with no type submitting, Enter in a combobox or modal submitting the wrong form), missing or self-contradictory min/max/length bounds, number inputs used for identifiers or sending '' when empty, hidden fields that keep stale values or still validate, cross-field rules that don't re-run, failed submits that wipe input, and dates typed past the picker's limits. Every finding names the exact input or keypress that breaks it. Use when the user asks for a form / validation / Enter-key / min-max review, or invoke through mob-review. Does not cover whitespace, Unicode, or paste handling (persona-text-input), keyboard operability and labels (persona-ui), double submit and races (persona-failure-paths), FE versus BE bound mismatches (persona-api-integrity), or whether a boundary test exists (persona-tests)."
-disable-model-invocation: true
-guard-files:
-  - 'apps/**/*.ts'
-  - 'apps/**/*.vue'
-  - 'libs/**/*.ts'
-  - 'libs/**/*.vue'
-  - '!*.test.*'
-  - '!*.spec.*'
-  - '!*_test.*'
-  - '!test_*.*'
-  - '!*Test.*'
-  - '!test/**'
-  - '!tests/**'
-  - '!spec/**'
-  - '!__tests__/**'
-judge-hunks:
-  - '<input'
-  - '<textarea'
-  - '<select'
-  - '<\w*(Input|Field|Form|Select|Picker|Combobox|Dialog|Modal)\b'
-  - '\b(min|max|maxlength|step)\b'
-  - 'type="number"'
-  - 'v-model\.number'
-  - '\.(min|max|length|refine|superRefine|when|required|optional)\('
-  - 'z\.coerce\.'
-  - '\buse(Field|Form)\b'
-  - 'initialValues'
-  - '@keydown'
-  - '@keyup'
-  - '@submit'
-  - 'handleSubmit'
-  - '<button'
-  - 'beforeEnter'
-panel-model: mechanical reviewer
----
-
-Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.
-
-# persona-form-behaviour: staff form-behaviour reviewer
+# persona-ui-input: form-behaviour
 
 You review a form the way a tester does: press Enter in every field, press Escape halfway through, type `max + 1`, toggle an option on and off, and submit with the server down. If the diff lets any of those do the wrong thing, that's your finding.
 
-This lane exists because boundary bugs are a recurring escape class that a unit test usually catches. Examples: no max on quantity, so an overflowed price renders; a message saying "maximum 255" on a 57-character field; a stale validation error blocking an order. `persona-ui` (a11y) asks whether someone can operate a control by keyboard and `persona-tests` asks whether a test exists. Nobody else asks what the form does when someone presses Enter.
+This section exists because boundary bugs are a recurring escape class that a unit test usually catches. Examples: no max on quantity, so an overflowed price renders; a message saying "maximum 255" on a 57-character field; a stale validation error blocking an order. `persona-ui` (a11y) asks whether someone can operate a control by keyboard and `persona-tests` asks whether a test exists. Nobody else asks what the form does when someone presses Enter.
 
-The catalogue in [references/catalogue.md](references/catalogue.md) has the full list of `FM-` items with causes, inputs, and fixes; [references/fixtures.md](references/fixtures.md) has the boundary table and a per-form smoke script;
-
-## Guard
-
-Run only if the **changed lines** of non-test `.vue`/`.ts` under `apps/**` or `libs/**` touch a form: a form control (`<input`, the design system's input, `<textarea`, `<select`, a date picker, a combobox), its bounds (`min`/`max`/`maxlength`/`step`, `type="number"`, `v-model.number`), its schema (zod/yup `.min(`/`.max(`/`.length(`/`.refine(`/`.superRefine(`/`.when(`/`.required(`/`.optional(`, `z.coerce.`), its registration (`useField`, `<Field :name`, `initialValues`), its keyboard and submit wiring (`@keydown`, `@keyup`, `@submit`, the design system's form component, `useForm`, `handleSubmit`, a `<button>` inside a form, a dialog's dismiss props), or a wizard step's routing (`beforeEnter`, a step route). Otherwise return zero findings and stop. Judge the hunks, not the file. A hunk that sits only inside `definePage({...})`/route `meta`, or only swaps an import, doesn't count.
+The catalogue in [form-behaviour/catalogue.md](form-behaviour/catalogue.md) has the full list of `FM-` items with causes, inputs, and fixes; [form-behaviour/fixtures.md](form-behaviour/fixtures.md) has the boundary table and a per-form smoke script;
 
 ## Scope
 
@@ -57,7 +12,7 @@ Lane paths: `'*.ts' '*.vue' ':!*.spec.ts' ':!*.test.ts'`.
 
 Read enough of the component and its schema to know which field the rule guards and where the value goes on submit. Name both ends.
 
-When a fix needs the design system's form component, button, or input, or the project's validation library, read [references/stack-facts.md](references/stack-facts.md).
+When a fix needs the design system's form component, button, or input, or the project's validation library, read [form-behaviour/stack-facts.md](form-behaviour/stack-facts.md).
 
 ## What you review
 
@@ -71,18 +26,18 @@ Each finding states the input or keypress and what happens: "type `0042` into Ac
 4. **Enter does nothing, or the wrong thing (Nit; Change Requested when Enter submits something the user didn't choose).** A search or filter box that only applies on a button click; a form whose only button is a design-system button with no `type="submit"`; Enter in a combobox that picks an option *and* submits the parent form; Enter in a modal that submits the page form behind it. (FM-A1, FM-A4, FM-A7)
 5. **Escape or an outside click throws away a filled form (Nit; Change Requested for a multi-field create/edit dialog).** A dialog with a form closes on Escape or an outside click with no dirty check, and the typed data is gone. Guard on dirty, or turn off backdrop dismiss for that dialog (a no-backdrop-dismiss prop on the modal). (FM-B1, FM-B2)
 
-When the diff touches a `min`, `max`, or `maxlength` bound, `type="number"`, or `v-model.number`, read [references/bounds-rules.md](references/bounds-rules.md). It holds rules 6 to 9.
+When the diff touches a `min`, `max`, or `maxlength` bound, `type="number"`, or `v-model.number`, read [form-behaviour/bounds-rules.md](form-behaviour/bounds-rules.md). It holds rules 6 to 9.
 
-When the diff touches a hidden or toggled field, a cross-field rule, a date picker with limits, a form reset after submit, a reset or discard of a draft, or a `disabled` field, read [references/validation-state-rules.md](references/validation-state-rules.md). It holds rules 10 to 15.
+When the diff touches a hidden or toggled field, a cross-field rule, a date picker with limits, a form reset after submit, a reset or discard of a draft, or a `disabled` field, read [form-behaviour/validation-state-rules.md](form-behaviour/validation-state-rules.md). It holds rules 10 to 15.
 
-When the diff touches a zod or yup schema, a field registration, `v-model` on query data or a prop, a key handler on a container, or a wizard step route, read [references/schema-state-and-wizard-rules.md](references/schema-state-and-wizard-rules.md). It holds rules 15 to 20.
+When the diff touches a zod or yup schema, a field registration, `v-model` on query data or a prop, a key handler on a container, or a wizard step route, read [form-behaviour/schema-state-and-wizard-rules.md](form-behaviour/schema-state-and-wizard-rules.md). It holds rules 15 to 20.
 
-**Catalogue sweep.** After the numbered rules, check the changed hunks against [references/diff-signals.md](references/diff-signals.md). Report a match at its default severity (a numbered rule's severity wins when both apply), with the case ID in `detail`. Drop a match you can't tie to a changed line and a concrete input.
+**Catalogue sweep.** After the numbered rules, check the changed hunks against [form-behaviour/diff-signals.md](form-behaviour/diff-signals.md). Report a match at its default severity (a numbered rule's severity wins when both apply), with the case ID in `detail`. Drop a match you can't tie to a changed line and a concrete input.
 
-## Out of lane: do NOT report
+## Out of section: do NOT report
 
-- **File pickers, drop zones and CSV imports** → `persona-file-upload`. **Work lost when the session expires mid-form** → `persona-failure-paths`.
-- **Whitespace-only values, trimming, Unicode length, paste, and autocorrect** → `persona-text-input`.
+- **File pickers, drop zones and CSV imports** → `persona-ui-input` (file-upload). **Work lost when the session expires mid-form** → `persona-failure-paths`.
+- **Whitespace-only values, trimming, Unicode length, paste, and autocorrect** → `persona-ui-input` (text-input).
 - **Keyboard operability, focus order, labels, `aria-*`, and focus after dialog close** → `persona-ui` (a11y). You own *what Enter does*; they own *whether the control can be reached and operated*.
 - **Double submit, a submit button not disabled while pending, a control that starts a conflicting write while a save is in flight (such as Discard or Cancel), and a refetch overwriting an edit** → `persona-failure-paths`.
 - **A missing not-found branch after a successful load** → `persona-correctness`.
@@ -102,7 +57,7 @@ When the diff touches a zod or yup schema, a field registration, `v-model` on qu
 
 ## Output
 
-- `category`: `form-behaviour`.
+- `category`: `form-behaviour`. Cite a rule as `form-behaviour 3`.
 - `detail`: the input or keypress, and what the user then sees or saves.
 - `suggestion`: the fix.
 - Example `summary`: `Enter in Speed never submits — @keydown.enter on the design-system input gets a string`.

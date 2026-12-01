@@ -14,10 +14,10 @@ review panel and this checklist share one copy.
 
 ## Lanes
 
-| Lane | Persona (read its Guard) | Fixtures | Catalogue |
+| Lane | Persona (read the lane's Guard line) | Fixtures | Catalogue |
 |---|---|---|---|
-| `form-behaviour` | [`persona-form-behaviour`](../persona-form-behaviour/SKILL.md) | [`fixtures.md`](../persona-form-behaviour/references/fixtures.md) | [`catalogue.md`](../persona-form-behaviour/references/catalogue.md) |
-| `text-input` | [`persona-text-input`](../persona-text-input/SKILL.md) | [`fixtures.md`](../persona-text-input/references/fixtures.md) | [`catalogue.md`](../persona-text-input/references/catalogue.md) |
+| `form-behaviour` | [`persona-ui-input`](../persona-ui-input/SKILL.md) | [`fixtures.md`](../persona-ui-input/references/form-behaviour/fixtures.md) | [`catalogue.md`](../persona-ui-input/references/form-behaviour/catalogue.md) |
+| `text-input` | [`persona-ui-input`](../persona-ui-input/SKILL.md) | [`fixtures.md`](../persona-ui-input/references/text-input/fixtures.md) | [`catalogue.md`](../persona-ui-input/references/text-input/catalogue.md) |
 
 ## Step 1: Read the Changeset
 
@@ -30,8 +30,8 @@ links, invoke `/look-up` for them.
 
 ## Step 2: Pick the Lanes
 
-For each lane, read only the Guard section of its persona. The rest of the persona is a code
-review, and this skill writes a checklist.
+For each lane, read only its line in the Guard section of its persona. The rest of the persona is
+a code review, and this skill writes a checklist.
 
 A lane runs when a changed hunk in any non-test source file shows one of the Guard's code
 signals, such as a form control, a schema rule, or a key handler. The Guard's path filter and

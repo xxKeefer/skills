@@ -134,9 +134,9 @@ For async-state:
 
 - Session expiry, other tabs, offline, retries, stale chunks → resilience. You keep races in one tab.
 - Failure routing, swallowed errors, floating promises → error-handling. An abort you recommend is still rethrown or ignored (error-handling 11).
-- A query param read once in setup, push versus replace → `persona-url-state`. You keep a route read after an `await`.
+- A query param read once in setup, push versus replace → `persona-ui-input` (url-state). You keep a route read after an `await`.
 - Query keys, invalidation, `staleTime`, `enabled`, optimistic updates → `persona-tanstack`. You keep what the screen shows while pending, after a failure, or after its context is gone.
-- Lost reactivity → `persona-vue-reactivity`. A stale control after a synchronous reset → `persona-form-behaviour`.
+- Lost reactivity → `persona-vue-reactivity`. A stale control after a synchronous reset → `persona-ui-input` (form-behaviour).
 - A missing not-found branch → `persona-correctness`. Cleanup leaks and truthiness bugs → `persona-structure`. A missing race test → `persona-tests` (test-design).
 - Anything on an unchanged line.
 

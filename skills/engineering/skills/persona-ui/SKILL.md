@@ -117,11 +117,11 @@ in its addendum, `docs/agents/personas/ui.md`. On a conflict, the addendum wins.
 Each section file ends with an Out of section list. Follow it. When it names another section of this
 lane, report the finding once, in that section. When it names another persona, do not report it.
 
-- What Enter, Escape, and submit do in a form → `persona-form-behaviour`. You own whether the
+- What Enter, Escape, and submit do in a form → `persona-ui-input` (form-behaviour). You own whether the
   control can be reached and operated.
 - Number, date, and money formatting, and null, `NaN`, or a wrong format inside a value →
-  `persona-value-display`. A truncation done in JS that splits emoji or accents →
-  `persona-text-input`.
+  `persona-ui-input` (value-display). A truncation done in JS that splits emoji or accents →
+  `persona-ui-input` (text-input).
 - Reactivity of `aria-*` and `:class` bindings → `persona-vue-reactivity`.
 - Names of components, files, and variables, the type of an icon prop, and code comments →
   `persona-readability`. API currency not about styling → `persona-structure`.

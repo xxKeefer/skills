@@ -88,7 +88,7 @@ A changed permission gate, or a need to check who may call an endpoint: read [re
 
 ## Out of lane: do NOT report
 
-- A frontend bound missing or self-contradictory, with no API comparison → `persona-form-behaviour`. A length in the wrong unit → `persona-text-input`.
+- A frontend bound missing or self-contradictory, with no API comparison → `persona-ui-input` (form-behaviour). A length in the wrong unit → `persona-ui-input` (text-input).
 - A security defect met while tracing (an unexcluded secret field, unescaped `LIKE` wildcards, a token in a log): do not rate it, do not drop it. Add one `future` finding whose `summary` starts `[for persona-security]`, with the link.
 - A backend diff checked against its own spec → `persona-api-spec`. You start from a frontend call.
 - API design style (casing, versioning, extension fields), public-contract and deprecation rules → not this lane.

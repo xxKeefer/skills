@@ -1,4 +1,4 @@
-# persona-form-behaviour catalogue: forms, keyboard and validation
+# persona-ui-input: form-behaviour catalogue: forms, keyboard and validation
 
 Scope: a Vue 3 and TypeScript single-page app (SPA) built on Reka UI primitives, vue-router, TanStack Query, and vue-i18n. Each item has an ID, a short name, and six parts:
 
@@ -65,7 +65,7 @@ Claims marked **[verify]** are uncertain or vary between browsers. Test them bef
 - **Spot**: A `<form>` with no `@submit.prevent`. Search or filter inputs wrapped in `<form>` purely for layout. Behaviour that changes when a second field is added or removed.
 - **Fix**: Always write `<form @submit.prevent="onSubmit" novalidate>`. If the wrapper is not a real form, use a `<div role="search">` or a `<search>` element instead of `<form>`.
 - **Src**: [HTML-IS](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission)
-- **In the design system**: Check whether the form component renders a native `<form @submit.prevent>`, so Enter in a field submits only if the form holds a submit button. `@keydown.enter` on a design-system input may never fire if the input re-emits `keydown` (see IN-A1 (persona-text-input)); use `@keyup.enter` or the form submit.
+- **In the design system**: Check whether the form component renders a native `<form @submit.prevent>`, so Enter in a field submits only if the form holds a submit button. `@keydown.enter` on a design-system input may never fire if the input re-emits `keydown` (see IN-A1 (persona-ui-input, text-input)); use `@keyup.enter` or the form submit.
 
 ### FM-A2. A `<button>` with no `type` inside a form submits it
 - **Bug**: Clicking "Add row", "Show password", "Clear", a stepper `+`, or a tab/accordion header inside a form submits the form. Pressing Enter in any text field "clicks" the first such button, so Enter adds a row instead of saving.
@@ -102,7 +102,7 @@ Claims marked **[verify]** are uncertain or vary between browsers. Test them bef
 
 ### FM-A6. Enter during IME composition submits half-composed text
 
-See IN-A1 (persona-text-input), IN-A2 (persona-text-input).
+See IN-A1 (persona-ui-input, text-input), IN-A2 (persona-ui-input, text-input).
 
 ### FM-A7. Enter inside a modal submits the parent page form instead of the modal action
 - **Bug**: A confirm dialog opened from within a form: Enter in the dialog's input submits the **outer** form, or does both.
@@ -430,7 +430,7 @@ Default test set for any numeric field with bounds `[min,max]` and step `s` [BVA
 
 ### FM-E2. Counting graphemes versus UTF-16 code units versus bytes
 
-See IN-C1 (persona-text-input).
+See IN-C1 (persona-ui-input, text-input).
 
 ### FM-E3. maxlength not enforced on programmatic or pasted input in custom components
 - **Bug**: Text set by script (autofill from a template, "duplicate", a paste handler that transforms the value) goes past the limit with no error.
@@ -450,23 +450,23 @@ See IN-C1 (persona-text-input).
 
 ### FM-E5. Whitespace-only passes "required"
 
-See IN-B1 (persona-text-input).
+See IN-B1 (persona-ui-input, text-input).
 
 ### FM-E6. Leading or trailing whitespace stored or compared
 
-See IN-B2 (persona-text-input).
+See IN-B2 (persona-ui-input, text-input).
 
 ### FM-E7. Case and Unicode-normalisation sensitivity
 
-See IN-C5 (persona-text-input), IN-C6 (persona-text-input).
+See IN-C5 (persona-ui-input, text-input), IN-C6 (persona-ui-input, text-input).
 
 ### FM-E8. Over-strict format validation (names, emails, phones)
 
-See IN-F2 (persona-text-input), IN-F4 (persona-text-input), IN-F6 (persona-text-input).
+See IN-F2 (persona-ui-input, text-input), IN-F4 (persona-ui-input, text-input), IN-F6 (persona-ui-input, text-input).
 
 ### FM-E9. Injection-looking input breaks rendering
 
-See IN-G1 (persona-text-input), DS-G1 (persona-value-display).
+See IN-G1 (persona-ui-input, text-input), DS-G1 (persona-ui-input, value-display).
 
 ---
 
@@ -591,7 +591,7 @@ See IN-G1 (persona-text-input), DS-G1 (persona-value-display).
 - **Cause**: The success toast fires on click or straight after `mutate()`, not in `onSuccess`. With optimistic updates, `onError` rolls the cache back but nothing tells the user.
 - **Test**: Make the API fail (500, 422) or hang, then submit. Watch the order of toasts and what the list shows afterwards.
 - **Spot**: `toast.success(...)` next to `mutate()` rather than inside `onSuccess`; `onMutate` optimistic writes with no user-facing message in `onError`.
-- **Fix**: `role="status"` live region. Show success only in `onSuccess`. With optimistic updates, roll back in `onError` and say so. Give enough time (WCAG 2.2.1) [WCAG-413](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html). See also DS-K3 (persona-value-display) for toast timing.
+- **Fix**: `role="status"` live region. Show success only in `onSuccess`. With optimistic updates, roll back in `onError` and say so. Give enough time (WCAG 2.2.1) [WCAG-413](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html). See also DS-K3 (persona-ui-input, value-display) for toast timing.
 - **Sources:** [WCAG-413](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html), [TanStack Query: Optimistic updates](https://tanstack.com/query/latest/docs/framework/vue/guides/optimistic-updates)
 
 ### FM-F17. Validating while the user edits a server-loaded value
@@ -785,7 +785,7 @@ See IN-G1 (persona-text-input), DS-G1 (persona-value-display).
 
 ### FM-I5. Select-all with filtered or paginated lists
 
-See NV-L2 (persona-url-state), NV-L1 (persona-url-state).
+See NV-L2 (persona-ui-input, url-state), NV-L1 (persona-ui-input, url-state).
 
 ### FM-I6. Indeterminate state wrong or not exposed
 - **Bug**: The parent checkbox shows checked when only some children are selected, or an indeterminate box is announced as "not checked". Clicking indeterminate does something surprising.
@@ -882,7 +882,7 @@ See NV-L2 (persona-url-state), NV-L1 (persona-url-state).
 
 ### FM-J9. Locale date format ambiguity
 
-See DS-E6 (persona-value-display).
+See DS-E6 (persona-ui-input, value-display).
 
 ### FM-J10. Time inputs: 12/24h, midnight and noon edge cases
 - **Bug**: `12:00 AM` stored as noon. `24:00` accepted. Seconds dropped. The end time 00:00 treated as start-of-day instead of end-of-day.
@@ -973,15 +973,15 @@ See DS-E6 (persona-value-display).
 
 ### FM-L1. Autofill does not update the model
 
-See IN-I2 (persona-text-input).
+See IN-I2 (persona-ui-input, text-input).
 
 ### FM-L2. Wrong or missing `autocomplete` tokens
 
-See IN-I1 (persona-text-input).
+See IN-I1 (persona-ui-input, text-input).
 
 ### FM-L3. Paste blocked or transformed
 
-See IN-D3 (persona-text-input).
+See IN-D3 (persona-ui-input, text-input).
 
 ---
 
@@ -997,7 +997,7 @@ See IN-D3 (persona-text-input).
 
 ### FM-M2. An optional field fails validation when left empty
 - **Bug**: An optional "Customer reference" or "Notification email" field shows "Invalid email" after the user types and then deletes, or on submit while empty.
-- **Cause**: The input emits `''`, but `.optional()` only allows `undefined`. So `z.string().email().optional()` rejects `''`. This differs from FM-F9 (required indicator mismatch) and IN-J7 (persona-text-input) (stale value).
+- **Cause**: The input emits `''`, but `.optional()` only allows `undefined`. So `z.string().email().optional()` rejects `''`. This differs from FM-F9 (required indicator mismatch) and IN-J7 (persona-ui-input, text-input) (stale value).
 - **Test**: For each optional field: leave it untouched, type then clear, and enter only spaces. Submit each time.
 - **Spot**: `.optional()` on string formats (`email`, `url`, `regex`, `min`) bound to text inputs, with no `.or(z.literal(''))` and no preprocess.
 - **Fix**: `z.union([z.literal(''), z.string().email()])`, or preprocess `''` to `undefined`. Send `null` or omit the field, as the API expects.
@@ -1057,7 +1057,7 @@ See IN-D3 (persona-text-input).
 
 ### FM-N2. Form bound straight to cached or prop objects: edits leak before Save, and Cancel doesn't revert
 - **Bug**: The user edits the service name in a drawer, then presses Cancel. The list behind it already shows the new name, or shows it after the next unrelated re-render, until a refetch. Dirty tracking says "no changes", because the original and current values are the same object.
-- **Cause**: `v-model="data.value.name"` on a TanStack query result, `reactive(query.data.value)`, or a child that mutates nested fields of an object prop. Vue's docs warn that a child mutating nested properties of an object prop "allows the child component to affect parent state in a way that isn't obvious". Whether other observers re-render at once depends on vue-query's reactivity wrapping **[verify]**. NV-M6 (persona-url-state) covers only sorting in place, and FM-H4 covers missed dirty state in general, not this cause.
+- **Cause**: `v-model="data.value.name"` on a TanStack query result, `reactive(query.data.value)`, or a child that mutates nested fields of an object prop. Vue's docs warn that a child mutating nested properties of an object prop "allows the child component to affect parent state in a way that isn't obvious". Whether other observers re-render at once depends on vue-query's reactivity wrapping **[verify]**. NV-M6 (persona-ui-input, url-state) covers only sorting in place, and FM-H4 covers missed dirty state in general, not this cause.
 - **Test**: Edit, press Cancel, and look at the list and at other components using the same query. Edit, then trigger a refetch, before and after saving.
 - **Spot**: `v-model` on `query.data.value.*` or on `props.item.*`; `reactive(props.x)`; `initialValues: data.value` without a clone.
 - **Fix**: Clone into form state (`structuredClone`, or a copy for vee-validate `initialValues`). Write back only through the mutation, then invalidate or `setQueryData` in `onSuccess`.
@@ -1072,7 +1072,7 @@ See IN-D3 (persona-text-input).
 - **Sources:** [Kaner et al.: Common Software Errors](https://web.archive.org/web/2015/http://www.testingeducation.org/BBST/testdesign/kaner_common_software_errors.pdf)
 
 ### FM-N4. "Today" captured once at module load goes stale in a long-lived tab
-- **Bug**: A tab left open overnight still treats yesterday as "today": the date picker allows a past start date, the "minimum term start" label is wrong, and the "Today" shortcut picks yesterday. This sits next to FM-J6 (wrong clock or zone) and DS-E8 (persona-value-display) (frozen relative time); the cause here is evaluating the date once at import or setup time.
+- **Bug**: A tab left open overnight still treats yesterday as "today": the date picker allows a past start date, the "minimum term start" label is wrong, and the "Today" shortcut picks yesterday. This sits next to FM-J6 (wrong clock or zone) and DS-E8 (persona-ui-input, value-display) (frozen relative time); the cause here is evaluating the date once at import or setup time.
 - **Cause**: `const today = today(getLocalTimeZone())` at module scope, or in `setup()` with nothing to refresh it.
 - **Test**: Open the page, move the system clock past midnight (or use a fake timer), and use the date pickers without reloading.
 - **Spot**: Module-level `new Date()`, `today()` or `now()` used as a `min` or a default.
@@ -1081,14 +1081,14 @@ See IN-D3 (persona-text-input).
 
 ### FM-N5. Async combobox options change under the highlight: Enter picks a different item
 - **Bug**: In a server-searched location or port picker, the user types "syd", arrows to the third result, and presses Enter just as the next response lands. The item selected is whatever is now third, not the one they saw.
-- **Cause**: The highlight is kept as an index while the options array is replaced. This differs from NV-I3 (persona-url-state), where stale results overwrite newer ones: here the results are fresh, but the highlight doesn't follow the item. Whether Reka Combobox keys its highlight by value or by index in this situation is **[verify]** against the installed version.
+- **Cause**: The highlight is kept as an index while the options array is replaced. This differs from NV-I3 (persona-ui-input, url-state), where stale results overwrite newer ones: here the results are fresh, but the highlight doesn't follow the item. Whether Reka Combobox keys its highlight by value or by index in this situation is **[verify]** against the installed version.
 - **Test**: Add 300 to 800 ms of latency with random jitter. Type, arrow down, and press Enter at the moment the list refreshes. Repeat with fast typing.
 - **Spot**: A custom highlight `ref<number>` reset or kept across `options` changes; options rebuilt with new object identities on every fetch.
 - **Fix**: Track the highlight by item key, and reset or re-find it when the options change. Ignore Enter while a response is in flight, or confirm the selection against the label shown.
 - **Sources:** [Kaner et al.: Common Software Errors](https://web.archive.org/web/2015/http://www.testingeducation.org/BBST/testdesign/kaner_common_software_errors.pdf)
 
 ### FM-N6. Late content shifts the layout just before a click, so the click hits a different button
-- **Bug**: A banner, price row or validation message appears above the action row as the user clicks. "Confirm" moves down, and the click lands on "Terminate service" or on a different row's action. DS-B10 (persona-value-display) covers the shift itself; this item covers the wrong action that results.
+- **Bug**: A banner, price row or validation message appears above the action row as the user clicks. "Confirm" moves down, and the click lands on "Terminate service" or on a different row's action. DS-B10 (persona-ui-input, value-display) covers the shift itself; this item covers the wrong action that results.
 - **Cause**: Async content inserted above interactive controls without reserved space.
 - **Test**: Throttle the network and click actions just as secondary queries (pricing, notices, feature flags) resolve. Look for destructive buttons next to slots that load content.
 - **Spot**: `v-if="data"` blocks rendered above action buttons with no skeleton of the same height; destructive and primary actions side by side.
@@ -1105,7 +1105,7 @@ See IN-D3 (persona-text-input).
 
 ### FM-N8. A parent widget's keydown handler swallows Space or another key inside an editable field
 - **Bug**: The user cannot type a space in a text field that sits inside a row, card, accordion or drag handle. Pressing Space toggles, expands or selects the parent instead.
-- **Cause**: The parent's `keydown` listener calls `preventDefault()` on Space or Enter for its own activation, and the event bubbles up from the nested input. This is close to FM-K9 (shortcut collisions) and IN-A6 (persona-text-input), but the trigger is plain typing inside a composite widget.
+- **Cause**: The parent's `keydown` listener calls `preventDefault()` on Space or Enter for its own activation, and the event bubbles up from the nested input. This is close to FM-K9 (shortcut collisions) and IN-A6 (persona-ui-input, text-input), but the trigger is plain typing inside a composite widget.
 - **Test**: In every editable field nested inside a clickable or draggable container, type a sentence with spaces, press Enter, and use the arrow keys.
 - **Spot**: `@keydown.space.prevent` or `@keydown.enter.prevent` on a container that holds inputs; a handler with no check for `event.target` being editable.
 - **Fix**: In the parent handler, return early when the target is an input, textarea, select or contenteditable, or stop propagation in the field. Don't nest editable fields inside elements with their own key handling where it can be avoided.
@@ -1116,7 +1116,7 @@ See IN-D3 (persona-text-input).
 - **Cause**: `Promise.all` rejects on the first failure and drops the results of the others, or the per-item results are never inspected.
 - **Test**: Mock one in N requests to fail (403, 409, 500) in a bulk action. Also try all failing and none failing.
 - **Spot**: `await Promise.all(ids.map(mutateAsync))` with one toast; no per-item result handling.
-- **Fix**: Use `Promise.allSettled`, then show a summary ("8 updated, 2 failed: …") that keeps the failed items selected for retry, and invalidate the list either way. One summary toast, not one per item (see DS-K2 (persona-value-display)).
+- **Fix**: Use `Promise.allSettled`, then show a summary ("8 updated, 2 failed: …") that keeps the failed items selected for retry, and invalidate the list either way. One summary toast, not one per item (see DS-K2 (persona-ui-input, value-display)).
 - **Sources:** [MDN: Promise.allSettled()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled), [Kaner et al.: Common Software Errors](https://web.archive.org/web/2015/http://www.testingeducation.org/BBST/testdesign/kaner_common_software_errors.pdf)
 
 ---
@@ -1124,7 +1124,7 @@ See IN-D3 (persona-text-input).
 ## O. Wizard and stepper flows
 
 ### FM-O1. Later steps reachable by URL with earlier steps incomplete
-- **Bug**: Opening `/order/port/step-4` directly shows a review with empty data, or submits an incomplete order. NV-B6 (persona-url-state) is the opposite problem: a wizard on one URL.
+- **Bug**: Opening `/order/port/step-4` directly shows a review with empty data, or submits an incomplete order. NV-B6 (persona-ui-input, url-state) is the opposite problem: a wizard on one URL.
 - **Cause**: Each step is its own route with no guard that checks the earlier steps are complete.
 - **Test**: Copy the URL of a late step, open it in a new tab or after a reload, and try to continue and submit. Also try the URL of a step that a condition should skip.
 - **Spot**: Step routes with no `beforeEnter` or `beforeEach` check; a review step that reads store values without checking they exist.
@@ -1148,7 +1148,7 @@ See IN-D3 (persona-text-input).
 - **Sources:** [W3C WAI: Multi-page forms](https://www.w3.org/WAI/tutorials/forms/multi-page/)
 
 ### FM-O4. Step change not reflected in the title or heading
-- **Bug**: After Next on the same route, the page title and heading don't change, and screen reader users don't learn that the step changed. NV-E5 (persona-url-state) covers route navigation.
+- **Bug**: After Next on the same route, the page title and heading don't change, and screen reader users don't learn that the step changed. NV-E5 (persona-ui-input, url-state) covers route navigation.
 - **Cause**: The step changes inside one component, so the router's title and focus handling never runs.
 - **Test**: Step through the wizard with a screen reader on; check the tab title at each step.
 - **Spot**: A `currentStep` ref with no `document.title` update and no focus move.
@@ -1156,11 +1156,11 @@ See IN-D3 (persona-text-input).
 - **Sources:** [W3C WAI: Multi-page forms](https://www.w3.org/WAI/tutorials/forms/multi-page/)
 
 ### FM-O5. The order summary or price is a one-time copy and goes stale after an earlier answer changes
-- **Bug**: The user goes back from Review to change the speed or term. The review or summary panel still shows the old monthly price, or the line items update but the total doesn't. This differs from DS-C5 (persona-value-display) (counts disagree): this is derived money or configuration that was copied, not computed.
+- **Bug**: The user goes back from Review to change the speed or term. The review or summary panel still shows the old monthly price, or the line items update but the total doesn't. This differs from DS-C5 (persona-ui-input, value-display) (counts disagree): this is derived money or configuration that was copied, not computed.
 - **Cause**: `const total = ref(calc(props.config))` or `ref(props.price)`. Vue's docs say a ref initialised from a prop "is disconnected from future prop updates". Or the summary is written to a store on entering the step and never recomputed. Or the price query key leaves out an input the price depends on.
 - **Test**: In a wizard, go to Review, go back, change each price-affecting input, and return. Compare the summary, the line items, the API quote, and the submitted payload.
 - **Spot**: `ref(props.x)` or `ref(compute(...))` where `computed` was intended; summaries in store state written on step enter; a price `queryKey` missing one of the inputs the price depends on.
-- **Fix**: Use `computed` from a single source of truth. Put every variable the price depends on in the query key, build the review from current state, and block submit while the quote is stale (compare NV-I4 (persona-url-state) and FM-O7).
+- **Fix**: Use `computed` from a single source of truth. Put every variable the price depends on in the query key, build the review from current state, and block submit while the quote is stale (compare NV-I4 (persona-ui-input, url-state) and FM-O7).
 - **Sources:** [Vue docs: Props, one-way data flow](https://vuejs.org/guide/components/props.html), [Kaner et al.: Common Software Errors](https://web.archive.org/web/2015/http://www.testingeducation.org/BBST/testdesign/kaner_common_software_errors.pdf), [TanStack Query: Query keys](https://tanstack.com/query/latest/docs/framework/vue/guides/query-keys)
 
 ### FM-O6. "Change" on the review page forces the whole flow again
@@ -1184,5 +1184,5 @@ See IN-D3 (persona-text-input).
 - **Cause**: Eligibility and permission are checked only by the final create call or the last step's query.
 - **Test**: Use an account missing each prerequisite (no billing market, read-only role, no contract, suspended account) and start each order flow.
 - **Spot**: Permission or eligibility queries used only in the last step's component; a server 4xx on order create as the only check.
-- **Fix**: Check prerequisites and permission on wizard entry, and show the blocker before step 1 with a link to fix it. Map a 403 to "you don't have permission to …" and don't offer to sign in again, because that won't help (see RS-A4 (persona-failure-paths) and NV-Q1 (persona-url-state)).
+- **Fix**: Check prerequisites and permission on wizard entry, and show the blocker before step 1 with a link to fix it. Map a 403 to "you don't have permission to …" and don't offer to sign in again, because that won't help (see RS-A4 (persona-failure-paths) and NV-Q1 (persona-ui-input, url-state)).
 - **Sources:** [Kaner et al.: Common Software Errors](https://web.archive.org/web/2015/http://www.testingeducation.org/BBST/testdesign/kaner_common_software_errors.pdf), [MDN: 403 Forbidden](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403)

@@ -110,7 +110,7 @@ def main(files_path, patch_path):
     with open(patch_path) as f:
         patch = f.read()
     hunks = hunk_lines(patch)
-    for path in sorted(glob.glob(os.path.join(SKILLS, "persona-*", "SKILL.md"))):
+    for path in sorted(glob.glob(os.path.join(SKILLS, "persona-*", "SKILL.md")), key=os.path.dirname):
         lane = os.path.basename(os.path.dirname(path))[len("persona-"):]
         with open(path) as f:
             print(lane_line(lane, frontmatter(f.read()), files, hunks))

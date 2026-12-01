@@ -2,11 +2,11 @@
 
 One line per catalogue case the a11y section owns that can be seen in a diff. After applying your numbered rules, check every changed hunk against these lines. Report a match only when you can name the changed line, the input or steps that break it, and the wrong result; otherwise drop it. Lines marked `(rule N)` are already covered by that rule. The full case (cause, inputs, fix, sources) is in the linked catalogue under the same ID.
 
-## [persona-text-input catalogue](../../persona-text-input/references/catalogue.md)
+## [persona-ui-input: text-input catalogue](../../persona-ui-input/references/text-input/catalogue.md)
 
 - IN-J13: An input with a `placeholder` and no `<label>` or `aria-label` → Add a visible label; keep the placeholder as a format hint [default: nit] (rule 4)
 
-## [persona-form-behaviour catalogue](../../persona-form-behaviour/references/catalogue.md)
+## [persona-ui-input: form-behaviour catalogue](../../persona-ui-input/references/form-behaviour/catalogue.md)
 
 - FM-A12: `<div @click>` or `<li @click>` used as a checkbox, radio or toggle; reimplemented radio cards with no key handling → Reka `Checkbox`/`RadioGroup`/`Switch` or native inputs [default: change-requested] (rule 1)
 - FM-F4: `onSubmit` returns early on invalid with no `focus()` or `scrollIntoView` on the first error or summary → Focus the error summary or first invalid field [default: nit]
@@ -20,12 +20,12 @@ One line per catalogue case the a11y section owns that can be seen in a diff. Af
 - FM-K8: `<label>` with no `for`, a duplicated hard-coded `id`, or a placeholder used as the label → Use the design system's form-field component or `useId()` ids, with a visible label [default: nit] (rule 4)
 - FM-O4: A `currentStep` ref change with no `document.title` update and no focus move to the step heading → Update the title and h1; move focus to the heading [default: nit]
 
-## [persona-url-state catalogue](../../persona-url-state/references/catalogue.md)
+## [persona-ui-input: url-state catalogue](../../persona-ui-input/references/url-state/catalogue.md)
 
 - NV-F1: `@click="router.push(...)"` or `@click="goTo(row)"` on a table row, `<div>` or `<button>` that navigates → `<RouterLink>`, or `custom` slot rendering a real `<a>` [default: nit] (rule 2)
 - NV-F2: `@click.prevent` plus `router.push` on an `<a :href>`, with no check of modifier keys → Use RouterLink `navigate`, or skip on modifier keys [default: nit]
 
-## [persona-value-display catalogue](../../persona-value-display/references/catalogue.md)
+## [persona-ui-input: value-display catalogue](../../persona-ui-input/references/value-display/catalogue.md)
 
 - DS-H10: Row actions or copy button revealed by `opacity-0 group-hover:opacity-100` with no `group-focus-within:` reveal → Also reveal on `focus-within`; gate hover with `@media (hover: hover)` [default: nit]
 - DS-I5: Status shown only as a coloured dot or badge with no text and no `sr-only` label → Add a text label or `sr-only` text [default: nit] (rule 10)
@@ -40,6 +40,6 @@ One line per catalogue case the a11y section owns that can be seen in a diff. Af
 - DS-O6: `focus:ring` with `outline-none` and no outline fallback, or selected or checked state shown only by `bg-*` → Transparent `outline` fallback; borders or icons for state [default: nit]
 - DS-O8: `transition-*` or `animate-*` with no `motion-safe:`, `scrollIntoView({ behavior: 'smooth' })`, or chart animation left on → `motion-safe:` variants and a `matchMedia` change listener [default: nit]
 
-## [persona-file-upload catalogue](../../persona-file-upload/references/catalogue.md)
+## [persona-ui-input: file-upload catalogue](../../persona-ui-input/references/file-upload/catalogue.md)
 
 - UP-B6: `<input type=file class="hidden">` (or `display:none`) opened by `@click="input.click()"` on a `<div>` or `<span>` → Visually hidden focusable input, or a real `<button>` trigger [default: change-requested] (rule 1)

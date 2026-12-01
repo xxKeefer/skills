@@ -1,8 +1,8 @@
-# persona-file-upload diff signals
+# persona-ui-input: file-upload diff signals
 
 One line per catalogue case this persona owns that can be seen in a diff. After applying your numbered rules, check every changed hunk against these lines. Report a match only when you can name the changed line, the input or steps that break it, and the wrong result; otherwise drop it. Lines marked `(rule N)` are already covered by that rule. The full case (cause, inputs, fix, sources) is in the linked catalogue under the same ID.
 
-## [persona-file-upload catalogue](catalogue.md)
+## [persona-ui-input: file-upload catalogue](catalogue.md)
 
 - UP-A1: `z.instanceof(File).refine(f => f.size <= MAX)` or a size check with no `file.size === 0` lower bound → Reject `size === 0` with "The selected file is empty" [default: change-requested] (rule 2)
 - UP-A2: Size limit as magic numbers in two places, help text and code limits disagreeing, or a 413 handler calling `response.json()` → One shared byte constant, client pre-check, tolerate non-JSON bodies [default: nit] (rule 2)

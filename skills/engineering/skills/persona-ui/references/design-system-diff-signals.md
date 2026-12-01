@@ -2,11 +2,11 @@
 
 One line per catalogue case the design-system section owns that can be seen in a diff. After applying your numbered rules, check every changed hunk against these lines. Report a match only when you can name the changed line, the input or steps that break it, and the wrong result; otherwise drop it. Lines marked `(rule N)` are already covered by that rule. The full case (cause, inputs, fix, sources) is in the linked catalogue under the same ID.
 
-## [persona-text-input catalogue](../../persona-text-input/references/catalogue.md)
+## [persona-ui-input: text-input catalogue](../../persona-ui-input/references/text-input/catalogue.md)
 
 - IN-C11: Fixed-height rows, avatar labels or chips showing user text with no `overflow: hidden` → Clip user-text containers with `overflow: hidden` [default: nit]
 
-## [persona-value-display catalogue](../../persona-value-display/references/catalogue.md)
+## [persona-ui-input: value-display catalogue](../../persona-ui-input/references/value-display/catalogue.md)
 
 - DS-A1: New `{{ name }}`, `{{ email }}`, `{{ url }}` or UID in a fixed-width, grid or flex child with no `break-words`, `break-all` or `truncate` → `break-words` for prose, `break-all` for IDs, or `truncate` with tooltip [default: nit] (rule 15)
 - DS-A2: `truncate` inside a flex child or `flex-1` with no `min-w-0` on each flex ancestor; grid `1fr` instead of `minmax(0,1fr)` → Add `min-w-0` up the chain, `shrink-0` on icons and buttons [default: nit] (rule 13)

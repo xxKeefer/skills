@@ -2,11 +2,11 @@
 
 One line per catalogue case the i18n section owns that can be seen in a diff. After applying your numbered rules, check every changed hunk against these lines. Report a match only when you can name the changed line, the input or steps that break it, and the wrong result; otherwise drop it. Lines marked `(rule N)` are already covered by that rule. The full case (cause, inputs, fix, sources) is in the linked catalogue under the same ID.
 
-## [persona-text-input catalogue](../../persona-text-input/references/catalogue.md)
+## [persona-ui-input: text-input catalogue](../../persona-ui-input/references/text-input/catalogue.md)
 
 - IN-G3: `t()` with a template-literal or concatenated key, `v-html` with `t()`, or `escapeParameter` unset where `v-html` is used → Pass user text as a named parameter; use `<i18n-t>` slots [default: change-requested] (rule 4)
 
-## [persona-value-display catalogue](../../persona-value-display/references/catalogue.md)
+## [persona-ui-input: value-display catalogue](../../persona-ui-input/references/value-display/catalogue.md)
 
 - DS-C1: `'s'` concatenation, `n > 1 ?`, `n === 1 ?` around `t()`, or `(s)` in a count string → vue-i18n plural message called as `t(key, n)` [default: nit]
 - DS-C2: New locale added without `pluralRules`, or plural rules not built on `Intl.PluralRules` → `pluralRules` per locale via `new Intl.PluralRules(locale).select(n)` [default: nit]

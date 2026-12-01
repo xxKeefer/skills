@@ -1,8 +1,8 @@
-# persona-text-input diff signals
+# persona-ui-input: text-input diff signals
 
 One line per catalogue case this persona owns that can be seen in a diff. After applying your numbered rules, check every changed hunk against these lines. Report a match only when you can name the changed line, the input or steps that break it, and the wrong result; otherwise drop it. Lines marked `(rule N)` are already covered by that rule. The full case (cause, inputs, fix, sources) is in the linked catalogue under the same ID.
 
-## [persona-text-input catalogue](catalogue.md)
+## [persona-ui-input: text-input catalogue](catalogue.md)
 
 - IN-A3: `@input` assigning `$event.target.value`, or `watch(search)` feeding a query key with no debounce or composition guard; `ComboboxInput` driving a remote query → Native `v-model`, or emit on `compositionend`; debounce the key [default: nit] (rule 9)
 - IN-A4: Submit handler bound to `mousedown` or `pointerdown` that reads `form.value.x` synchronously → Submit on `click` or `submit`, not `mousedown` [default: change-requested] (rule 9)
@@ -56,7 +56,7 @@ One line per catalogue case this persona owns that can be seen in a diff. After 
 - IN-K6: A MAC regex allowing only `:` as separator, or a CIDR schema reused on a field labelled "IP address" → Accept common MAC notations; use a host IP schema [default: change-requested] (rule 14)
 - IN-K7: `:href="profile.website"` with no normalisation, or a URL schema accepting bare hostnames with nothing adding `https://` → Normalise with `new URL()` on save; store the absolute URL [default: change-requested] (rule 15)
 
-## [persona-url-state catalogue](../../persona-url-state/references/catalogue.md)
+## [persona-ui-input: url-state catalogue](../url-state/catalogue.md)
 
 - NV-D6: `` router.push(`/x/${name}`) `` with a user-entered name or slug built into a path by concatenation → Named route with params, or `encodeURIComponent` [default: nit] (rule 7)
 - NV-H7: Template-literal URLs, `encodeURIComponent` inside `router.push({ query })`, `decodeURIComponent(route.query.q)`, or hand-parsed `window.location.search` → Pass raw values in `query`; let the router encode [default: change-requested] (rule 7)
@@ -65,7 +65,7 @@ One line per catalogue case this persona owns that can be seen in a diff. After 
 - NV-I8: `toLowerCase().includes(term)` over place or company names with no `normalize('NFD')` or `Intl.Collator` → Strip diacritics on both sides, or collator with `sensitivity: 'base'` [default: nit] (rule 4)
 - NV-I9: `new RegExp(term, 'i')` with the user's search term, for filtering or highlighting → Escape the term, or use `includes` [default: change-requested] (rule 7)
 
-## [persona-value-display catalogue](../../persona-value-display/references/catalogue.md)
+## [persona-ui-input: value-display catalogue](../value-display/catalogue.md)
 
 - DS-A7: `.slice(0, n)`, `.substring(`, `.substr(` or `.length >` on user-facing names or in a `maxlength` counter → Count and cut graphemes with `Intl.Segmenter`, or truncate in CSS [default: nit] (rule 6)
 - DS-A8: Hand-rolled `truncate(str, n)` helper appending `...` unconditionally, or on `>=` instead of `>` → One shared helper: `str.length > n`, append `…` (U+2026) [default: nit]
