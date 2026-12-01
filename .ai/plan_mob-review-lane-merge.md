@@ -173,7 +173,7 @@ Design note (the seam between `/mob-review` and the personas):
 
 Each merge step makes `persona-<new>` with the six sections in order. Each old lane becomes a section under What you review, with its rule numbers kept behind its old lane name. A section that only some diffs need moves to `references/<old lane>.md`, with one line that says which hunks load it. The new frontmatter is the union of the old guards. The step deletes the old folders, and changes every reference to them in `skills/`, `docs/`, `README.md`, and `CLAUDE.md` files, `PANEL.md` Known overlaps, `BRIEF-EXTRAS.md`, and the calibration backlog format. Each step runs the C10 and C11 checks for its lanes.
 
-- [ ] **3.1. Merge comments, naming, and typing into persona-readability.** Seam: `persona-readability/SKILL.md`. Conditions: C10, C11.
+- [x] **3.1. Merge comments, naming, and typing into persona-readability.** Seam: `persona-readability/SKILL.md`. Conditions: C10, C11.
   - Done: `persona-readability` exists, the three old folders are gone, and C10 and C11 pass for them.
 - [ ] **3.2. Merge code-quality, architecture, and best-practice into persona-structure.** Seam: `persona-structure/SKILL.md`. Conditions: C10, C11.
   - `/update-personas` names `persona-best-practice` for its version check. Point it at the new reference file.
@@ -273,5 +273,7 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 - 2026-12-02: step 1.2 done. The stats cancel no merge and no deletion. Context lists the test and the result for each merge group. Async-state is the nearest case, so step 3.3 keeps its rules in the `SKILL.md` body.
 - 2026-12-02: step 2.1 done. `panel.py` prints the size line, and its 9 C8 tests pass. On the branch diff vs `main` before this step, it prints `size: 505 changed lines, over limit`. `mob-review` Step 1 runs it, and writes a Split line and a Concerns line when the size is over the limit. `REPORT.md` puts them in the run `meta`. `persona-pr-size` is gone, and each pointer to it names the Step 1 `size:` line. Its Test weight rule moved to `persona-test-quality` as rule 7.
 - 2026-12-02: step 2.2 done. Each of the 37 personas has `guard-files`, `judge-hunks`, and `panel-model` in its frontmatter. `panel.py` prints a launch, judge, or skip line for each lane, then the size line. Its 29 tests pass, with the C4 to C7 and C10 checks. `PANEL.md` has no Guard column and no Model list. On this branch's diff vs `main`, it launches 6 lanes, judges 3 (ac-check, api-spec, decisions-log), and skips 28. `mob-review` Steps 1 to 3, `BRIEF-EXTRAS.md`, `CALIBRATION.md`, `update-personas`, the engineering `CLAUDE.md`, and the utility `models.md` section now name the frontmatter.
+
+- 2026-12-02: step 3.1 done. `persona-readability` holds comments as a section in `SKILL.md` (6.8 KB), and naming and typing in `references/naming.md` and `references/typing.md`, with each rule number kept. The old three folders are gone, and each pointer to them names `persona-readability`. `RealRepo` has a `MERGED` map: each later merge step adds one line, and gets the C11 check and the 10 KB check for its lane. A new C10 test checks that each `persona-<name>` in a markdown file names a folder. `panel.spec.py` passes 31 tests.
 
 - Decision log: decisions_mob-review-lane-merge.tsv
