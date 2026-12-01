@@ -1,4 +1,4 @@
-# persona-code-quality: hand-rolled smell table
+# persona-structure: code-quality, hand-rolled smell table
 
 | Hand-rolled smell | Replace with | Lib |
 |---|---|---|

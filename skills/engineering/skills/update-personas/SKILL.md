@@ -1,14 +1,14 @@
 ---
 name: update-personas
 description: >
-  Refresh the persona-* reviewers: check persona-best-practice against the installed versions, and
+  Refresh the persona-* reviewers: check the best-practice references of persona-structure against the installed versions, and
   lint the other personas. Use when the user says "update personas" or the personas are stale, or
   after a big dependency bump.
 ---
 
 # update-personas: keep the review panel accurate
 
-Personas rot in two ways: **version rot** (`persona-best-practice` recommends an API that is now legacy, or flags one that is now the default) and **structural drift**: a broken output contract, a lane that overlaps another, a guard that no longer matches its frontmatter.
+Personas rot in two ways: **version rot** (the best-practice section of `persona-structure` recommends an API that is now legacy, or flags one that is now the default) and **structural drift**: a broken output contract, a lane that overlaps another, a guard that no longer matches its frontmatter.
 
 Edit the personas in the marketplace checkout, under `skills/engineering/skills/`. When the domain loads from a directory source, `${CLAUDE_SKILL_DIR}/..` is that folder. If `${CLAUDE_SKILL_DIR}` sits under `~/.claude/plugins/cache`, it is an installed copy that an update overwrites: ask for the checkout path. Stop and ask if the checkout has uncommitted work. Below, `$SKILL_DIR/..` means that folder, and the panel that spawns the personas is `$SKILL_DIR/../mob-review/SKILL.md`.
 
@@ -30,7 +30,7 @@ Read the argument:
 - Every rule must be checkable against a changed line in a diff. If you can't say what the reviewer greps for, don't add it.
 - When a persona's `description` or existence changes, update the matching row in `mob-review/PANEL.md` in the same pass. When its guard changes, update its `guard-files` and `judge-hunks` frontmatter in the same pass.
 
-## Part A: `persona-best-practice` version refresh
+## Part A: `persona-structure` best-practice version refresh
 
 The persona's whole premise is "you're on a modern version, use the modern API." That premise needs both numbers: what's **installed** and what's **current**.
 
@@ -57,7 +57,7 @@ For what *changed* between installed and latest, use the library's release notes
 
 ### A3. Reconcile each `references/*.md`
 
-Files: the version references in `persona-best-practice/references/`, whose title says "written against" a version (currently `vue.md`, `vue-router.md`, `typescript.md`, `pinia.md`, `tanstack-query.md`, `node.md`). The other files in that folder hold rules moved out of `SKILL.md`, and A4 checks them. For each version reference, compare its header version against A1 and fix these classes of drift:
+Files: the version references in `persona-structure/references/`, whose title says "written against" a version (currently `vue.md`, `vue-router.md`, `typescript.md`, `pinia.md`, `tanstack-query.md`, `node.md`). The other files in that folder hold the best-practice rules that `best-practice.md` links, which A4 checks, and the code-quality and architecture rules, which Part A skips. For each version reference, compare its header version against A1 and fix these classes of drift:
 
 | Drift | Fix |
 |---|---|
@@ -68,9 +68,9 @@ Files: the version references in `persona-best-practice/references/`, whose titl
 | A rule guards against something the installed version made impossible | Propose removal (needs user OK) |
 | Latest upstream is a major ahead of installed | Do **not** write the new major's API in as a rule. Add it under a `## Not yet — installed is vN` note so the next bump has a checklist |
 
-### A4. Sync `SKILL.md` to the references
+### A4. Sync `best-practice.md` to the version references
 
-The persona's opening line lists installed versions inline (`Vue 3.5.17, TS 6.0.2, …`): update it. Then check every bullet under "What you review", and in each rule file that it links, still has a backing section in a version reference, and that severities match. The SKILL.md is the index; the references are the detail. They must not disagree.
+The opening line of `persona-structure/references/best-practice.md` lists installed versions inline (`Vue 3.5.17, TS 6.0.2, …`): update it. Then check every bullet under "What you review", and in each rule file that it links, still has a backing section in a version reference, and that severities match. `best-practice.md` is the index; the version references are the detail. They must not disagree.
 
 ### A5. Report
 

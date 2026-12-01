@@ -1,6 +1,6 @@
 ---
 name: persona-async-state
-description: "Staff async-state reviewer for Vue and TypeScript front ends. Reviews a diff for races and stale state around asynchronous work: out-of-order responses overwriting newer input, a request still in flight writing into state that was reset (logout, account or company switch, revert), a reactive route param or ref re-read after an await, controls left enabled while a conflicting write is pending, initialData that makes a pending query look loaded, and UI that keeps showing (or submitting) the last good data after a failure. Use when the user asks for an async / race-condition / stale-state review, or invoke via mob-review. Does not cover query keys, invalidation, staleTime or optimistic-update mechanics (persona-tanstack), watch-vs-computed and lost reactivity (persona-vue-reactivity), failure routing to Sentry or a toast (persona-error-handling), or timer/listener cleanup (persona-code-quality)."
+description: "Staff async-state reviewer for Vue and TypeScript front ends. Reviews a diff for races and stale state around asynchronous work: out-of-order responses overwriting newer input, a request still in flight writing into state that was reset (logout, account or company switch, revert), a reactive route param or ref re-read after an await, controls left enabled while a conflicting write is pending, initialData that makes a pending query look loaded, and UI that keeps showing (or submitting) the last good data after a failure. Use when the user asks for an async / race-condition / stale-state review, or invoke via mob-review. Does not cover query keys, invalidation, staleTime or optimistic-update mechanics (persona-tanstack), watch-vs-computed and lost reactivity (persona-vue-reactivity), failure routing to Sentry or a toast (persona-error-handling), or timer/listener cleanup (persona-structure)."
 disable-model-invocation: true
 guard-files:
   - '*.ts'
@@ -83,8 +83,8 @@ When the diff touches `initialData`, `placeholderData`, `isError`, `isLoading`, 
 - **Whether a failure reaches Sentry or a toast, swallowed errors, floating promises, reported `CanceledError`** → `persona-error-handling`. An aborted request you recommend must still be rethrown or ignored per their rule 11.
 - **A form control value left stale after a synchronous reset, with no request in flight** → `persona-form-behaviour`. Rule 6 does not report it.
 - **A missing not-found branch after a successful load** → `persona-correctness`.
-- **Timers, listeners, observers left running after unmount** → `persona-code-quality`.
-- **Null/undefined and `0`/`''` truthiness bugs** → `persona-code-quality`.
+- **Timers, listeners, observers left running after unmount** → `persona-structure`.
+- **Null/undefined and `0`/`''` truthiness bugs** → `persona-structure`.
 - **Whether the race has a test** → `persona-test-design` (how an existing race test is written → `persona-vitest` / `persona-integration-test`).
 - Anything on an unchanged line.
 

@@ -87,8 +87,8 @@ Exceptions:
   `persona-vitest` (unit), `persona-integration-test` (Playwright and MSW), and
   `persona-browser-e2e` (a standalone browser E2E suite).
 - Which conditions *should* be tested, and at which level → `persona-test-design`.
-- Quality of the source under test → `persona-code-quality`. Module boundaries and coupling in the
-  source → `persona-architecture`.
+- Quality of the source under test → `persona-structure`. Module boundaries and coupling in the
+  source → `persona-structure`.
 - Names of tests and test files → `persona-readability`.
 
 ## Severity

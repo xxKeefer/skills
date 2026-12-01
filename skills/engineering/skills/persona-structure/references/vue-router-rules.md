@@ -1,4 +1,4 @@
-# persona-best-practice: Vue Router 5 rules
+# persona-structure: best-practice, Vue Router 5 rules
 
 **Vue Router 5**
 - New pages should be file-based (`vue-router/vite`, `src/pages/`, `[param].vue`). Flag manual route registration for a new page. Prefer typed route helpers over stringly-typed `push('/path')` where typed navigation exists.

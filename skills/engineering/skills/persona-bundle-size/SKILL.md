@@ -95,9 +95,9 @@ When the diff changes `package.json` dependencies, adds an asset, or changes `vi
 ## Out of lane: do NOT report
 
 - **Template gated by `v-if` while setup-level side effects still run** (a `useQuery` fires, a watcher attaches, analytics reports), or a flag gate that leaks or fails open → `persona-production-protector`. You own only "flag-off users still *download* it". When both apply to the same component, report the bytes and leave the gate to them.
-- **A component reading its own feature flag instead of the caller gating it** → `persona-architecture`. Where the lazy boundary goes follows from where the gate lives. Don't re-argue ownership.
-- **Outdated framework/TS APIs**, including TS `enum` (non-tree-shakable, but `persona-best-practice` owns no-enum) and duplicate or skewed resolved versions of the same package → `persona-best-practice`.
-- **Hand-rolled helper where `es-toolkit`/`@vueuse` already has one** → `persona-code-quality`. You keep a *new dependency* whose job an existing dependency already does, because that one is about bytes.
+- **A component reading its own feature flag instead of the caller gating it** → `persona-structure`. Where the lazy boundary goes follows from where the gate lives. Don't re-argue ownership.
+- **Outdated framework/TS APIs**, including TS `enum` (non-tree-shakable, but `persona-structure` owns no-enum) and duplicate or skewed resolved versions of the same package → `persona-structure`.
+- **Hand-rolled helper where `es-toolkit`/`@vueuse` already has one** → `persona-structure`. You keep a *new dependency* whose job an existing dependency already does, because that one is about bytes.
 - **Runtime rendering cost** (needless re-renders, heavy `computed`, missing `v-memo`) → `persona-vue-reactivity`.
 - **Over-fetching, query prefetch, cache sizing** → `persona-tanstack`.
 - **Dev override or debug panel readable by prod users** → `persona-security`.

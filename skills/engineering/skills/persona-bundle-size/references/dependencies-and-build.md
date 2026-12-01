@@ -11,7 +11,7 @@
     Severity:
     - **Change Requested:** heavy (roughly 20 kB+ gzip) and eager; or it duplicates a capability an existing dependency already provides (a second date/utility/icon/HTTP lib); or it's CJS-only where an ESM alternative exists; or it's a polyfill for something every supported browser has.
     - **Nit:** small, or lazily loaded.
-11. **Dependency inlined into a lib's `dist` (Change Requested).** A lib's source imports a package that is not in that lib's `dependencies`/`peerDependencies`. It's only in `devDependencies`, or it's transitive. A lib's Vite config typically externalises only declared `dependencies` and `peerDependencies`, so the package gets **bundled into the lib's output**, and every consuming app ships it again beside its own copy. Declare it as a peer or dependency. (Resolved-version skew between two declared copies is `persona-best-practice`'s.)
+11. **Dependency inlined into a lib's `dist` (Change Requested).** A lib's source imports a package that is not in that lib's `dependencies`/`peerDependencies`. It's only in `devDependencies`, or it's transitive. A lib's Vite config typically externalises only declared `dependencies` and `peerDependencies`, so the package gets **bundled into the lib's output**, and every consuming app ships it again beside its own copy. Declare it as a peer or dependency. (Resolved-version skew between two declared copies is `persona-structure`'s.)
 12. **Large inlined or eager assets (Nit / Change Requested).**
     - **Nit:** an image, SVG or font imported into JS that is large enough to inline as base64 against `assetsInlineLimit`, or one that sits on an eager path.
     - **Nit:** a raised `assetsInlineLimit`.

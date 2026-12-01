@@ -1,4 +1,4 @@
-# persona-best-practice: Pinia 4 rules
+# persona-structure: best-practice, Pinia 4 rules
 
 **Pinia 4**
 - Setup stores `defineStore('id', () => {...})` for new stores over options stores. New state must be Pinia, not a legacy store such as Vuex (touch the legacy store only to modify existing state). (Reactivity loss from store destructuring / `storeToRefs` is `persona-vue-reactivity`'s call, not yours.)

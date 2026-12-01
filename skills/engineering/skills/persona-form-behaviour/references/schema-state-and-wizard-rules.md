@@ -8,7 +8,7 @@
 
 **Form state and keyboard side effects**
 
-18. **Form bound straight to query data or a prop (Change Requested).** `v-model` on `query.data.value.*` or `props.item.*`, `reactive(props.x)`, or `initialValues: data.value` with no copy. Edits show in the list behind the dialog before Save, Cancel doesn't undo them, and dirty tracking reports no change because both sides are the same object. Copy into form state (`structuredClone`) and write back only through the mutation. Don't flag a read-only display. A prop mutated outside a form → `persona-code-quality` #5. (FM-N2)
+18. **Form bound straight to query data or a prop (Change Requested).** `v-model` on `query.data.value.*` or `props.item.*`, `reactive(props.x)`, or `initialValues: data.value` with no copy. Edits show in the list behind the dialog before Save, Cancel doesn't undo them, and dirty tracking reports no change because both sides are the same object. Copy into form state (`structuredClone`) and write back only through the mutation. Don't flag a read-only display. A prop mutated outside a form → `persona-structure` (code-quality 5). (FM-N2)
 19. **Parent key handler swallows typing in a nested field (Change Requested).** `@keydown.space.prevent` or `@keydown.enter.prevent` on a row, card, accordion, or drag handle that contains an input, with no check that the event target is editable. The user can't type a space in the field. Return early when the target is an input, textarea, select, or `contenteditable` element. Don't flag a container with no editable children. (FM-N8)
 
 **Wizards**

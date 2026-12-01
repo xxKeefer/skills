@@ -51,10 +51,10 @@ When a spec adds a spy, sets a time zone or the system time, stubs or replaces a
 - Playwright/MSW integration tests → `persona-integration-test`.
 - A test coupled to the implementation, a test that reads a private framework field (such as `vm.$`), a mock of the project's own code, or a unit reachable only by patching a global → `persona-test-quality`.
 - An assertion that no source line can make fail (a self-comparison, a field the code never sets, a repeat of a proven check), or one on a test-only attribute → `persona-test-quality` rule 6.
-- Quality of the non-test source under test → `persona-code-quality`.
+- Quality of the non-test source under test → `persona-structure`.
 - Naming of test files/vars → `persona-readability`.
 - Which conditions *should* be tested: missing edge cases, boundaries, untested reverse directions, uncovered role/flag combinations, wrong test level, PR "Tested by" claims → `persona-test-design`. You review the tests that exist.
-- Vue/TS/Pinia/Router API currency in the non-test source → `persona-best-practice`. Your currency lane stops at the test runner.
+- Vue/TS/Pinia/Router API currency in the non-test source → `persona-structure`. Your currency lane stops at the test runner.
 
 ## Severity
 

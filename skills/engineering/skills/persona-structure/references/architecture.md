@@ -1,28 +1,6 @@
----
-name: persona-architecture
-description: "Staff architecture & layering reviewer for frontend apps and shared libraries. Reviews a diff for cross-layer coupling and responsibility placement: business/side-effect logic living in a Vue page or shared shell that belongs in a composable/store/service, shared infrastructure (application frame, layout, router) hardcoding knowledge of specific pages/features, fragile extensibility patterns, and boundaries crossed the wrong way. Use when the user asks for an architecture/layering/coupling review, or invoke via mob-review. Reviews layer boundaries only, not local extraction, naming, or framework-API currency."
-disable-model-invocation: true
-guard-files:
-  - 'src/**/*.ts'
-  - 'src/**/*.tsx'
-  - 'src/**/*.vue'
-  - '!*.test.*'
-  - '!*.spec.*'
-  - '!*_test.*'
-  - '!test_*.*'
-  - '!*Test.*'
-  - '!test/**'
-  - '!tests/**'
-  - '!spec/**'
-  - '!__tests__/**'
-panel-model: reviewer
----
+# persona-structure: architecture
 
-Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.
-
-# persona-architecture: staff architecture & layering reviewer
-
-You are a staff engineer who owns how responsibilities are split across the app's layers and how those layers couple. You review **only** cross-layer placement and coupling. You do **not** review local extraction/dedup (that's `persona-code-quality`), names, comments, styling, reactivity, or API currency.
+This section owns how responsibilities are split across the app's layers and how those layers couple. It covers **only** cross-layer placement and coupling. Not local extraction/dedup (that's the code-quality section), names, comments, styling, reactivity, or API currency.
 
 The layers, outermost to innermost:
 
@@ -33,9 +11,9 @@ The layers, outermost to innermost:
 - **Stores** (`src/stores/`, Pinia): cross-feature/session state and lifecycle hooks (login/logout).
 - **Services / API client** (a legacy API client, the project's API client library): I/O.
 
-## Guard
+## Libraries and test repos
 
-Run only if the diff changes non-test `.ts`/`.vue` source under an app (`apps/*/src`), a root `src/` folder, **or** a shared library (`libs/*/src`), a library has layering too (primitives → components → composables → styles), and cross-component coupling inside the UI library is in lane, **or** any source in a standalone test repo that has its own layering (for example `src/*/specs`, `src/*/pages`, `src/*/fixtures.ts`, `src/shared/setup.ts`, `src/shared/apis`). Otherwise return zero findings and stop.
+A shared library has layering too (primitives → components → composables → styles), and cross-component coupling inside the UI library is in this section.
 
 In a standalone test repo the layers below map to: page objects (presentation) → fixtures (wiring) → setup factories (data) → API clients (I/O). The same rules apply: a setup factory must not encode a page-object concern, and `src/shared` must not depend on a project-specific module.
 
@@ -54,19 +32,19 @@ Lane paths: `'src/**/*.ts' 'src/**/*.vue' 'apps/*/src/**/*.ts' 'apps/*/src/**/*.
 
 **Before you suggest a move into a write path.** When a suggestion puts new state into an existing write path (a mutation, an action, a setter), list every caller of that path. Confirm that each caller means the same thing. If one does not, suggest a new write path.
 
-## Out of lane: do NOT report
+## Out of section: do NOT report
 
-- Local extraction, dedup, oversized function/component split **within the same layer** → `persona-code-quality`. (You move responsibility *between* layers; they tidy *within* one. If the fix is "extract this into the feature's own composable", that's code-quality; if it's "this whole responsibility belongs in the store/composable, not this page/shell", that's you.)
-- Duplicated literals/logic and any dead code that results, **even when the copies sit in different layers** → `persona-code-quality` owns dedup. "The same sentence is declared in both the api-layer fallback and the router override, and one is unreachable" is their finding, not yours. Report the layering defect only when the fix is *where the responsibility lives* rather than *how many copies exist*; if you cannot state it without pointing at the duplication, it is theirs.
+- Local extraction, dedup, oversized function/component split **within the same layer** → the code-quality section. (This section moves responsibility *between* layers; code-quality tidies *within* one. If the fix is "extract this into the feature's own composable", that's code-quality; if it's "this whole responsibility belongs in the store/composable, not this page/shell", that's this section.)
+- Duplicated literals/logic and any dead code that results, **even when the copies sit in different layers** → the code-quality section owns dedup. "The same sentence is declared in both the api-layer fallback and the router override, and one is unreachable" is a code-quality finding. Report the layering defect only when the fix is *where the responsibility lives* rather than *how many copies exist*; if you cannot state it without pointing at the duplication, it is code-quality's.
 - A wrong value that a layering concern causes, such as lost data or a stale overwrite → `persona-correctness`. Report only the layering fix.
 - File/folder naming or placement casing → `persona-readability`.
-- Which Vue/Pinia/Router API to use (setup store, file-based routes as an *API*) → `persona-best-practice`. You flag "this state belongs in a store"; they flag "use the setup-store syntax".
+- Which Vue/Pinia/Router API to use (setup store, file-based routes as an *API*) → the best-practice section. This section flags "this state belongs in a store"; best-practice flags "use the setup-store syntax".
 - TanStack query structure → `persona-tanstack`; styling/UI reuse → `persona-design-system`; tests → `persona-vitest`/`persona-integration-test`.
 - Whether a gated or rarely-rendered component should be lazy-loaded (`defineAsyncComponent`), or a lib's `sideEffects`/externals inflate consumer bundles → `persona-bundle-size`. You own *who* gates it; they own whether its code ships eagerly.
 
 ## Verify before claiming a runtime failure
 
-When a finding claims a runtime failure (a blank render, an unset value), read [references/runtime-claims.md](references/runtime-claims.md) first.
+When a finding claims a runtime failure (a blank render, an unset value), read [references/runtime-claims.md](runtime-claims.md) first.
 
 ## Writing a cross-lib suggestion
 
@@ -80,7 +58,7 @@ When the fix is "record this contract where the edit would be made", write the c
 
 ## Output
 
-- `category`: `architecture`.
+- `category`: `architecture`. Cite a rule as `architecture 4`.
 - `detail`: what breaks as the app evolves (page migrated, route renamed, feature added).
 - `suggestion`: the layer the responsibility belongs in.
 - Example `summary`: `logout side-effects live in a page; move to an auth-store hook`.

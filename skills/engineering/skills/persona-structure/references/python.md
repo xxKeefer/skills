@@ -1,4 +1,4 @@
-# persona-code-quality: Python rules
+# persona-structure: code-quality, Python rules
 
 ### Python (scripts and tooling)
 

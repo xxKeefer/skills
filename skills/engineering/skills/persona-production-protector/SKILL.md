@@ -80,14 +80,14 @@ When the diff changes shared code, defaults, global scope, persisted data, contr
 - Whether the diff satisfies the ticket's acceptance criteria → `persona-ac-check`.
 - Dev-flag overrides readable in production, XSS, `postMessage`, secrets/PII to telemetry → `persona-security`.
 - Flag-off users still *downloading* the gated code (a statically imported component behind the `v-if`, a heavy library imported top-level) → `persona-bundle-size`. You own whether the gate covers the behaviour; they own whether it covers the bytes.
-- Where logic lives / layering / coupling → `persona-architecture`.
+- Where logic lives / layering / coupling → `persona-structure`.
 - The design of an API change (field shape, versioning) → not this lane. You keep the client blast radius of the change.
 - Deploy windows, staging-before-production and service deploy pairing in deploy workflows are not reviewed by any persona. `.github/**` is outside this guard, and `persona-github-actions` leaves environment ordering out of lane.
 
 - Test quality, selectors, flakiness → `persona-vitest` / `persona-integration-test`. (You may ask for a flag-off assertion: that's exposure, not test craft.) Every other untested condition, and risk-based test depth → `persona-test-design`; the flag-off path stays yours (rule 5).
 - Code correctness, naming, comments, typing style, design tokens → the matching `persona-*`.
 - A response schema stricter than the backend model → `persona-api-integrity`. A wrong result from a cache entry's lifetime → `persona-correctness`. When another lane owns the defect, report only its blast radius and its rollback answer.
-- **A duplicated flag literal on its own** → `persona-code-quality`. Report the *gate* (fail-open, flipped default, hide-without-show), not the fact that the flag string was written twice. Only claim the duplication when you can show the two copies actually diverging in production (e.g. one gate reads a renamed flag and the other does not).
+- **A duplicated flag literal on its own** → `persona-structure`. Report the *gate* (fail-open, flipped default, hide-without-show), not the fact that the flag string was written twice. Only claim the duplication when you can show the two copies actually diverging in production (e.g. one gate reads a renamed flag and the other does not).
 
 ## Calibration: do not be noise
 

@@ -1,4 +1,4 @@
-# persona-architecture: verify before claiming a runtime failure
+# persona-structure: architecture, verify before claiming a runtime failure
 
 A layering finding is about *where responsibility lives*: it stands on its own without a rendering bug attached. If you reach for one anyway ("and therefore it renders blank/undefined/broken"), you now owe evidence, because a wrong failure scenario discredits the real architectural point beside it.
 

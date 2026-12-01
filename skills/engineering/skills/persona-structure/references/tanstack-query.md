@@ -5,7 +5,7 @@ holds. This file is a currency reference only.
 
 > **Lane boundary:** deep TanStack review (query-key correctness, invalidation bugs,
 > `staleTime`/`gcTime` misuse, optimistic updates, API-client usage in `queryFn`) belongs to
-> **`persona-tanstack`**, not this persona. `persona-best-practice` only flags a v4→v5 API-shape
+> **`persona-tanstack`**, not this persona. The best-practice section only flags a v4→v5 API-shape
 > regression if it appears in the diff and no other persona is running. When `persona-tanstack`
 > is in the panel, defer entirely.
 

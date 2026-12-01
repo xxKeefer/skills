@@ -196,10 +196,11 @@ class Lanes(unittest.TestCase):
 
 
 ROLES = {"reviewer", "mechanical reviewer"}
-REVIEWER_LANES = {"security", "production-protector", "architecture", "skills", "api-integrity",
+REVIEWER_LANES = {"security", "production-protector", "structure", "skills", "api-integrity",
                   "test-design", "correctness"}
 MERGED = {
     "readability": ["comments", "naming", "typing"],
+    "structure": ["code-quality", "architecture", "best-practice"],
 }
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(SKILLS)))
 PERSONA_NAME = re.compile(r"(?<![<\w-])persona-([a-z0-9]+(?:-[a-z0-9]+)*)")

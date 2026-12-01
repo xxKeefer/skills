@@ -56,4 +56,4 @@ write v7 rules into review findings**. Checklist for whoever does the bump:
 
 ## Not your lane
 
-Runtime structure, immutability, `es-toolkit` vs hand-rolled → `persona-code-quality`.
+Runtime structure, immutability, `es-toolkit` vs hand-rolled → the code-quality section.

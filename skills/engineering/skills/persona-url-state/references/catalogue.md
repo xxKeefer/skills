@@ -490,7 +490,7 @@ See IN-C5 (persona-text-input).
 - **Spot:** Query key bound directly to the `v-model` value of the input.
 - **Fix:** Debounce the value feeding the query key (about 250 to 400 ms `[uncertain: house value]`); keep the input itself instant. nuqs notes debounce on the URL only helps server fetching; for client fetching debounce the state.
 - **Ref:** [NUQS](https://nuqs.dev/docs/options)
-- **In the design system**: A data-table search composable may debounce, trim and length-gate. Hand-rolled debounce is persona-code-quality's lane.
+- **In the design system**: A data-table search composable may debounce, trim and length-gate. Hand-rolled debounce is persona-structure's lane.
 
 ### NV-I2. Debounce too long / no immediate feedback
 - **Bug:** Feels broken; user presses Enter and nothing happens; results for the old term show with no loading cue.

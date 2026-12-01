@@ -74,7 +74,7 @@ yes, and it stops before each action on the pause list, such as a merge or a rea
 | `/resolve-feedback` | Closure | Assess review feedback, pasted or from the open threads of a PR, and write a verdict, a recommendation, and a draft reply for each item to a review report. Its ticks build the `/engineering:apply-review` prompt. Applies no fix |
 | `/improve-codebase-architecture` | Maintenance | Scan for deepening opportunities, HTML report, grill through picks |
 | `/self-improve` | Maintenance | Mine a repo's fix commits, tracker bugs, review threads, failed CI runs, and the calibration backlog, put each proposal to you, apply the approved persona edits, and write a report and the repo's defect hotspots |
-| `/update-personas` | Maintenance | Refresh `persona-best-practice` against installed and current versions, lint any persona's structure, and apply the approved calibration backlog |
+| `/update-personas` | Maintenance | Refresh the best-practice references of `persona-structure` against installed and current versions, lint any persona's structure, and apply the approved calibration backlog |
 | `/retro` | Maintenance | Read a session, find what in the skills, hooks, rules, and steering slowed or misled the agent, then apply and commit the fixes the user picks |
 | `/tidy-up` | Maintenance | Delete the local working state of finished work in one repo, and fix the lines in open plans that finished work made stale |
 
@@ -89,13 +89,10 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-analytics` | Product event tracking: over-tracking, naming, and missing milestones |
 | `persona-api-integrity` | Frontend calls against the backend spec, handler, and permission checks |
 | `persona-api-spec` | OpenAPI spec and code drift |
-| `persona-architecture` | Cross-layer coupling and logic in the wrong layer |
 | `persona-async-state` | Races and stale async state |
-| `persona-best-practice` | Outdated framework and language APIs |
 | `persona-browser-e2e` | A standalone browser E2E suite that runs against a real backend |
 | `persona-bundle-size` | Shipped bytes and load timing |
 | `persona-charts` | Chart data edge cases: empty, gappy, time zones, axes, tooltips |
-| `persona-code-quality` | Extraction, duplication, misplaced code, library reuse, and code smells in any language |
 | `persona-correctness` | Logic errors that give a wrong result or a crash, each with a counterexample |
 | `persona-decisions-log` | Conformance with the project's recorded design decisions |
 | `persona-design-system` | Design tokens, reinvented components, CSS hygiene, long-value layout |
@@ -110,6 +107,7 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-resilience` | Session expiry, network loss, other tabs, and deploys during a task |
 | `persona-security` | XSS, tabnabbing, secrets, and sensitive data sent to logs |
 | `persona-shell` | Shell correctness: exit statuses, quoting, pipes, and signals |
+| `persona-structure` | Code quality, layering, and framework API currency: extraction, duplication, code smells, cross-layer coupling, and outdated APIs |
 | `persona-skills` | Agent-instruction correctness in skills, agents, and `CLAUDE.md` |
 | `persona-tanstack` | Query keys, invalidation, and caching |
 | `persona-test-design` | What should be tested, rated by risk |

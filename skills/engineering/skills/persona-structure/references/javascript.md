@@ -1,4 +1,4 @@
-# persona-code-quality: JavaScript, TypeScript, and Vue rules 4 to 11
+# persona-structure: code-quality, JavaScript, TypeScript, and Vue rules 4 to 11
 
 **Rule 3 in TypeScript.** When the duplicate is a **type guard reused inside a `.find`/`.filter`/`.some` callback**, the suggestion must carry the explicit predicate annotation (`.find((x): x is T => isT(x) && ...)`). TypeScript does not infer a predicate through a delegated call inside `&&`, so a bare reuse silently loses the narrowing the guard existed for.
 

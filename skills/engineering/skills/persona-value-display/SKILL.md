@@ -1,6 +1,6 @@
 ---
 name: persona-value-display
-description: "Staff value-display reviewer. Reviews a diff for what a value looks like on screen when it's missing, zero, huge, or awkward: 'undefined Mbps', NaN, 'Invalid Date', and [object Object] rendered as text; a null date shown as 1970 or 2000 and an unknown price shown as $0; placeholders that disagree and unknown enum values rendering blank; dates displayed or parsed outside the project's date component or formatter (date-only strings shifting a day, UTC labels on local times); money formatted by hand; bandwidth converted with 1024 or bits/bytes mixed; percentages of a zero total; relative times like 'in 0 seconds'; inclusive date ranges ending at midnight; copy buttons copying the formatted value. Every finding names the value that renders wrong. Use when the user asks for a null-rendering / formatting / date / currency / units review, or invoke via mob-review. Does not cover truncation and overflow (persona-design-system), truthiness guards hiding 0 (persona-code-quality), loading and error states (persona-async-state), a duplicate formatter (persona-code-quality), or plurals and copy (persona-i18n)."
+description: "Staff value-display reviewer. Reviews a diff for what a value looks like on screen when it's missing, zero, huge, or awkward: 'undefined Mbps', NaN, 'Invalid Date', and [object Object] rendered as text; a null date shown as 1970 or 2000 and an unknown price shown as $0; placeholders that disagree and unknown enum values rendering blank; dates displayed or parsed outside the project's date component or formatter (date-only strings shifting a day, UTC labels on local times); money formatted by hand; bandwidth converted with 1024 or bits/bytes mixed; percentages of a zero total; relative times like 'in 0 seconds'; inclusive date ranges ending at midnight; copy buttons copying the formatted value. Every finding names the value that renders wrong. Use when the user asks for a null-rendering / formatting / date / currency / units review, or invoke via mob-review. Does not cover truncation and overflow (persona-design-system), truthiness guards hiding 0 (persona-structure), loading and error states (persona-async-state), a duplicate formatter (persona-structure), or plurals and copy (persona-i18n)."
 disable-model-invocation: true
 guard-files:
   - 'apps/**/*.ts'
@@ -67,7 +67,7 @@ Each finding names the value and what renders: "a service with `rateLimit: null`
 **Missing values**
 
 1. **A missing value rendered as text (Change Requested).** A template literal or concatenation of a field that can be null or absent: `` `${speed} Mbps` `` shows "undefined Mbps", arithmetic on it shows "NaN", `new Date(undefined)` shows "Invalid Date", an object in `{{ }}` shows "[object Object]", and an array joined after a filter that emptied it shows nothing at all. (DS-B1, DS-B12, DS-E3)
-2. **Null coerced into a believable wrong value (Change Requested).** `new Date(null)`, `DateTime.fromMillis(0)`, or `?? 0` on a timestamp shows 1970 (or 2000 on a chart axis); `?? 0` on a price shows $0 for a price that's unknown; a missing speed shown as `0 Mbps`. A missing value must look missing (`-`, the date component's empty state), not like data. The `||`-vs-`??` choice is `persona-code-quality`'s; you flag the wrong value on screen. (DS-E4, DS-B2, DS-B3)
+2. **Null coerced into a believable wrong value (Change Requested).** `new Date(null)`, `DateTime.fromMillis(0)`, or `?? 0` on a timestamp shows 1970 (or 2000 on a chart axis); `?? 0` on a price shows $0 for a price that's unknown; a missing speed shown as `0 Mbps`. A missing value must look missing (`-`, the date component's empty state), not like data. The `||`-vs-`??` choice is `persona-structure`'s; you flag the wrong value on screen. (DS-E4, DS-B2, DS-B3)
 3. **Placeholders that disagree, or a raw or blank enum (Nit).** One screen shows `-`, the next `''`, and the next ` -` for the same missing field; a status badge or label map with no default, so a new enum value from the API renders an empty badge; a raw enum key (`DESIGN_DEPLOYED`) or a boolean (`true`) shown to the user. (DS-B11, DS-B13, DS-B14, DS-B15, DS-G11)
 
 **Dates and times**
@@ -91,10 +91,10 @@ When the diff reads a nested nullable object, maps a sentinel value, passes a va
 
 - **Chart rendering (gaps drawn as zero, axis units, chart time zone, tooltips)** → `persona-charts`. **File type, size and CSV import parsing** → `persona-file-upload`.
 - **Truncation, overflow, long values pushing layout, tooltips on truncated text** → `persona-design-system`.
-- **`!value`, `||`, `v-if="count"` hiding a real 0** → `persona-code-quality` #10. **A new formatter duplicating an existing one** → `persona-code-quality` #11.
+- **`!value`, `||`, `v-if="count"` hiding a real 0** → `persona-structure` (code-quality 10). **A new formatter duplicating an existing one** → `persona-structure` (code-quality 11).
 - **Loading and error states, "No results" flashed while loading, stale data after a failure** → `persona-async-state`.
 - **Plurals built with `+ 's'`, copy, sentence concatenation** → `persona-i18n` / `persona-decisions-log`.
-- **The API client's schema decoding a date or money field wrongly** → `persona-api-integrity`. **Date arithmetic done by hand** → `persona-code-quality`.
+- **The API client's schema decoding a date or money field wrongly** → `persona-api-integrity`. **Date arithmetic done by hand** → `persona-structure`.
 - **`v-html` on API text** → `persona-security`. **Sorting by the display string** → `persona-url-state`.
 - **Whether a test covers the null or zero case** → `persona-test-design`.
 - Anything on an unchanged line.

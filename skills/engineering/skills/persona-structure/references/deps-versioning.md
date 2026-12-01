@@ -1,4 +1,4 @@
-# persona-best-practice: deps versioning rules
+# persona-structure: best-practice, deps versioning rules
 
 **Deps versioning**
 - Flag imports from a **different major** than the installed one, e.g. `import … from 'zod/v4'` while zod is pinned to v3 (the `zod/v4` path doesn't exist → build/typecheck fails). Match the installed major.

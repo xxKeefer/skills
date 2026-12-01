@@ -54,5 +54,5 @@ cast repeated across a page tree); never raise not-using-them as a finding.
 
 ## Not your lane
 
-Navigation-guard correctness, redirect loops, and auth gating → `persona-architecture` /
+Navigation-guard correctness, redirect loops, and auth gating → the architecture section /
 `persona-security`. You only flag "a newer router API exists".

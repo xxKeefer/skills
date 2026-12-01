@@ -1,4 +1,4 @@
-# persona-code-quality: query factory and zod id rules
+# persona-structure: code-quality, query factory and zod id rules
 
 **Don't propose a generic `<T>` helper over vue-query `queryOptions`.** Per-resource query factories that repeat the same `computed` key + `queryOptions` + client call body look like copy-paste, but folding them into `helper<T>(…, schema: z.ZodType<T>)` fails to typecheck: vue-query's `MaybeRefDeep<T>` can't resolve an unconstrained `T` under `exactOptionalPropertyTypes`, and the only way through is a cast. Leave concrete-type factories duplicated.
 

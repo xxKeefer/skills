@@ -81,7 +81,7 @@ When the diff touches an IP, CIDR, MAC, or ASN validator, or binds a user-entere
 - **A FE length that disagrees with the API's `maxLength`** → `persona-api-integrity`. You own a limit counted in the wrong unit.
 - **Truncation done in CSS, and long values overflowing the layout** → `persona-design-system`.
 - **Null or `undefined` shown on screen** → `persona-value-display`.
-- **Label, placeholder, and error copy** → `persona-i18n` / `persona-decisions-log`. **Hand-rolled debounce** → `persona-code-quality`.
+- **Label, placeholder, and error copy** → `persona-i18n` / `persona-decisions-log`. **Hand-rolled debounce** → `persona-structure`.
 - **Whether a test covers the awkward string** → `persona-test-design`.
 - Anything on an unchanged line.
 

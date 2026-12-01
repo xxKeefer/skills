@@ -75,7 +75,7 @@ When the diff imports or calls a Segment client, read [references/platform-split
 
 - **Analytics firing while a flag gate hides the template** (setup-level side effects under `v-if`), a gate that fails open, flipped defaults → `persona-production-protector`.
 - **Secrets, tokens or PII to Sentry / console / logs** → `persona-security`. You own analytics event and profile payloads.
-- **Where analytics session setup lives** (page vs store vs composable) → `persona-architecture`.
+- **Where analytics session setup lives** (page vs store vs composable) → `persona-structure`.
 - **TS/Vue identifier naming** of the constants, composables and files → `persona-readability`. You own the event-name *strings*, steps and property keys that land in PostHog.
 - **How a spec is written** (selectors, builders, flakiness) → `persona-vitest`.
 - **Bundle weight of `posthog-js`** or an analytics import → `persona-bundle-size`.

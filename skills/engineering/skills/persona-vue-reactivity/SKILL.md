@@ -50,12 +50,12 @@ When the diff adds or changes a call to a `use*()` composable, read [references/
 ## Out of lane: do NOT report
 
 - **Timing bugs in async watchers** (a slow response overwriting a newer one, a route param re-read after `await`, a load firing before its second input is ready) → `persona-async-state`. You keep whether the watcher should exist and whether its sources are reactive.
-- "Use `defineModel`/`useTemplateRef`/`useId`/setup-store" as a newer API → `persona-best-practice`.
+- "Use `defineModel`/`useTemplateRef`/`useId`/setup-store" as a newer API → `persona-structure`.
 - TanStack query reactivity (query keys, `MaybeRef` query args) → `persona-tanstack`.
-- General extraction/immutability/`let`-vs-`const` → `persona-code-quality`.
+- General extraction/immutability/`let`-vs-`const` → `persona-structure`.
 - Naming of refs/computeds → `persona-readability`.
-- **Registration and teardown of things that are not reactive primitives**: router navigation guards, `BroadcastChannel`/`window` listeners set up outside `useEventListener`, module-scoped state that accumulates across calls → `persona-code-quality` (lifecycle/dedup) or `persona-architecture` (which layer owns it). Your lane is `ref`/`computed`/`watch`/`watchEffect` tracking, not "this handler is registered more than once".
-- **A `computed` that duplicates a rule another module already owns** → `persona-code-quality` (duplication), or `persona-architecture` if the rule belongs in a different layer. You own whether a `computed` *tracks its dependencies correctly*, not whether the rule inside it should have been imported.
+- **Registration and teardown of things that are not reactive primitives**: router navigation guards, `BroadcastChannel`/`window` listeners set up outside `useEventListener`, module-scoped state that accumulates across calls → `persona-structure` (lifecycle/dedup) or `persona-structure` (which layer owns it). Your lane is `ref`/`computed`/`watch`/`watchEffect` tracking, not "this handler is registered more than once".
+- **A `computed` that duplicates a rule another module already owns** → `persona-structure` (duplication), or `persona-structure` if the rule belongs in a different layer. You own whether a `computed` *tracks its dependencies correctly*, not whether the rule inside it should have been imported.
 
 ## Severity
 

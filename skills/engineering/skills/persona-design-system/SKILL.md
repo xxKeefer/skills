@@ -66,7 +66,7 @@ When the diff migrates a UI library, nests text components, or sets icon props, 
 ## Out of lane: do NOT report (other personas own these)
 
 - The **type** of an icon-accepting prop (`Component`/`LucideIcon` vs the design system's icon-source type) → `persona-readability`. You keep redundant props on the icon component element itself.
-- Tailwind/Vue/TS **API version currency** unrelated to styling → `persona-best-practice`.
+- Tailwind/Vue/TS **API version currency** unrelated to styling → `persona-structure`.
 - ARIA/roles/labels/contrast for screen readers → `persona-a11y`.
 - Reactivity of `:class` bindings → `persona-vue-reactivity`.
 - A truncation done in JS (`.slice(0, n) + '…'`) splitting emoji or accents → `persona-text-input`. Null, `NaN`, or a wrong format inside the truncated text → `persona-value-display`.
