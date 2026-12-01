@@ -59,10 +59,10 @@ When the changed lines add a retry loop, or build a failure message that a later
 - **`catch (e: any)`, `as Error` casts, an untyped error parameter** → `persona-readability`. You flag that the error is mishandled; they flag that it is mistyped.
 - **Secrets, tokens, or PII inside an error message or a Sentry payload** → `persona-security`.
 - **The wording of user-facing error copy** → `persona-decisions-log`; **hardcoded string vs `t()` key** → `persona-i18n`. You review whether a toast fires, not what it says.
-- **Whether the failure path has a test** → `persona-vitest` (unit) / `persona-integration-test` (integration).
+- **Whether the failure path has a test** → `persona-tests` (unit) / `persona-integration-test` (integration).
 - **Lifecycle cleanup leaks** (timers, observers, listeners, object URLs without teardown) → `persona-structure`.
 - **Swallowed *exit statuses* in shell** (`.sh`/`.bash`, a workflow `run:` block) → `persona-shell`. Same failure shape, different language, and that lane proves its claims by running them.
-- **`console.*` inside a test, or `vi.spyOn(console, …)` used to silence a real warning** → `persona-vitest` (`failOnConsole` is on). Your scope is non-test source.
+- **`console.*` inside a test, or `vi.spyOn(console, …)` used to silence a real warning** → `persona-tests` (vitest, `failOnConsole` is on). Your scope is non-test source.
 - Anything on an unchanged line. The pre-existing `console.*` calls are not your findings.
 
 ## Severity

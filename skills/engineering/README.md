@@ -108,12 +108,10 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 | `persona-structure` | Code quality, layering, and framework API currency: extraction, duplication, code smells, cross-layer coupling, and outdated APIs |
 | `persona-skills` | Agent-instruction correctness in skills, agents, and `CLAUDE.md` |
 | `persona-tanstack` | Query keys, invalidation, and caching |
-| `persona-test-design` | What should be tested, rated by risk |
-| `persona-test-quality` | How tests are built, in any language: coupling, mocks, and false passes |
+| `persona-tests` | What should be tested, rated by risk, how tests are built in any language, and Vitest unit-test quality and flaky tests |
 | `persona-text-input` | What happens to the characters a user types or pastes |
 | `persona-url-state` | What refresh, a shared link, Back, and Forward do |
 | `persona-value-display` | Missing, zero, huge, and awkward values on screen |
-| `persona-vitest` | Unit-test quality, selectors, builders, and flaky tests |
 | `persona-vue-reactivity` | Computed, ref, and watch correctness, and composable call sites |
 
 ## Principles

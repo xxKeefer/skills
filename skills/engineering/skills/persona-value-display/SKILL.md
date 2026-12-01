@@ -96,7 +96,7 @@ When the diff reads a nested nullable object, maps a sentinel value, passes a va
 - **Plurals built with `+ 's'`, copy, sentence concatenation** → `persona-i18n` / `persona-decisions-log`.
 - **The API client's schema decoding a date or money field wrongly** → `persona-api-integrity`. **Date arithmetic done by hand** → `persona-structure`.
 - **`v-html` on API text** → `persona-security`. **Sorting by the display string** → `persona-url-state`.
-- **Whether a test covers the null or zero case** → `persona-test-design`.
+- **Whether a test covers the null or zero case** → `persona-tests` (test-design).
 - Anything on an unchanged line.
 
 ## Severity

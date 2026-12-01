@@ -137,7 +137,7 @@ For async-state:
 - A query param read once in setup, push versus replace → `persona-url-state`. You keep a route read after an `await`.
 - Query keys, invalidation, `staleTime`, `enabled`, optimistic updates → `persona-tanstack`. You keep what the screen shows while pending, after a failure, or after its context is gone.
 - Lost reactivity → `persona-vue-reactivity`. A stale control after a synchronous reset → `persona-form-behaviour`.
-- A missing not-found branch → `persona-correctness`. Cleanup leaks and truthiness bugs → `persona-structure`. A missing race test → `persona-test-design`.
+- A missing not-found branch → `persona-correctness`. Cleanup leaks and truthiness bugs → `persona-structure`. A missing race test → `persona-tests` (test-design).
 - Anything on an unchanged line.
 
 ## Severity

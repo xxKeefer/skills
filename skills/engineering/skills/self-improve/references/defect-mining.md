@@ -122,7 +122,7 @@ again.
 
 `defect-hotspots.md` holds the source, the coverage, and a Skewed line below 60 percent coverage.
 Its tables are the top 25 areas (folders that 2 or more defects changed), the escape types, and
-the top 15 dimensions. `start-ticket` and `persona-test-design` read it. Never commit it.
+the top 15 dimensions. `start-ticket` and `persona-tests` read it. Never commit it.
 
 Then read the Example condition column. A miner can copy a name of a person, a customer, or a
 company from a bug title. Fix that line in the miner file under `$CACHE/classified/`, then run the

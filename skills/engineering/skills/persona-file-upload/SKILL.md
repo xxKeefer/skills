@@ -77,7 +77,7 @@ When the diff parses or imports a CSV or other text file, read [references/csv-i
 - **A drop zone or file input that can't be reached by keyboard or isn't announced** (UP-B6) → `persona-a11y`.
 - **Double submit, or an upload button not disabled while pending** → `persona-failure-paths`.
 - **Whether to use the design system's upload components or a custom input** → `persona-design-system`.
-- **Whether a test covers the file cases** → `persona-test-design`. You name the defect; they name the missing test.
+- **Whether a test covers the file cases** → `persona-tests` (test-design). You name the defect; they name the missing test.
 - Anything on an unchanged line.
 
 ## Severity

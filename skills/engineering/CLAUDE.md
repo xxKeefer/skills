@@ -87,7 +87,7 @@ naming, accessibility, or query caching. `mob-review` runs every persona whose g
 diff, in parallel, and merges their findings into one ranked HTML report. `update-personas` keeps the
 personas accurate. `self-improve` mines a repo's fixes, tracker bugs, review threads, CI failures,
 and the calibration backlog for persona edits, and `update-personas` applies the ones you approve.
-It also writes the repo's defect hotspots, which `persona-test-design` reads.
+It also writes the repo's defect hotspots, which `persona-tests` reads.
 `sad-path` turns the test data of the edge-case personas into a manual QA checklist in HTML.
 The rules below bind the `persona-*` skills only.
 

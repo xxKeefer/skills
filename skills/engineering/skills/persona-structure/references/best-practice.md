@@ -61,7 +61,7 @@ When the diff touches `reka-ui` components such as `Select`, `Dialog`, or `Confi
 - `@vueuse/core`/`es-toolkit` vs hand-rolled utilities, structure, immutability → the code-quality section.
 - Lazy loading (`defineAsyncComponent`, `() => import()` routes), tree-shaking, new/heavy dependencies, and Vite/Rolldown chunk or Vue compile-flag config → `persona-bundle-size`. You keep no-`enum` and duplicate/skewed resolved versions.
 - Reactivity correctness (whether a `computed`/`watch` is right) → `persona-vue-reactivity`. You only flag "there's a newer API"; they flag "this reactivity is wrong."
-- Test-library currency → `persona-vitest`.
+- Test-library currency → `persona-tests` (vitest 12).
 - Unsafe or unreadable type shape (casts, `as unknown as`, `!`, `Omit<>` pyramids, missing generics, `readonly`/`as const`) → `persona-readability`. Split rule: you flag "a newer language feature exists"; it flags "this type shape is unsafe or unreadable."
 - `as` casts and their proliferation → `persona-readability`, even when the modern API you have in mind would remove them. Report a framework API only when the replacement changes runtime behaviour or the current one is deprecated: "the newer pattern is also better typed" is their finding, not yours.
 - **The duplicated *constant* beside an outdated API call** → the code-quality section. When a call site both uses a raw primitive where a first-class wrapper exists *and* hardcodes a literal the wrapper's module exports, keep only the API half: the wrapper is this section, the second copy of the value is code-quality's.

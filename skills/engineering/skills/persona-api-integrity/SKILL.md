@@ -96,7 +96,7 @@ A changed permission gate, or a need to check who may call an endpoint: read [re
 - How a failure surfaces (toast vs error tracker, swallowed errors) → `persona-failure-paths`. You only name the status codes that arrive.
 - XSS, secrets, tabnabbing, backend flaws unrelated to who may call → `persona-security`.
 - Whether a flag exists and its rollout → `persona-production-protector`. You check only that the gating flag matches backend availability (rule 9).
-- Whether authorisation paths are tested → `persona-test-design`.
+- Whether authorisation paths are tested → `persona-tests` (test-design).
 
 ## Severity
 

@@ -92,7 +92,7 @@ When the diff touches a list fetch's page size or limit, an export or download, 
 - **An unchecked `?redirect=`** → `persona-security` #6.
 - **A blank page or endless spinner for an unknown id** → `persona-failure-paths`.
 - **Empty-state copy** → `persona-i18n` / `persona-decisions-log`. **Which empty-state component** → `persona-design-system`.
-- **Whether a Back or refresh test exists** → `persona-test-design`.
+- **Whether a Back or refresh test exists** → `persona-tests` (test-design).
 - Anything on an unchanged line.
 
 ## Severity

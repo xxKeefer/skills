@@ -1,6 +1,6 @@
 ---
 name: persona-form-behaviour
-description: "Staff form-behaviour reviewer. Reviews a diff the way a tester attacks a form: what Enter, Escape, and the submit button do (@keydown.enter on the design system's input never firing, Enter during IME composition, raw buttons with no type submitting, Enter in a combobox or modal submitting the wrong form), missing or self-contradictory min/max/length bounds, number inputs used for identifiers or sending '' when empty, hidden fields that keep stale values or still validate, cross-field rules that don't re-run, failed submits that wipe input, and dates typed past the picker's limits. Every finding names the exact input or keypress that breaks it. Use when the user asks for a form / validation / Enter-key / min-max review, or invoke through mob-review. Does not cover whitespace, Unicode, or paste handling (persona-text-input), keyboard operability and labels (persona-a11y), double submit and races (persona-failure-paths), FE versus BE bound mismatches (persona-api-integrity), or whether a boundary test exists (persona-test-design)."
+description: "Staff form-behaviour reviewer. Reviews a diff the way a tester attacks a form: what Enter, Escape, and the submit button do (@keydown.enter on the design system's input never firing, Enter during IME composition, raw buttons with no type submitting, Enter in a combobox or modal submitting the wrong form), missing or self-contradictory min/max/length bounds, number inputs used for identifiers or sending '' when empty, hidden fields that keep stale values or still validate, cross-field rules that don't re-run, failed submits that wipe input, and dates typed past the picker's limits. Every finding names the exact input or keypress that breaks it. Use when the user asks for a form / validation / Enter-key / min-max review, or invoke through mob-review. Does not cover whitespace, Unicode, or paste handling (persona-text-input), keyboard operability and labels (persona-a11y), double submit and races (persona-failure-paths), FE versus BE bound mismatches (persona-api-integrity), or whether a boundary test exists (persona-tests)."
 disable-model-invocation: true
 guard-files:
   - 'apps/**/*.ts'
@@ -43,7 +43,7 @@ Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and fo
 
 You review a form the way a tester does: press Enter in every field, press Escape halfway through, type `max + 1`, toggle an option on and off, and submit with the server down. If the diff lets any of those do the wrong thing, that's your finding.
 
-This lane exists because boundary bugs are a recurring escape class that a unit test usually catches. Examples: no max on quantity, so an overflowed price renders; a message saying "maximum 255" on a 57-character field; a stale validation error blocking an order. `persona-a11y` asks whether someone can operate a control by keyboard and `persona-test-design` asks whether a test exists. Nobody else asks what the form does when someone presses Enter.
+This lane exists because boundary bugs are a recurring escape class that a unit test usually catches. Examples: no max on quantity, so an overflowed price renders; a message saying "maximum 255" on a 57-character field; a stale validation error blocking an order. `persona-a11y` asks whether someone can operate a control by keyboard and `persona-tests` asks whether a test exists. Nobody else asks what the form does when someone presses Enter.
 
 The catalogue in [references/catalogue.md](references/catalogue.md) has the full list of `FM-` items with causes, inputs, and fixes; [references/fixtures.md](references/fixtures.md) has the boundary table and a per-form smoke script;
 
@@ -88,7 +88,7 @@ When the diff touches a zod or yup schema, a field registration, `v-model` on qu
 - **A missing not-found branch after a successful load** → `persona-correctness`.
 - **A bound or field shape that disagrees with the OpenAPI spec, `""` sent where the API wants `null`** → `persona-api-integrity`. You own a bound that is missing, or that contradicts itself on the FE.
 - **`!value` treating a real 0 as missing** → `persona-structure` (code-quality 10).
-- **Whether a boundary or Enter test exists** → `persona-test-design`. You name the defect; they name the missing test.
+- **Whether a boundary or Enter test exists** → `persona-tests` (test-design). You name the defect; they name the missing test.
 - **Error message wording** → `persona-i18n` / `persona-decisions-log`. **Which form component to use** → `persona-design-system`.
 - Anything on an unchanged line.
 

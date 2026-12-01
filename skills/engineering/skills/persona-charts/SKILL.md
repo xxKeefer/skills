@@ -74,7 +74,7 @@ When the diff adds a chart container, sets a chart width, builds a chart with `n
 - **Loading skeletons, error states, retries, and stale data shown while refetching** → `persona-failure-paths`. You own the empty-data case once loading has finished.
 - **Query keys, `staleTime`, `select`, and refetch settings in the telemetry data composables** → `persona-tanstack`.
 - **Unescaped series names in an HTML tooltip template** → `persona-security`.
-- **Whether a chart test or story covers C1 to C17** → `persona-test-design`. You name the defect; they name the missing test.
+- **Whether a chart test or story covers C1 to C17** → `persona-tests` (test-design). You name the defect; they name the missing test.
 - Anything on an unchanged line.
 
 ## Severity

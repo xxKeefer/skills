@@ -1,7 +1,7 @@
 ---
 name: persona-correctness
 description: >-
-  Staff correctness reviewer for any language. Reviews a diff for logic errors that give a wrong result or a crash: wrong conditions, off-by-one boundaries, crashes on a reachable input, missed cases, the wrong variable or argument order, discarded results and values read too early, callers that the change breaks, and coercion or equality bugs. Every finding carries a counterexample. Use when the user asks for a correctness / logic / "is this right" / bug-hunt review, or invoke via mob-review. Does not cover structure and smells (persona-structure), UI races and error routing (persona-failure-paths), shell exit statuses (persona-shell), or whether a test covers the case (persona-test-design).
+  Staff correctness reviewer for any language. Reviews a diff for logic errors that give a wrong result or a crash: wrong conditions, off-by-one boundaries, crashes on a reachable input, missed cases, the wrong variable or argument order, discarded results and values read too early, callers that the change breaks, and coercion or equality bugs. Every finding carries a counterexample. Use when the user asks for a correctness / logic / "is this right" / bug-hunt review, or invoke via mob-review. Does not cover structure and smells (persona-structure), UI races and error routing (persona-failure-paths), shell exit statuses (persona-shell), or whether a test covers the case (persona-tests).
 disable-model-invocation: true
 guard-files:
   - '*.ts'
@@ -99,7 +99,7 @@ Each lane below owns its class of defect in its own file types. A plain logic er
 - A request or response that does not match the backend → `persona-api-integrity`. This includes a request body that omits a field the server stores, and a value the frontend derives where the backend owns the real value. Report it only when the cause is local logic, not the shape of the request.
 - Form, text input, URL, file upload, and chart edge cases → `persona-form-behaviour`, `persona-text-input`, `persona-url-state`, `persona-file-upload`, `persona-charts`.
 - Structure, smells, duplication, and library reuse → `persona-structure`. Names and type readability → `persona-readability`.
-- Whether a test covers the case → `persona-test-design`. Test code → `persona-vitest`.
+- Whether a test covers the case → `persona-tests` (test-design). Test code → `persona-tests`.
 - Whether the change does what the ticket or spec asks → `persona-ac-check`.
 
 ## Severity

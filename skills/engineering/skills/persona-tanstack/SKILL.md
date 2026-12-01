@@ -76,7 +76,7 @@ Find the project's own conventions in the repo (`CLAUDE.md`, `AGENTS.md`, the ex
 - General code structure/extraction/immutability → `persona-structure`.
 - Naming of keys/composables/files → `persona-readability`.
 - Non-query reactivity (`computed`/`watch` unrelated to queries) → `persona-vue-reactivity`.
-- Test mocking of queries → `persona-vitest`.
+- Test mocking of queries → `persona-tests` (vitest).
 
 ## Severity
 

@@ -61,7 +61,7 @@ If a caller hands you the PR body or the AC directly, use that instead of re-fet
 ## Out of lane: do NOT report
 
 - Code correctness, structure, extraction, naming, comments, tests, styling, reactivity, data-fetching → the other `persona-*` reviewers. You only judge **coverage/alignment against the ticket**, never *how* the code is written.
-- Whether delivered behaviour is *tested* deeply enough, and whether the PR's "Tested by" / Conditions cells are backed by real tests → `persona-test-design`. You judge delivery against the ACs, not test depth.
+- Whether delivered behaviour is *tested* deeply enough, and whether the PR's "Tested by" / Conditions cells are backed by real tests → `persona-tests` (test-design). You judge delivery against the ACs, not test depth.
 - Ticket body *formatting/style* (wiki-markup, headings, writing-style tells): not your job; you check the AC's substance, not its prose.
 - Wording-level AC nits, ordering, "could be phrased better": skip. Material gaps only.
 

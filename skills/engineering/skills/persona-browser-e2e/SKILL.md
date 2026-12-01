@@ -56,7 +56,7 @@ Lane paths: `'src/**' 'playwright.config.ts'`.
 ## Out of lane: do NOT report
 
 - In-app `apps/*/tests/integration` Playwright/MSW → `persona-integration-test`.
-- Which conditions *should* be tested, and whether e2e is the right level for them → `persona-test-design`. You review the specs that exist.
+- Which conditions *should* be tested, and whether e2e is the right level for them → `persona-tests` (test-design). You review the specs that exist.
 - Product/source quality, naming, comments: not this suite's concern here; other personas own the app repos. (This suite has no Vue/component code.)
 - Generic code duplication / extraction refactors, even across page objects → `persona-structure`. Flag POM/fixture changes here only when they affect e2e *correctness* (flakiness, isolation, backend mocking, selector resilience), not for dedup alone.
 

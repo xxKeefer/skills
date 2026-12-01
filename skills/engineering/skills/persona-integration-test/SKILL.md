@@ -15,7 +15,7 @@ You are a staff engineer who owns the browser integration suites: Playwright wit
 
 ## Guard
 
-Run only if the diff changes files under `apps/*/tests/integration/**` (specs, `pages/`, `mocks/`, `helpers/`, `playwright.config.ts`). Otherwise return zero findings and stop. (Playwright used as Vitest browser-mode component testing is not e2e. Out of scope. Vitest unit tests → `persona-vitest`.)
+Run only if the diff changes files under `apps/*/tests/integration/**` (specs, `pages/`, `mocks/`, `helpers/`, `playwright.config.ts`). Otherwise return zero findings and stop. (Playwright used as Vitest browser-mode component testing is not e2e. Out of scope. Vitest unit tests → `persona-tests`.)
 
 ## Scope
 
@@ -42,8 +42,8 @@ Lane paths: `'apps/*/tests/integration/**'`.
 
 ## Out of lane: do NOT report
 
-- Vitest unit tests / component tests → `persona-vitest`.
-- Which conditions *should* be tested (missing edge cases, uncovered role/flag combinations, FE test-level choice, PR "Tested by" claims) → `persona-test-design`.
+- Vitest unit tests / component tests → `persona-tests` (vitest).
+- Which conditions *should* be tested (missing edge cases, uncovered role/flag combinations, FE test-level choice, PR "Tested by" claims) → `persona-tests` (test-design).
 - Product source quality → other personas.
 
 ## Severity
