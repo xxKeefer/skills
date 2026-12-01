@@ -36,7 +36,7 @@ Rebuild `/mob-review` on the overbridge design: lane stats first, then a compute
 - [ ] **I.** Add `docs/agents/personas/<lane>.md` with `extends: <lane>` to a repo, and run the panel → the lane's brief names the addendum, and no subagent runs for the addendum alone.
 - [ ] **J.** Run the panel on a diff with a minor performance cost → the report drops the finding.
 - [ ] **K.** Run the panel on a change-requested finding with no production failure behind it → the report shows it as a nit.
-- [ ] **L.** Run the panel on a diff over the size limit → Step 1 reports the line count and a split proposal, and no pr-size subagent runs.
+- [x] **L.** Run the panel on a diff over the size limit → Step 1 reports the line count and a split proposal, and no pr-size subagent runs.
 - [ ] **M.** Run `persona-ui` on a diff that adds an error message with no recovery step → it raises a finding.
 - [ ] **N.** Run `/sad-path`, `/self-improve`, `/update-personas`, and `/visualise-pr` after the merge → each one resolves every persona path that it reads.
 - [ ] **O.** Commit the change → the pre-commit scrub passes, and no shipped persona names employer code.
@@ -160,7 +160,7 @@ Design note (the seam between `/mob-review` and the personas):
 
 ### Phase 2: The script picks the panel
 
-- [ ] **2.1. Compute the PR size in Step 1, and delete the pr-size lane.** Seam: `panel.py` size line. Conditions: C8.
+- [x] **2.1. Compute the PR size in Step 1, and delete the pr-size lane.** Seam: `panel.py` size line. Conditions: C8.
   - Write the size part of `skills/engineering/skills/mob-review/scripts/panel.py` test-first. `mob-review` Step 1 runs it and puts the line count in the report. Over the limit, the report gets one split proposal line and one "unrelated concerns" line.
   - Delete `persona-pr-size`. Change each `→ persona-pr-size` line in other personas to point at the Step 1 size line.
   - Done: the C8 tests pass. A run on a diff over 400 lines prints `over limit`, and `mob-review` has no pr-size lane. Proves L.
@@ -271,5 +271,6 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 | scrub (orchestrator) | 1 | 2 | 2 | 100% |
 
 - 2026-12-02: step 1.2 done. The stats cancel no merge and no deletion. Context lists the test and the result for each merge group. Async-state is the nearest case, so step 3.3 keeps its rules in the `SKILL.md` body.
+- 2026-12-02: step 2.1 done. `panel.py` prints the size line, and its 9 C8 tests pass. On the branch diff vs `main` before this step, it prints `size: 505 changed lines, over limit`. `mob-review` Step 1 runs it, and writes a Split line and a Concerns line when the size is over the limit. `REPORT.md` puts them in the run `meta`. `persona-pr-size` is gone, and each pointer to it names the Step 1 `size:` line. Its Test weight rule moved to `persona-test-quality` as rule 7.
 
 - Decision log: decisions_mob-review-lane-merge.tsv
