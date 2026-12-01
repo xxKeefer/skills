@@ -180,7 +180,7 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
   - Done: `persona-structure` exists, `/update-personas` names the new path, and C10 and C11 pass.
 - [x] **3.3. Merge error-handling, async-state, and resilience into persona-failure-paths.** Seam: `persona-failure-paths/SKILL.md`. Conditions: C10, C11.
   - Done: `persona-failure-paths` exists, and C10 and C11 pass for its lanes.
-- [ ] **3.4. Merge test-design, test-quality, and vitest into persona-tests.** Seam: `persona-tests/SKILL.md`. Conditions: C10, C11.
+- [x] **3.4. Merge test-design, test-quality, and vitest into persona-tests.** Seam: `persona-tests/SKILL.md`. Conditions: C10, C11.
   - `/self-improve` writes the hotspots that `persona-test-design` reads, and names it in two files. Point both at `persona-tests`. Keep the test-design cap of five findings for its section.
   - Done: `persona-tests` exists, `/self-improve` names it, and C10 and C11 pass.
 - [ ] **3.5. Merge a11y, design-system, and i18n into persona-ui, with the copy rules.** Seam: `persona-ui/SKILL.md`. Conditions: C10, C11, C14.
@@ -279,5 +279,7 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 - 2026-12-02: step 3.2 done. `persona-structure` holds a 5.1 KB `SKILL.md` with a Guard line for each section, and code-quality, architecture, and best-practice in `references/<old lane>.md`, with each rule number kept. The 16 old reference files moved beside them. The lane has the `reviewer` role, because architecture had it. `/update-personas` Part A names `persona-structure/references/`. Each pointer to the old lanes names `persona-structure`, with a rule cited as `(code-quality 10)` or `(architecture 4)`. `panel.spec.py` passes 31 tests.
 
 - 2026-12-02: step 3.3 done. `persona-failure-paths` holds async-state as a section in `SKILL.md` (10,176 bytes), as step 1.2 recorded, and error-handling and resilience in `references/error-handling.md` and `references/resilience.md`, with each rule number kept. The three `diff-signals.md` files are now `<lane>-diff-signals.md`. The resilience catalogue and fixtures keep their names. The old three folders are gone, and each pointer to them names `persona-failure-paths`. `panel.spec.py` passes 31 tests.
+
+- 2026-12-02: step 3.4 done. `persona-tests` holds a 5.6 KB `SKILL.md` with a Guard line for each section, and test-design, test-quality, and vitest in `references/<old lane>.md`, with each rule number kept. The 10 old reference files moved beside them. The lane has the `reviewer` role, because test-design had it, and its `guard-files` are the union of the three old lists. The SKILL.md keeps the test-design cap of five findings. `/self-improve` and its `defect-mining.md` name `persona-tests`. ADR 0012 names the old lane as a section of `persona-tests`, because the C10 check reads every markdown file. `panel.spec.py` passes 31 tests.
 
 - Decision log: decisions_mob-review-lane-merge.tsv
