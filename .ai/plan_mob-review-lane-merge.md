@@ -175,7 +175,7 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 
 - [x] **3.1. Merge comments, naming, and typing into persona-readability.** Seam: `persona-readability/SKILL.md`. Conditions: C10, C11.
   - Done: `persona-readability` exists, the three old folders are gone, and C10 and C11 pass for them.
-- [ ] **3.2. Merge code-quality, architecture, and best-practice into persona-structure.** Seam: `persona-structure/SKILL.md`. Conditions: C10, C11.
+- [x] **3.2. Merge code-quality, architecture, and best-practice into persona-structure.** Seam: `persona-structure/SKILL.md`. Conditions: C10, C11.
   - `/update-personas` names `persona-best-practice` for its version check. Point it at the new reference file.
   - Done: `persona-structure` exists, `/update-personas` names the new path, and C10 and C11 pass.
 - [ ] **3.3. Merge error-handling, async-state, and resilience into persona-failure-paths.** Seam: `persona-failure-paths/SKILL.md`. Conditions: C10, C11.
@@ -275,5 +275,7 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 - 2026-12-02: step 2.2 done. Each of the 37 personas has `guard-files`, `judge-hunks`, and `panel-model` in its frontmatter. `panel.py` prints a launch, judge, or skip line for each lane, then the size line. Its 29 tests pass, with the C4 to C7 and C10 checks. `PANEL.md` has no Guard column and no Model list. On this branch's diff vs `main`, it launches 6 lanes, judges 3 (ac-check, api-spec, decisions-log), and skips 28. `mob-review` Steps 1 to 3, `BRIEF-EXTRAS.md`, `CALIBRATION.md`, `update-personas`, the engineering `CLAUDE.md`, and the utility `models.md` section now name the frontmatter.
 
 - 2026-12-02: step 3.1 done. `persona-readability` holds comments as a section in `SKILL.md` (6.8 KB), and naming and typing in `references/naming.md` and `references/typing.md`, with each rule number kept. The old three folders are gone, and each pointer to them names `persona-readability`. `RealRepo` has a `MERGED` map: each later merge step adds one line, and gets the C11 check and the 10 KB check for its lane. A new C10 test checks that each `persona-<name>` in a markdown file names a folder. `panel.spec.py` passes 31 tests.
+
+- 2026-12-02: step 3.2 done. `persona-structure` holds a 5.1 KB `SKILL.md` with a Guard line for each section, and code-quality, architecture, and best-practice in `references/<old lane>.md`, with each rule number kept. The 16 old reference files moved beside them. The lane has the `reviewer` role, because architecture had it. `/update-personas` Part A names `persona-structure/references/`. Each pointer to the old lanes names `persona-structure`, with a rule cited as `(code-quality 10)` or `(architecture 4)`. `panel.spec.py` passes 31 tests.
 
 - Decision log: decisions_mob-review-lane-merge.tsv
