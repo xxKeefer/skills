@@ -152,6 +152,11 @@ When the rubric ran, follow Step 4 of [`RUBRIC.md`](RUBRIC.md).
 
 Some persona pairs can land on the same line. Resolve each pair as the Known overlaps section of [`PANEL.md`](PANEL.md) says.
 
+**Triage each finding from its JSON alone.** Read only `severity`, `category`, `summary`, and `detail`. Keep the count of each dropped finding for the coverage table.
+
+- **Drop a `persona-performance` finding with a minor cost.** The cost is minor unless `summary` or `detail` names one of these: work that grows with the input (a loop over a list, one request for each item, a re-render of a full list), work on each render, keystroke, scroll, or request, or a measured number (milliseconds, kilobytes, a request count).
+- **Show a `change-requested` finding as a `nit` when it names no production failure.** A production failure is a result that a user or a system gets in production: wrong output, lost or bad data, a crash or an unhandled error, a security hole, or a page or flow that does not work. A broken rule, a missing test, or code that is hard to read is not a production failure. This rule does not apply to `persona-ac-check` findings.
+
 **Drop anything Copilot already raised.** When Step 1 saved a non-empty `$SCRATCH/copilot.jsonl`, follow Step 4 of [`COPILOT.md`](COPILOT.md).
 
 **On someone else's code, drop every nit.** Keep the count for the coverage table.
