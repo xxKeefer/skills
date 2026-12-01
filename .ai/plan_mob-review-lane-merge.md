@@ -37,7 +37,7 @@ Rebuild `/mob-review` on the overbridge design: lane stats first, then a compute
 - [ ] **J.** Run the panel on a diff with a minor performance cost → the report drops the finding.
 - [ ] **K.** Run the panel on a change-requested finding with no production failure behind it → the report shows it as a nit.
 - [x] **L.** Run the panel on a diff over the size limit → Step 1 reports the line count and a split proposal, and no pr-size subagent runs.
-- [ ] **M.** Run `persona-ui` on a diff that adds an error message with no recovery step → it raises a finding.
+- [x] **M.** Run `persona-ui` on a diff that adds an error message with no recovery step → it raises a finding.
 - [ ] **N.** Run `/sad-path`, `/self-improve`, `/update-personas`, and `/visualise-pr` after the merge → each one resolves every persona path that it reads.
 - [ ] **O.** Commit the change → the pre-commit scrub passes, and no shipped persona names employer code.
 
@@ -183,7 +183,7 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 - [x] **3.4. Merge test-design, test-quality, and vitest into persona-tests.** Seam: `persona-tests/SKILL.md`. Conditions: C10, C11.
   - `/self-improve` writes the hotspots that `persona-test-design` reads, and names it in two files. Point both at `persona-tests`. Keep the test-design cap of five findings for its section.
   - Done: `persona-tests` exists, `/self-improve` names it, and C10 and C11 pass.
-- [ ] **3.5. Merge a11y, design-system, and i18n into persona-ui, with the copy rules.** Seam: `persona-ui/SKILL.md`. Conditions: C10, C11, C14.
+- [x] **3.5. Merge a11y, design-system, and i18n into persona-ui, with the copy rules.** Seam: `persona-ui/SKILL.md`. Conditions: C10, C11, C14.
   - Add a generic UI copy section: heading and button case follows the repo's sibling strings, and an error message says how to recover. A repo's house style goes in an addendum.
   - Done: `persona-ui` exists, C10 and C11 pass, and a run on a throwaway diff that adds an error message with no recovery step returns a finding. Proves M.
 - [ ] **3.6. Merge form-behaviour, text-input, value-display, url-state, and file-upload into persona-ui-input.** Seam: `persona-ui-input/SKILL.md`. Conditions: C10, C11.
@@ -283,5 +283,6 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 - 2026-12-02: step 3.4 done. `persona-tests` holds a 5.6 KB `SKILL.md` with a Guard line for each section, and test-design, test-quality, and vitest in `references/<old lane>.md`, with each rule number kept. The 10 old reference files moved beside them. The lane has the `reviewer` role, because test-design had it, and its `guard-files` are the union of the three old lists. The SKILL.md keeps the test-design cap of five findings. `/self-improve` and its `defect-mining.md` name `persona-tests`. ADR 0012 names the old lane as a section of `persona-tests`, because the C10 check reads every markdown file. `panel.spec.py` passes 31 tests.
 
 - 2026-12-02: step 3.5 merge done, C14 live check pending. `persona-ui` holds a 7.4 KB `SKILL.md` with a Guard line for each section, and a11y, design-system, and i18n in `references/<old lane>.md`, with each rule number kept. The three `diff-signals.md` files are now `<lane>-diff-signals.md`. The new copy section holds `copy 1` (heading and button case follows sibling strings) and `copy 2` (an error message says how to recover), and names the `docs/agents/personas/ui.md` addendum for house style. Each pointer to the old lanes names `persona-ui`. `panel.spec.py` passes 31 tests. The step stays open until a `persona-ui` run on a throwaway diff with an error message that has no recovery step returns a `copy 2` finding.
+- 2026-12-02: step 3.5 done. C14 passed: `panel.py` made `ui` a judge lane on a throwaway `.vue` diff that adds the error "Something went wrong." with no Retry control, and a `persona-ui` run at the mechanical reviewer role returned one `copy` Nit on that line, with a recovery step as its suggestion. Proves M.
 
 - Decision log: decisions_mob-review-lane-merge.tsv
