@@ -214,7 +214,7 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 - [x] **5.2. Run the scrub over the branch.** Seam: `.githooks/pre-commit`. Conditions: C15.
   - Run `.githooks/pre-commit` from the repo root, and `sh .githooks/pre-commit_test.sh`.
   - Done: both pass on the branch head. Proves O.
-- [x] **5.3. Test.** Run the gates from Context: `python3 lane_stats.spec.py`, `python3 panel.spec.py`, `python3 skills/engineering/skills/work-on/scripts/check_principles.py .`, and both hook tests. This step changes no behaviour.
+- [x] **5.3. Test.** Run the gates from Context: `python3 panel.spec.py`, `python3 skills/engineering/skills/work-on/scripts/check_principles.py .`, and both hook tests. This step changes no behaviour.
   - Done: the gates are green.
 - [ ] **5.4. Review.** Depends on every earlier step. Review the branch with this plan: `/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`. This step changes no code.
   - Done: the report path and the reviewed base and head SHAs are in this line.

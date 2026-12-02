@@ -46,8 +46,8 @@ Compute the changed-file list and the diff **once, to disk**, and hand every per
 ```bash
 SCRATCH="${TMPDIR:-/tmp}/mob-$(git rev-parse --abbrev-ref HEAD | tr / -)-$(git rev-parse --short HEAD)"
 mkdir -p "$SCRATCH"
-git diff --name-only --merge-base "$BASE" HEAD > "$SCRATCH/files.txt"
-git diff        --merge-base "$BASE" HEAD > "$SCRATCH/diff.patch"
+git -c core.quotePath=false diff --name-only --merge-base "$BASE" HEAD > "$SCRATCH/files.txt"
+git -c core.quotePath=false diff             --merge-base "$BASE" HEAD > "$SCRATCH/diff.patch"
 git diff --stat --merge-base "$BASE" HEAD | tail -1
 cat "$SCRATCH/files.txt"
 ```
@@ -64,15 +64,7 @@ cat "$SCRATCH/panel.txt"
 
 Step 2 reads its lane lines. Keep its `size:` line for the report. The count holds test lines, and leaves out lockfiles,
 generated files, and snapshots. No subagent sizes the diff. When the line says `over limit`, read
-`git diff --stat --merge-base "$BASE" HEAD` and the commit subjects, and write two lines for the
-report:
-
-- **Split:** the slices, bottom to top, each with its files and the slice it depends on. Each slice
-  is vertical: once it merges, a user can exercise it end to end. A pure refactor of code that
-  already ships can sit at the bottom. Independent slices are separate PRs, not a stack. When the
-  diff is one atomic change, such as a mechanical rename, say `none: one atomic change`.
-- **Concerns:** the unrelated concerns that the diff bundles, such as a refactor and a feature, or
-  `none`.
+[`OVER-LIMIT.md`](OVER-LIMIT.md), and write the two lines that it gives.
 
 If `files.txt` is empty, report "no changes vs $BASE" and stop.
 
@@ -154,8 +146,8 @@ Some persona pairs can land on the same line. Resolve each pair as the Known ove
 
 **Triage each finding from its JSON alone.** Read only `severity`, `category`, `summary`, and `detail`. Keep the count of each dropped finding for the coverage table.
 
-- **Drop a `persona-performance` finding with a minor cost.** The cost is minor unless `summary` or `detail` names one of these: work that grows with the input (a loop over a list, one request for each item, a re-render of a full list), work on each render, keystroke, scroll, or request, or a measured number (milliseconds, kilobytes, a request count).
-- **Show a `change-requested` finding as a `nit` when it names no production failure.** A production failure is a result that a user or a system gets in production: wrong output, lost or bad data, a crash or an unhandled error, a security hole, a page or flow that does not work, or a `persona-performance` cost that the rule above keeps. A broken rule, a missing test, or code that is hard to read is not a production failure. This rule does not apply to `persona-ac-check` findings.
+- **Drop a finding whose `category` is `bundle-size` when its cost is minor.** A `vue-reactivity` or `tanstack` finding goes to the next rule. The cost is minor unless `summary` or `detail` names one of these: work that grows with the input (a loop over a list, one request for each item, a re-render of a full list), work on each render, keystroke, scroll, or request, or a measured number (milliseconds, kilobytes, a request count).
+- **Show a `change-requested` finding as a `nit` when it names no production failure.** A production failure is a result that a user or a system gets in production: wrong output, lost or bad data, a crash or an unhandled error, a security hole, a page or flow that does not work, or a `bundle-size` cost that the rule above keeps. A broken rule, a missing test, or code that is hard to read is not a production failure. This rule does not apply to `persona-ac-check` findings.
 
 **Drop anything Copilot already raised.** When Step 1 saved a non-empty `$SCRATCH/copilot.jsonl`, follow Step 4 of [`COPILOT.md`](COPILOT.md).
 

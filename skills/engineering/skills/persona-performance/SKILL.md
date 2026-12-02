@@ -42,7 +42,7 @@ judge-hunks:
   - 'v-if'
   - 'v-show'
   - '<component'
-  - '"(dependencies|devDependencies|peerDependencies|sideEffects|exports)"'
+  - '["](dependencies|devDependencies|peerDependencies|sideEffects|exports)"'
   - '^\s*"[@\w/.-]+":\s*"[\^~]?\d'
   - '(?i)\b(build|rollup|chunk|define|plugins)\b'
 panel-model: mechanical reviewer

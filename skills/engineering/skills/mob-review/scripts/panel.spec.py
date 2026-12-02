@@ -40,7 +40,6 @@ class Size(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return [line for line in r.stdout.splitlines() if line.startswith("size:")]
 
-    # C8
     def test_counts_added_and_removed_lines_and_not_context(self):
         self.assertEqual(self.panel(file_diff("src/a.ts", added=3, removed=2, context=5)),
                          ["size: 5 changed lines"])
@@ -77,6 +76,13 @@ class Size(unittest.TestCase):
 
     def test_empty_patch_is_zero_lines(self):
         self.assertEqual(self.panel(""), ["size: 0 changed lines"])
+
+    def test_a_missing_argument_prints_the_usage(self):
+        for args in (["files.txt"], ["files.txt", "diff.patch", "--repo"]):
+            with self.subTest(args=args):
+                r = subprocess.run(["python3", SCRIPT, *args], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 2)
+                self.assertIn("usage:", r.stderr)
 
 
 def persona(keys):
@@ -116,7 +122,6 @@ class Lanes(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return [line for line in r.stdout.splitlines() if not line.startswith("size:")]
 
-    # C4
     def test_an_include_glob_launches_the_lane(self):
         self.lane("ui", guard_files=["*.vue"])
         self.assertEqual(self.panel(["src/a/b.vue"]), ["launch ui mechanical reviewer"])
@@ -143,7 +148,6 @@ class Lanes(unittest.TestCase):
         self.lane("ui", guard_files=["*.vue"])
         self.assertEqual(self.panel(["README.md"]), ["skip ui no file matches"])
 
-    # C5
     def test_judge_hunks_matches_an_added_line(self):
         self.lane("errors", guard_files=["*.ts"], judge_hunks=["\\bcatch\\b"])
         diff = file_diff("src/a.ts", added=1).replace("+new", "+} catch (e) {")
@@ -170,7 +174,6 @@ class Lanes(unittest.TestCase):
         diff = file_diff("src/a.ts", added=1).replace("+new", "+label: 'Save'")
         self.assertEqual(self.panel(["src/a.ts"], diff), ["judge copy mechanical reviewer ['\"]Save"])
 
-    # C6
     def test_panel_model_prints_its_role(self):
         self.lane("security", guard_files=["*.ts"], panel_model="reviewer")
         self.assertEqual(self.panel(["src/a.ts"]), ["launch security reviewer"])
@@ -179,7 +182,6 @@ class Lanes(unittest.TestCase):
         self.lane("naming", guard_files=["*.ts"])
         self.assertEqual(self.panel(["src/a.ts"]), ["launch naming mechanical reviewer"])
 
-    # C7
     def test_a_lane_with_no_guard_files_is_a_judge_lane_on_any_diff(self):
         self.lane("ac-check", panel_model="reviewer")
         self.assertEqual(self.panel(["README.md"]), ["judge ac-check reviewer no file guard"])
@@ -203,7 +205,6 @@ class Lanes(unittest.TestCase):
             f.write(text)
         return repo, os.path.join(folder, name)
 
-    # C9
     def test_an_addendum_joins_the_launch_line_of_its_lane(self):
         self.lane("ui", guard_files=["*.vue"])
         repo, path = self.addendum("ui.md", "---\nextends: ui\n---\n\nRules.\n")
@@ -268,7 +269,6 @@ class RealRepo(unittest.TestCase):
                 with open(path) as f:
                     yield name[len("persona-"):], panel.frontmatter(f.read())
 
-    # C10
     def test_every_persona_frontmatter_parses(self):
         for lane, keys in self.personas():
             with self.subTest(lane=lane):
@@ -277,6 +277,7 @@ class RealRepo(unittest.TestCase):
                 for key in ("guard-files", "judge-hunks"):
                     self.assertIsInstance(keys.get(key, []), list)
                     self.assertTrue(all(keys.get(key, [])))
+                    self.assertFalse([item for item in keys.get(key, []) if item[:1] in "'\""])
                 self.assertTrue(any(not g.startswith("!") for g in keys.get("guard-files", ["x"])))
                 for pattern in keys.get("judge-hunks", []):
                     re.compile(pattern)
@@ -371,7 +372,21 @@ class RealRepo(unittest.TestCase):
     def test_a_posthog_call_in_a_js_file_reaches_analytics(self):
         self.assertReaches("analytics", "src/checkout.js", "posthog.capture('order_placed')")
 
-    # C11
+    def test_a_non_ascii_file_name_reaches_ui_and_correctness(self):
+        for lane in ("ui", "correctness"):
+            with self.subTest(lane=lane):
+                self.assertReaches(lane, "src/Café.vue", "<p>{{ total }}</p>")
+
+    def test_every_git_diff_that_writes_a_scratch_file_keeps_non_ascii_paths(self):
+        writes = []
+        for name in ("SKILL.md", "BRIEF-EXTRAS.md"):
+            with open(os.path.join(SKILLS, "mob-review", name)) as f:
+                writes += re.findall(r"git\b[^`\n]*?\bdiff\b[^`\n]*?> \"\$SCRATCH/[^`\n]*", f.read())
+        self.assertEqual(len(writes), 4)
+        for line in writes:
+            with self.subTest(line=line):
+                self.assertTrue(line.startswith("git -c core.quotePath=false diff "))
+
     def test_each_old_lane_is_a_section_or_a_reference_file_of_its_new_lane(self):
         for lane, olds in MERGED.items():
             folder = os.path.join(SKILLS, f"persona-{lane}")

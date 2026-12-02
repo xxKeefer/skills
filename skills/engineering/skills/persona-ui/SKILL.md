@@ -37,7 +37,7 @@ judge-hunks:
   - '\$?\bt\('
   - '<i18n-t'
   - 'useI18n'
-  - '":\s*"'
+  - '["]:\s*"'
   - '>[^<>{}]*[A-Za-z]{3,}'
   - '[\''"`][A-Z][a-z]+ [a-z]'
   - '\b(label|title|placeholder|message|text|description|tooltip)\s*[:=]'

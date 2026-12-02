@@ -6,10 +6,10 @@ in changed lines, with `over limit` above 400. With `--repo`, each addendum in
 
 Usage: panel.py <files.txt> <diff.patch> [--repo <path>]
 """
+import argparse
 import glob
 import os
 import re
-import sys
 
 LIMIT = 400
 NOT_COUNTED = re.compile(
@@ -138,6 +138,9 @@ def main(files_path, patch_path, repo=None):
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    repo = args[args.index("--repo") + 1] if "--repo" in args else None
-    main(args[0], args[1], repo)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("files")
+    parser.add_argument("patch")
+    parser.add_argument("--repo")
+    a = parser.parse_args()
+    main(a.files, a.patch, a.repo)
