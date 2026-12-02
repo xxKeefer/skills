@@ -39,7 +39,7 @@ Rebuild `/mob-review` on the overbridge design: lane stats first, then a compute
 - [x] **L.** Run the panel on a diff over the size limit → Step 1 reports the line count and a split proposal, and no pr-size subagent runs.
 - [x] **M.** Run `persona-ui` on a diff that adds an error message with no recovery step → it raises a finding.
 - [x] **N.** Run `/sad-path`, `/self-improve`, `/update-personas`, and `/visualise-pr` after the merge → each one resolves every persona path that it reads.
-- [ ] **O.** Commit the change → the pre-commit scrub passes, and no shipped persona names employer code.
+- [x] **O.** Commit the change → the pre-commit scrub passes, and no shipped persona names employer code.
 
 ## Context
 
@@ -211,10 +211,10 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 - [x] **5.1. Replay past review diffs through the new panel.** Seam: `/mob-review`, end to end. Conditions: C12.
   - Pick up to five reports with change-requested findings. Rebuild each diff from the `Base`, head, and `Folder` meta. Run the new panel on it. Compare the subagent count and the CR findings with the old run.
   - Done: a table in Progress gives old and new subagent counts for each replay, and each old CR finding is found again or is listed under Follow-ups as a known loss. Proves H.
-- [ ] **5.2. Run the scrub over the branch.** Seam: `.githooks/pre-commit`. Conditions: C15.
+- [x] **5.2. Run the scrub over the branch.** Seam: `.githooks/pre-commit`. Conditions: C15.
   - Run `.githooks/pre-commit` from the repo root, and `sh .githooks/pre-commit_test.sh`.
   - Done: both pass on the branch head. Proves O.
-- [ ] **5.3. Test.** Run the gates from Context: `python3 lane_stats.spec.py`, `python3 panel.spec.py`, `python3 skills/engineering/skills/work-on/scripts/check_principles.py .`, and both hook tests. This step changes no behaviour.
+- [x] **5.3. Test.** Run the gates from Context: `python3 lane_stats.spec.py`, `python3 panel.spec.py`, `python3 skills/engineering/skills/work-on/scripts/check_principles.py .`, and both hook tests. This step changes no behaviour.
   - Done: the gates are green.
 - [ ] **5.4. Review.** Depends on every earlier step. Review the branch with this plan: `/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`. This step changes no code.
   - Done: the report path and the reviewed base and head SHAs are in this line.
@@ -326,3 +326,5 @@ Known losses from the step 5.1 replay. Each one is an old change-requested findi
   - Controls: the old architecture, vue-reactivity, comments, and typing personas from b285121 ran on the same diffs. The first three gave the same result as the new lane. The old typing persona raised a CR (a double cast in a spec fixture) that the new readability lane missed on two runs, because the lane did not read `references/typing.md`. Commit be0b488 adds a Sections rule to `PERSONA-CONTRACT.md`: a lane reads the file of each section whose guard holds. A third run then raised the typing CR.
   - Each miss is under Follow-ups. Five are in lanes that the merge did not change. Proves H.
 
+- 2026-12-02: step 5.2 done. `.githooks/pre-commit HEAD` passes over the full tree at the branch head, and `core.hooksPath` is `.githooks`, so the hook also ran on each of the 37 commits. `pre-commit_test.sh` passes. Proves O.
+- 2026-12-02: step 5.3 done. `lane_stats.spec.py` (8 tests) and `panel.spec.py` (48 tests) pass, `check_principles.py` exits 0, and both hook tests pass.
