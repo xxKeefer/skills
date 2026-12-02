@@ -326,6 +326,51 @@ class RealRepo(unittest.TestCase):
                     with self.subTest(file=os.path.relpath(path, REPO), lane=lane):
                         self.assertTrue(os.path.isdir(os.path.join(SKILLS, f"persona-{lane}")))
 
+    def real_panel(self, path, *added):
+        with tempfile.TemporaryDirectory() as d:
+            listing, patch = os.path.join(d, "files.txt"), os.path.join(d, "diff.patch")
+            with open(listing, "w") as f:
+                f.write(path + "\n")
+            with open(patch, "w") as f:
+                f.write(file_diff(path).replace("@@ -1,0 +1,0 @@", f"@@ -0,0 +1,{len(added)} @@")
+                        + "".join(f"+{line}\n" for line in added))
+            r = subprocess.run(["python3", SCRIPT, listing, patch], capture_output=True, text=True,
+                               env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        return {line.split()[1]: line for line in r.stdout.splitlines() if not line.startswith("size:")}
+
+    def assertReaches(self, lane, path, *added):
+        line = self.real_panel(path, *added)[lane]
+        self.assertRegex(line, r"^(launch|judge) ", f"{path}: {line}")
+
+    def test_a_js_catch_reaches_failure_paths(self):
+        self.assertReaches("failure-paths", "src/stores/cart.js", "  .catch(() => {})")
+
+    def test_a_company_switch_line_reaches_failure_paths(self):
+        self.assertReaches("failure-paths", "apps/web/src/stores/cart.ts",
+                           "bus.on('company-switched', () => { items.value = [] })")
+
+    def test_source_in_a_language_off_the_old_list_reaches_the_any_language_lanes(self):
+        for path in ("lib/cart.dart", "lib/cart.ex", "db/migrate.sql", "bin/release", ".githooks/pre-push"):
+            for lane in ("structure", "tests", "correctness"):
+                with self.subTest(path=path, lane=lane):
+                    self.assertReaches(lane, path, "total = price * qty")
+
+    def test_a_tests_file_reaches_tests(self):
+        self.assertReaches("tests", "Tests/CartTests.vb", "Assert.AreEqual(2, total)")
+
+    def test_a_class_string_in_a_jsx_or_less_file_reaches_ui(self):
+        self.assertReaches("ui", "src/components/Cart.jsx", '<div className="flex gap-2">')
+        self.assertReaches("ui", "src/styles/main.less", "  color: var(--brand);")
+
+    def test_a_nested_api_field_read_reaches_ui_input(self):
+        self.assertReaches("ui-input", "apps/web/src/order.ts", "  const name = order.product.name")
+
+    def test_a_query_in_a_js_file_outside_apps_reaches_performance(self):
+        self.assertReaches("performance", "src/api/orders.js", "export const useOrders = () => useQuery(opts)")
+
+    def test_a_posthog_call_in_a_js_file_reaches_analytics(self):
+        self.assertReaches("analytics", "src/checkout.js", "posthog.capture('order_placed')")
+
     # C11
     def test_each_old_lane_is_a_section_or_a_reference_file_of_its_new_lane(self):
         for lane, olds in MERGED.items():

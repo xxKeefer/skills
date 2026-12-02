@@ -5,6 +5,8 @@ disable-model-invocation: true
 guard-files:
   - '*.ts'
   - '*.tsx'
+  - '*.js'
+  - '*.jsx'
   - '*.vue'
   - '!*.test.*'
   - '!*.spec.*'

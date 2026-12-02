@@ -5,6 +5,10 @@ disable-model-invocation: true
 guard-files:
   - '*.ts'
   - '*.tsx'
+  - '*.js'
+  - '*.jsx'
+  - '*.mjs'
+  - '*.cjs'
   - '*.vue'
   - '!*.test.*'
   - '!*.spec.*'
@@ -22,38 +26,26 @@ judge-hunks:
   - '\b(useMutation|mutate|mutateAsync)\b'
   - '\b(isPending|isFetching|isError)\b'
   - '\b(initialData|placeholderData)\b'
-  - 'AbortController'
-  - '\bsignal\b'
-  - 'onWatcherCleanup'
+  - 'AbortController|\bsignal\b|onWatcherCleanup'
   - '\$reset'
-  - '(?i)logout'
   - 'route\.(params|query)'
-  - '\bcatch\b'
-  - '\bfinally\b'
-  - '\bthrow\b'
-  - '\breject\b'
-  - '\bonError\b'
+  - '(?i)axios|interceptor|logout|\b(auth|session)|\b(put|patch)\b'
+  - '(?i)(company|account)\W?switch|switch\w*(company|account)'
+  - '\b(catch|finally|throw|reject|onError)\b'
   - 'captureException'
   - 'console\.'
   - '\bfetch\('
   - 'response\.ok'
   - '\bPromise\.'
   - '\w*Error\b'
-  - '(?i)axios'
-  - '(?i)interceptor'
   - '\b(401|403)\b'
-  - '(?i)\b(auth|session)'
   - 'QueryClient|QueryCache|MutationCache'
   - '\bretry(Delay)?\b'
-  - 'networkMode'
-  - 'refetchInterval'
-  - 'refetchOnWindowFocus'
+  - 'networkMode|refetch(Interval|OnWindowFocus)'
   - 'BroadcastChannel'
-  - '\bstorage\b'
-  - '(local|session)Storage'
+  - '\bstorage\b|(local|session)Storage'
   - 'router\.onError'
   - '\bimport\('
-  - '(?i)\b(put|patch)\b'
 panel-model: mechanical reviewer
 ---
 
@@ -66,8 +58,8 @@ numbers. Cite a rule with its section name, such as `async-state 5` or `error-ha
 
 ## Guard
 
-Apply each section only when its guard holds on the **changed lines** of non-test `.ts`/`.vue`
-source. Judge the hunks, not the file: a trigger on an unchanged context line does not count. When
+Apply each section only when its guard holds on the **changed lines** of non-test JS, TS, or
+`.vue` source. Judge the hunks, not the file: a trigger on an unchanged context line does not count. When
 no section applies, return zero findings and stop.
 
 - **async-state:** `await`, `.then(`, an async watcher, a mutation, a pending or error flag,

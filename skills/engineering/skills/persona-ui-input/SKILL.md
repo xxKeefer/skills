@@ -48,6 +48,7 @@ judge-hunks:
   - '(?i)\b(ip|cidr|mac|asn)\b'
   - '(?i)mask'
   - '\{\{'
+  - '\w\??\.\w+\??\.\w'
   - '\$\{'
   - 'toLocaleString'
   - '\bIntl\.'
