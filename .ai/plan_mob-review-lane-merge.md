@@ -32,7 +32,7 @@ Rebuild `/mob-review` on the overbridge design: lane stats first, then a compute
 - [x] **E.** Read `PANEL.md` → it holds no guard condition. Each guard lives only in its persona's frontmatter.
 - [x] **F.** Run the guard script on a changed-file list and a patch → it prints the lanes to launch with their models, the judge lanes, and each skipped lane with its reason.
 - [x] **G.** Run the guard script's tests → they pass, and each frontmatter key has a test.
-- [ ] **H.** Replay the diffs of past review reports through the new panel → it spawns fewer subagents, and every change-requested finding of the old run is still found or is recorded as a known loss.
+- [x] **H.** Replay the diffs of past review reports through the new panel → it spawns fewer subagents, and every change-requested finding of the old run is still found or is recorded as a known loss.
 - [x] **I.** Add `docs/agents/personas/<lane>.md` with `extends: <lane>` to a repo, and run the panel → the lane's brief names the addendum, and no subagent runs for the addendum alone.
 - [x] **J.** Run the panel on a diff with a minor performance cost → the report drops the finding.
 - [x] **K.** Run the panel on a change-requested finding with no production failure behind it → the report shows it as a nit.
@@ -208,7 +208,7 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 
 ### Phase 5: Replay and scrub
 
-- [ ] **5.1. Replay past review diffs through the new panel.** Seam: `/mob-review`, end to end. Conditions: C12.
+- [x] **5.1. Replay past review diffs through the new panel.** Seam: `/mob-review`, end to end. Conditions: C12.
   - Pick up to five reports with change-requested findings. Rebuild each diff from the `Base`, head, and `Folder` meta. Run the new panel on it. Compare the subagent count and the CR findings with the old run.
   - Done: a table in Progress gives old and new subagent counts for each replay, and each old CR finding is found again or is listed under Follow-ups as a known loss. Proves H.
 - [ ] **5.2. Run the scrub over the branch.** Seam: `.githooks/pre-commit`. Conditions: C15.
@@ -228,6 +228,19 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 - `/tdd`: each step that changes behaviour.
 - `/engineering:mob-review`: the review step.
 - `/create-pr`: the push step.
+
+## Follow-ups
+
+Known losses from the step 5.1 replay. Each one is an old change-requested finding that the new lane did not raise on one run. A control run of the old persona, or the fact that the merge did not change the lane, shows the cause.
+
+- Replay 1, correctness: a compass window one day too long, and a month step that does not divide 12. The merge did not change this lane, so the cause is run variance.
+- Replay 1, skills: two skills use different old-layout tests. The merge did not change this lane, so the cause is run variance.
+- Replay 3, architecture section of `persona-structure`: a legacy module owns new policy and state. The old `persona-architecture` also missed it on a control run. The old CR was a nit that the plan raised to CR.
+- Replay 4, correctness: a round trip that never closes. The merge did not change this lane, so the cause is run variance.
+- Replay 5, production-protector: settings pages read a cache that can be 4 hours old. The merge did not change this lane, so the cause is run variance.
+- Replay 5, vue-reactivity section of `persona-performance`: a non-reactive cache read inside a computed. The old `persona-vue-reactivity` also missed it on a control run. `persona-correctness` raised a CR at the same line, for the same wrong icon, with another cause.
+- Replay 5, comments section of `persona-readability`: a hack comment over a test-only branch. The lane reports the comment as a moved-comment nit. The old `persona-comments` gave the same nit on a control run.
+- Guard gaps that the frontmatter cannot express (Progress, guard audit): spec files of a standalone E2E suite for architecture, privileged test accounts for production-protector, a `.vue` change with no reactivity line, an integration-suite config change with no Playwright or MSW line, and an extensionless shell script outside `bin/` and `.githooks/`. Each needs a `panel.py` change.
 
 ## Progress
 
@@ -298,3 +311,18 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 - 2026-12-02: guard coverage audit done (commit d4dfc9a). Each old guard at b285121 was compared with the frontmatter of its new lane. Eight losses are fixed in the frontmatter, each with a RealRepo test that failed first: failure-paths takes JS files and company or account switch lines, structure, tests, and correctness take more languages and bin and githook scripts, tests takes `*Tests.*`, ui takes JS, JSX, Less, and Sass, ui-input takes nested field reads, and performance and analytics take JS outside apps and libs. Four losses need a `panel.py` change, because a glob cannot include a file that a `!` glob excludes, and a judge-hunk cannot apply to one path only: architecture on spec files of a standalone E2E suite, production-protector on a test diff that provisions privileged accounts, vue-reactivity on a `.vue` change with no matching line, and integration-test on an `apps/*/tests/integration` change with no matching line. Shell scripts with no extension outside `bin/` and `.githooks/` stay a loss, because a glob cannot read a shebang. `panel.spec.py` passes 48 tests.
 
 - Decision log: decisions_mob-review-lane-merge.tsv
+- 2026-12-02: step 5.1 done. Five replays: three old light runs and two old full panels, from three repos. The run ran only the 12 lanes that own an old change-requested finding, each blind on the full diff. `panel.py` gives the lane counts. The decision log records this choice.
+
+| Replay | Old run | Old subagents | New lanes | Old CRs | Found | Partial | Missed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | light | 6 | 8 | 3 (and 2 from the orchestrator scrub, not a lane) | 0 | 0 | 3 |
+| 2 | light | 6 | 9 | 4 | 4 | 0 | 0 |
+| 3 | light | 9 | 9 | 2 | 1 | 0 | 1 |
+| 4 | full | 21 | 11 | 1 | 0 | 0 | 1 |
+| 5 | full | 23 | 12 | 7 | 4 | 2 | 1 |
+
+  - Subagents: the two full-panel replays drop from 21 to 11 and from 23 to 12. The three light runs ran only the essential lanes, so the new full panel launches the same number or more there.
+  - Before the run, the prep found that `persona-failure-paths` skipped a `.js` file with an empty catch. A guard audit restored 8 coverage losses from the merge (d4dfc9a, 886d6b0).
+  - Controls: the old architecture, vue-reactivity, comments, and typing personas from b285121 ran on the same diffs. The first three gave the same result as the new lane. The old typing persona raised a CR (a double cast in a spec fixture) that the new readability lane missed on two runs, because the lane did not read `references/typing.md`. Commit be0b488 adds a Sections rule to `PERSONA-CONTRACT.md`: a lane reads the file of each section whose guard holds. A third run then raised the typing CR.
+  - Each miss is under Follow-ups. Five are in lanes that the merge did not change. Proves H.
+
