@@ -36,7 +36,7 @@ read → review check → AC table → masthead → title and body → gate → 
      branch>`. A sub-task plan can be in the folder of its parent ticket, so search each subfolder.
    - Two or more files: ask which one. No file: there is no plan.
 4. From the plan, read the `## Acceptance criteria` section, the `## Test approach` section, the
-   feature flag in its gates, the `Follow-ups` section, the `goal` and `merge` keys of the YAML
+   feature flag in its gates, the `goal` and `merge` keys of the YAML
    header, the done line of each step, and the two SHAs in the done line of the review step: the
    reviewed base and the reviewed head. If the header has a
    `spec` key, read the `## Intent` section of that spec with `/look-up`.
@@ -80,17 +80,19 @@ blocks.
 
 ## Step 3: Build the AC table
 
-With no ACs, write no table and no Gaps line, and go to Step 4.
+With no ACs, write no table, and go to Step 4.
 
 If the plan has no Test approach section, derive one from the ACs and the diff. Read
 [`../../TEST-APPROACH.md`](../../TEST-APPROACH.md)
 and follow its Steps 1 to 3. Step 9 tells the user. The body does not say it.
 
-Fill the AC table and the Gaps line of [`templates/body.md`](templates/body.md), as its rules say.
-Take the Old behaviour and the Implementation of each row from the plan, else from the diff and the
-ticket.
+Fill the AC table of [`templates/body.md`](templates/body.md), as its rules say. Take the Old
+behaviour and the Implementation of each row from the plan, else from the diff and the ticket.
 
-**Done when:** each AC letter and each `—` row has a row, and each untested condition is a gap.
+List each planned condition that has no test in the diff. Each one is a gap. A gap stops the gate
+in Step 6. It never goes into the body.
+
+**Done when:** each AC letter and each `—` row has a row, and you have the list of gaps.
 
 ## Step 4: Write the masthead and the blocks
 
@@ -106,7 +108,7 @@ in the repo's `CONTEXT.md` glossary, if it has one. Follow [`templates/body.md`]
    `User` and `Why now` lines when the spec has them, in the reader's words. With no plan, take the
    reason from the ticket. With no goal and no ticket, remove the section. Do not invent a reason.
 3. **Details.** Write the bullets as the Details rules say: the merge order, the FF, the
-   user-facing change, the functional change, and the Step 3 Gaps line.
+   user-facing change, and the functional change.
 4. **Merge danger.** Name the door and the blast radius, as the merge danger rules say.
 5. **Evidence.** Show that the change works, before and after:
    - A screenshot is best, when the change is visual and the environment can take one.
@@ -115,8 +117,7 @@ in the repo's `CONTEXT.md` glossary, if it has one. Follow [`templates/body.md`]
    - With no evidence, remove the block. Do not invent output.
 6. **Related tickets.** Link the ticket, each ticket that it fixes, the PR or ticket below it in a
    stack or a `merge` key, each ticket that it unblocks, and the epic, as the rules say.
-7. **Follow-ups.** List each entry of the plan's `Follow-ups` section. With none, remove the block.
-8. **Commits.** List the Step 1 commits.
+7. **Commits.** List the Step 1 commits.
 
 **Done when:** the Summary has a visual, the Why gives the goal or is removed, the Details have
 their bullets, each block has its `<summary>` result, and no block invents content.
@@ -146,7 +147,7 @@ their bullets, each block has its `<summary>` result, and no block invents conte
    - Name no personal skill, agent, or review tool. Add no AI attribution.
 7. Scan the title and the body as [`DRAFT-SCAN.md`](../../DRAFT-SCAN.md) says. The `—` row
    marker in the AC table stays.
-   - A placeholder or an instruction from the template, except `reason needed`.
+   - A placeholder or an instruction from the template.
 
 **Done when:** the scan finds nothing.
 
@@ -160,13 +161,14 @@ Show, in this order:
 4. Each file in `git status --porcelain`. The PR holds only commits, so these files are not in it.
 5. The title and the body. For an open PR, show the current title and body first, then the new
    ones.
-6. Each `reason needed` gap.
+6. Each Step 3 gap.
 7. The door. Mark a one-way door in bold, so the user reads it before the PR goes out.
 
 Then push. Stop and change nothing only when one of these is true:
 
 - The Step 2 result shows drift since the review.
-- A `reason needed` gap remains.
+- A Step 3 gap remains. Give the fix: add the test with `/tdd`, or run `/build @<plan path>`.
+  Never offer to drop the condition, to change an AC, or to move the work to a follow-up.
 
 **Done when:** the summary is shown, and you went on to Step 7 or stopped on drift or a gap.
 

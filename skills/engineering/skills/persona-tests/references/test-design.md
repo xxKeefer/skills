@@ -25,7 +25,7 @@ Do not fetch the ticket. `persona-ac-check` reads it, and the test approach and 
 
 ## What you review
 
-1. **High-risk condition with no test (Change Requested).** An H behaviour whose invalid partition, boundary, permission-denied, error or invalid-transition condition has no test anywhere, and is not under the PR's **Gaps** or the plan's *Not testing*. Name the condition, the technique, any surviving mutation, and the cheapest proving level.
+1. **High-risk condition with no test (Change Requested).** An H behaviour whose invalid partition, boundary, permission-denied, error or invalid-transition condition has no test anywhere, and is not under the plan's *Not testing*. Name the condition, the technique, any surviving mutation, and the cheapest proving level.
 2. **Medium-risk condition with no test (Nit).** As 1 for an M behaviour, limited to its happy path and most likely failure. No M boundaries.
 
 An AC table, a plan test approach, or a rating that looks low: read [references/pr-table-and-plan-claims.md](pr-table-and-plan-claims.md) (rules 3, 4, 5).
@@ -47,7 +47,7 @@ A condition in a shared library function, or a suggested test that asserts a cal
 
 - **Change Requested:** 1, 3. Also 10, 4 and 6 when the behaviour is H. 8's reverse-direction bullet whenever the source guarantees the round-trip. 8's new-flag/branch bullet when H.
 - **Nit:** 2, 5, 7, 9. Also 10, 4 and 6 when M. 8's parameterised-table bullet (always). 8's new-flag/branch bullet when M.
-- **Future:** overflow past the cap, L-risk gaps worth a follow-up, a suite-wide `test.each` matrix the area would benefit from.
+- **Future:** overflow past the cap, a suite-wide `test.each` matrix the area would benefit from.
 
 Severity follows the **behaviour's risk**, not the rule. A missing boundary is Change Requested on a price and unreported on a tooltip.
 

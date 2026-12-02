@@ -74,4 +74,4 @@ A step with `Kind: docs`, `Kind: config`, or `Kind: mechanical`, or a title that
 
 ## Follow-ups
 
-<!-- Optional. Work found during the build that is out of scope. -->
+<!-- Optional. Work found during the build that is outside the ticket's goal. A gap in an AC or a planned condition is never a follow-up: close it in this branch. -->

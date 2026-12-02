@@ -27,8 +27,6 @@ Step 4 writes the masthead.
   - <what a user sees, one bullet each>
 - **Functional change:** <Yes | No>
   - <what the system does differently, one bullet each>
-- **Gaps:** <None | n>
-  - <condition>: <reason or follow-up>
 ```
 
 ### Details rules
@@ -39,10 +37,8 @@ Step 4 writes the masthead.
   Write `None` only when no flag gates the change.
 - **User-facing change** is what a user can see or do. **Functional change** is what the system
   does that a user cannot see, such as calls, storage, or lifecycle. With `No`, write no bullets.
-- **Gaps** lists each planned condition with no test in the diff, and each Not testing item. Each
-  gap has a reason or a follow-up. If the plan gives no reason, write `reason needed`, and the
-  gate asks for it. Write `**Gaps:** None` only when that is true. With no ACs, leave out the
-  line.
+- The body has no Gaps line and no Follow-ups block. A planned condition with no test stops the
+  gate in Step 6 of `SKILL.md`. Work outside the ticket's goal stays in the plan.
 
 ## Collapsed blocks
 
@@ -67,8 +63,7 @@ a blank line after `<summary>` and before `</details>`:
 | 5 | Description | `<n> areas` | The template's description: one bullet for each area of the change |
 | 6 | Each other template section | a count or a short result | That section |
 | 7 | Related tickets | `<n> ticket, <n> links` | The ticket links |
-| 8 | Follow-ups | `<n>` | Each entry of the plan's `Follow-ups` section |
-| 9 | Commits | `<n> (<count of each type>)` | One bullet for each commit |
+| 8 | Commits | `<n> (<count of each type>)` | One bullet for each commit |
 
 Write Merge danger in bold in its `<summary>` line when the door is one-way, so a reviewer sees it
 without opening the block.
