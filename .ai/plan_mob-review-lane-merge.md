@@ -34,8 +34,8 @@ Rebuild `/mob-review` on the overbridge design: lane stats first, then a compute
 - [x] **G.** Run the guard script's tests → they pass, and each frontmatter key has a test.
 - [ ] **H.** Replay the diffs of past review reports through the new panel → it spawns fewer subagents, and every change-requested finding of the old run is still found or is recorded as a known loss.
 - [x] **I.** Add `docs/agents/personas/<lane>.md` with `extends: <lane>` to a repo, and run the panel → the lane's brief names the addendum, and no subagent runs for the addendum alone.
-- [ ] **J.** Run the panel on a diff with a minor performance cost → the report drops the finding.
-- [ ] **K.** Run the panel on a change-requested finding with no production failure behind it → the report shows it as a nit.
+- [x] **J.** Run the panel on a diff with a minor performance cost → the report drops the finding.
+- [x] **K.** Run the panel on a change-requested finding with no production failure behind it → the report shows it as a nit.
 - [x] **L.** Run the panel on a diff over the size limit → Step 1 reports the line count and a split proposal, and no pr-size subagent runs.
 - [x] **M.** Run `persona-ui` on a diff that adds an error message with no recovery step → it raises a finding.
 - [x] **N.** Run `/sad-path`, `/self-improve`, `/update-personas`, and `/visualise-pr` after the merge → each one resolves every persona path that it reads.
@@ -202,7 +202,7 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 - [x] **4.1. Join a repo's addendum to its lane brief.** Seam: `panel.py` addendum part. Conditions: C9.
   - Add the addendum part of `panel.py` test-first, with `--repo`. `mob-review` Step 3 adds one line to the lane brief: read the addendum after the persona, and its rules win on a conflict. Document the file in `docs/agents/` setup text of `set-up-dev-workflow-skills`.
   - Done: the C9 tests pass, and a run with a throwaway `docs/agents/personas/ui.md` names it in the `persona-ui` brief and launches no extra subagent. Proves I.
-- [ ] **4.2. Triage findings at the merge.** Seam: `mob-review` Step 4. Conditions: C13.
+- [x] **4.2. Triage findings at the merge.** Seam: `mob-review` Step 4. Conditions: C13.
   - Add two rules to Step 4: drop a performance finding with a minor cost, and show a change-requested finding as a nit when it names no production failure.
   - Done: on a throwaway branch, the report drops the minor performance finding and shows the second finding as a nit. Proves J, K.
 
@@ -293,5 +293,6 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
 - 2026-12-02: step 4.1 done. `panel.py --repo <path>` reads `docs/agents/personas/*.md`, and adds `addendum <path>` to the launch or judge line of the lane that the `extends` key names. An addendum for a skipped lane adds nothing. An addendum for an unknown lane, or with no `extends` key, prints a `warn addendum` line and launches nothing. The 7 C9 tests pass, and a mutation check of the skip rule and of the warn line turned each test red. `mob-review` Step 1 passes `--repo`, Step 2 reads the `warn` line, Step 3 adds the addendum line to the lane brief, and `REPORT.md` puts `Addenda` in the run `meta`. `set-up-dev-workflow-skills` documents the file, and the utility plugin is 1.36.0. A throwaway repo in `/tmp` with `docs/agents/personas/ui.md` (`extends: ui`) and a `.vue` diff printed `judge ui mechanical reviewer <[A-Za-z/] addendum <path>/ui.md`, and 21 lines with and without `--repo`. Proves I. `panel.spec.py` passes 40 tests.
 
 - 2026-12-02: step 4.2 rules in, C13 live check pending. `mob-review` Step 4 now triages each finding from its JSON alone (`severity`, `category`, `summary`, `detail`), before the nit drop on someone else's code. It drops a `persona-performance` finding unless `summary` or `detail` names work that grows with the input, work on each render, keystroke, scroll, or request, or a measured number. It shows a `change-requested` finding as a `nit` unless it names a production failure: wrong output, lost or bad data, a crash or an unhandled error, a security hole, or a page or flow that does not work. `persona-ac-check` findings are exempt. The step stays open until a panel run on a throwaway branch drops a minor performance finding and shows a CR with no production failure as a nit. `panel.spec.py` passes 40 tests.
+- 2026-12-02: step 4.2 done. C13 ran twice with a fresh orchestrator agent on six lane findings. Run 1 dropped the minor performance finding and showed the missing-test CR as a nit, but it also cut a 200-request fan-out CR to a nit. Commit f76082c counts a performance cost that the minor-cost rule keeps as a production failure. Run 2 dropped P1, kept P2 and the bad-data CR at change-requested, showed the missing-test and duplicate-helper CRs as nits, and held the ac-check CR apart. Proves J and K.
 
 - Decision log: decisions_mob-review-lane-merge.tsv
