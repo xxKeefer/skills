@@ -216,9 +216,13 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
   - Done: both pass on the branch head. Proves O.
 - [x] **5.3. Test.** Run the gates from Context: `python3 panel.spec.py`, `python3 skills/engineering/skills/work-on/scripts/check_principles.py .`, and both hook tests. This step changes no behaviour.
   - Done: the gates are green.
-- [ ] **5.4. Review.** Depends on every earlier step. Review the branch with this plan: `/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`. This step changes no code.
+- [x] **5.4. Review.** Depends on every earlier step. Review the branch with this plan: `/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`. This step changes no code.
+  - Done: the report path and the reviewed base and head SHAs are in this line. Report: `.ai/review_feat-mob-review-lane-merge.html`, run 1. Base 26b7bc3, reviewed head 87bf465 (panel read 8d71c00).
+- [ ] **5.5. Test.** Run the project's test suite, and add a test for each changed behaviour that no test covers. This step changes no behaviour. Gates: `python3 skills/engineering/skills/mob-review/scripts/panel.spec.py`, `python3 skills/engineering/skills/work-on/scripts/check_principles.py .`, and both hook tests.
+  - Done: the suite passes, and each behaviour that the branch changes has a test.
+- [ ] **5.6. Review.** Review the branch with this plan: `/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`. This step changes no code. Run 1 of the report leaves row r1.1 open (Future: a shared glob module): do not raise it again, and do not raise a row that only repeats it. Run these lanes: correctness, readability, skills, structure, and tests, which raised findings in run 1, and each lane that `panel.py` launches or judges for the diff from 8d71c00 to the new head.
   - Done: the report path and the reviewed base and head SHAs are in this line.
-- [ ] **5.5. Push.** Push the branch and open a draft PR with `/create-pr @/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`.
+- [ ] **5.7. Push.** Push the branch and open a draft PR with `/create-pr @/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`.
   - Done: the draft PR URL is in this line.
 
 ## Suggested skills
@@ -328,3 +332,4 @@ Known losses from the step 5.1 replay. Each one is an old change-requested findi
 
 - 2026-12-02: step 5.2 done. `.githooks/pre-commit HEAD` passes over the full tree at the branch head, and `core.hooksPath` is `.githooks`, so the hook also ran on each of the 37 commits. `pre-commit_test.sh` passes. Proves O.
 - 2026-12-02: step 5.3 done. `lane_stats.spec.py` (8 tests) and `panel.spec.py` (48 tests) pass, `check_principles.py` exits 0, and both hook tests pass.
+- 2026-12-02: step 5.4 done. The panel ran 7 lanes on base 26b7bc3 and head 8d71c00, and raised 13 findings. Fix commit 87bf465 settles 12: non-ASCII paths now reach `panel.py` unquoted, the minor-cost drop applies only to `bundle-size`, the guard-change command path is right, a quoted guard item fails the spec, `panel.py` uses argparse, the Split and Concerns block moved to `OVER-LIMIT.md`, and `lane_stats.py` with its spec is deleted. Row r1.1 (Future) stays open. The fix changes runtime behaviour, so `/build` added steps 5.5 and 5.6 as a new round. Two calibration entries went to the backlog.
