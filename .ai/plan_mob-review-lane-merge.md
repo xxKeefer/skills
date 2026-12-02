@@ -226,7 +226,11 @@ Each merge step makes `persona-<new>` with the six sections in order. Each old l
   - Done: the suite passes, and each behaviour that the branch changes has a test.
 - [x] **5.8. Review.** Review the branch with this plan: `/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`. This step changes no code. Row r1.1 stays open (Future: a shared glob module): do not raise it again, and do not raise a row that only repeats it. Run these lanes: skills and ac-check, which raised findings in run 2, and each lane that `panel.py` launches or judges for the diff from 39e8967 to the new head.
   - Done: the report path and the reviewed base and head SHAs are in this line. Report: `.ai/review_feat-mob-review-lane-merge.html`, run 3. Base 26b7bc3, reviewed head 60fa2e3.
-- [ ] **5.9. Push.** Push the branch and open a draft PR with `/create-pr @/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`.
+- [ ] **5.9. Blast-radius fix: point the calibration backlog at the merged lanes.** Kind: docs. The backlog is `${XDG_STATE_HOME:-$HOME/.local/state}/self-improve/improve-personas.md`, outside the repo, so this step makes no commit.
+  - In each `open` entry whose heading names a deleted lane, change the heading to the new lane with the old lane in brackets, such as `## persona-structure (code-quality): ...`. The merge map in Context gives the new lane. Keep each Evidence line as it is.
+  - Set the `persona-pr-size` entry to `Status: rejected`, with one line that says the lane is deleted and the Step 1 `size:` line replaces it.
+  - Done: the blast-radius proof script in Progress exits 0.
+- [ ] **5.10. Push.** Push the branch and open a draft PR with `/create-pr @/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md`.
   - Done: the draft PR URL is in this line.
 
 ## Suggested skills
@@ -341,3 +345,27 @@ Known losses from the step 5.1 replay. Each one is an old change-requested findi
 - 2026-12-02: step 5.6 done. The fix round ran 6 lanes and raised 2 findings, and fix commit 5f90faf settles both. The production-failure exception covered only `bundle-size`, so a kept tanstack cost CR became a nit again. It now covers each `persona-performance` cost that names a cost signal, and a C13 rerun with seven findings keeps the fan-out CR, drops the minor bundle-size finding, and keeps the reactivity nit. The decision log records the deletion of `lane_stats.py`. The fix changes the triage rule, so `/build` added steps 5.7 and 5.8. Step 5.8 is the third review since approval, so the loop stops after it.
 - 2026-12-02: step 5.7 done. `panel.spec.py` passes 51 tests, `check_principles.py` exits 0, and both hook tests pass. The C13 rerun is the closest real check of the triage rule.
 - 2026-12-02: step 5.8 done. The fix round ran ac-check, correctness, and skills on the 2-line change since 39e8967, and all three are clean. The loop stops by `/build` rule 7.3. Row r1.1 (Future: a shared glob and frontmatter module) stays open in the report.
+- 2026-12-02: `/blast-radius` verdict: `risk`. Playbook: work-on `new-ticket.md`, step 4. Next: `/build` runs step 5.9, then `/ship` (step 5 of the playbook) runs step 5.10.
+  - What it does outside the diff: 25 `persona-*` skills are gone, so each reader that names a lane by its old name now names no folder. The repo readers are clean, because the `RealRepo` C10 check covers each markdown file in the repo.
+  - Safety fact: each reader of a lane name, in the repo and in the machine state that the skills read, names one of the 20 lanes. Rung 4. The repo half passes, and the backlog half fails, so the fact is false today.
+  - Proof command, from the worktree root. It exits 1 today and must exit 0 after step 5.9:
+
+    ```sh
+    python3 skills/engineering/skills/mob-review/scripts/panel.spec.py
+    python3 - <<'PY'
+    import os, re, sys
+    lanes = {d for d in os.listdir("skills/engineering/skills") if d.startswith("persona-")}
+    b = os.path.expanduser(os.environ.get("XDG_STATE_HOME", "~/.local/state") + "/self-improve/improve-personas.md")
+    bad = []
+    for block in re.split(r"(?m)^## ", open(b).read())[1:]:
+        m = re.match(r"(persona-[a-z0-9-]+)", block.splitlines()[0])
+        if m and "Status: open" in block and m.group(1) not in lanes:
+            bad.append(m.group(1))
+    print(len(lanes), "lanes;", len(bad), "open backlog entries name a deleted lane:", sorted(set(bad)))
+    sys.exit(1 if bad else 0)
+    PY
+    ```
+
+    Output: `Ran 51 tests ... OK`, then `20 lanes; 14 open backlog entries name a deleted lane: [architecture, code-quality, comments, design-system, error-handling, i18n, pr-size, resilience, tanstack, test-quality, url-state]` (each with the `persona-` prefix), exit 1.
+  - Confirmed risk: `/self-improve` lists each `open` backlog entry as a row, and `/update-personas backlog` (`update-personas/SKILL.md:89`) applies each approved entry to the persona that its heading names. 14 open entries name a deleted folder. Chance: high, at the next `/self-improve` run. Cost: medium. The edit has no target, and the agent must guess the section. The `persona-pr-size` entry has no target at all. `mob-review/CALIBRATION.md:22` also matches a new signal to an open entry by its target name, so a new `persona-structure` entry does not join an old `persona-code-quality` entry. Fix: step 5.9.
+  - Cleared: no work repo has `docs/agents/personas/` or a file that names an old lane, so no addendum and no rubric breaks. `~/.claude/rules/`, `~/.claude/tools/`, and `~/.claude/settings.json` name no old lane. The installed `~/.claude/AGENTS.md` models table still says "a `PANEL.md` line names the mechanical reviewer", but its source (`install-agents-md/sections/models.md:12`) names `panel-model`, and `mob-review` Step 3 reads the role from `panel.txt`. Run `/install-agents-md` after the merge. The marketplace loads the main worktree, so the change goes live only after the merge to `main`. The lifecycle of ADR 0017 does not hold the deletion, because the user approved the deletion and the major bump in the plan.
