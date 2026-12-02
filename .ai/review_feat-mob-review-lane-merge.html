@@ -62,6 +62,100 @@
  "runs": [
   {
    "title": "Fix round",
+   "head": "60fa2e3",
+   "meta": {
+    "Base": "origin/main 26b7bc3",
+    "Folder": "/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge",
+    "Spec": ".ai/plan_mob-review-lane-merge.md (ACs A to O)",
+    "Size": "size: 2 changed lines since the last reviewed head",
+    "Plan": "/Users/danielkeefer/studio/code/xxkeefer-skills.feat-mob-review-lane-merge/.ai/plan_mob-review-lane-merge.md",
+    "Last reviewed head": "39e8967"
+   },
+   "answer": "The fix round ran 3 lanes, and all 3 are clean. Row r1.1 of run 1 stays open as a Future. The branch is ready for /ship.",
+   "visuals": [
+    {
+     "question": "Which lanes ran, and what did each find?",
+     "table": {
+      "columns": [
+       "Persona",
+       "CR",
+       "Nit",
+       "Future",
+       "Status"
+      ],
+      "rows": [
+       [
+        "ac-check",
+        "0",
+        "0",
+        "0",
+        "ran (clean)"
+       ],
+       [
+        "correctness",
+        "0",
+        "0",
+        "0",
+        "ran (clean)"
+       ],
+       [
+        "skills",
+        "0",
+        "0",
+        "0",
+        "ran (clean)"
+       ],
+       [
+        "decisions-log, api-spec",
+        "—",
+        "—",
+        "—",
+        "skipped (judge: no ADR, glossary, or API spec changed)"
+       ],
+       [
+        "other lanes",
+        "—",
+        "—",
+        "—",
+        "skipped (fix round: no change in its guard)"
+       ]
+      ]
+     }
+    }
+   ],
+   "columns": [
+    {
+     "key": "tier",
+     "label": "Tier"
+    },
+    {
+     "key": "persona",
+     "label": "Persona"
+    },
+    {
+     "key": "where",
+     "label": "File:line",
+     "mono": true
+    },
+    {
+     "key": "issue",
+     "label": "Issue"
+    },
+    {
+     "key": "recommendation",
+     "label": "Recommendation"
+    },
+    {
+     "key": "result",
+     "label": "Result"
+    }
+   ],
+   "rows": [],
+   "run": 3,
+   "date": "2026-12-02"
+  },
+  {
+   "title": "Fix round",
    "head": "39e8967",
    "meta": {
     "Base": "origin/main 26b7bc3",
