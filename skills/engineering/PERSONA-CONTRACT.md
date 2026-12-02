@@ -10,6 +10,13 @@ rule that differs from this file, the persona rule wins for that lane.
 Apply the persona's Guard first. If the diff is out of scope, stop. When you run alone, say in one
 line why the lane does not apply. When a caller asks for JSON, return `inScope: false`.
 
+## Sections
+
+A merged persona holds one section for each old lane, and each section has its own Guard line.
+Before you judge the diff, check the Guard of each section. For each section whose Guard holds, read
+the file that the section links, in full. Then apply the rules of every such section. A section
+whose Guard holds and whose file you did not read is a missed lane.
+
 ## Scope
 
 1. If the caller gives a patch file, read it. Do not run git to get the diff. `mob-review` writes

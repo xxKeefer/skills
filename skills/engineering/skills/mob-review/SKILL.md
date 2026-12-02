@@ -46,13 +46,25 @@ Compute the changed-file list and the diff **once, to disk**, and hand every per
 ```bash
 SCRATCH="${TMPDIR:-/tmp}/mob-$(git rev-parse --abbrev-ref HEAD | tr / -)-$(git rev-parse --short HEAD)"
 mkdir -p "$SCRATCH"
-git diff --name-only --merge-base "$BASE" HEAD > "$SCRATCH/files.txt"
-git diff        --merge-base "$BASE" HEAD > "$SCRATCH/diff.patch"
+git -c core.quotePath=false diff --name-only --merge-base "$BASE" HEAD > "$SCRATCH/files.txt"
+git -c core.quotePath=false diff             --merge-base "$BASE" HEAD > "$SCRATCH/diff.patch"
 git diff --stat --merge-base "$BASE" HEAD | tail -1
 cat "$SCRATCH/files.txt"
 ```
 
 The path holds the branch and the SHA, so a run after a fix commit never reads a stale patch.
+
+Pick the panel and measure the size of the diff. `$SKILL_DIR` is the base directory of this skill:
+
+```bash
+python3 "$SKILL_DIR/scripts/panel.py" "$SCRATCH/files.txt" "$SCRATCH/diff.patch" \
+  --repo "$(git rev-parse --show-toplevel)" > "$SCRATCH/panel.txt"
+cat "$SCRATCH/panel.txt"
+```
+
+Step 2 reads its lane lines. Keep its `size:` line for the report. The count holds test lines, and leaves out lockfiles,
+generated files, and snapshots. No subagent sizes the diff. When the line says `over limit`, read
+[`OVER-LIMIT.md`](OVER-LIMIT.md), and write the two lines that it gives.
 
 If `files.txt` is empty, report "no changes vs $BASE" and stop.
 
@@ -78,13 +90,24 @@ git log --format='%ae' $(git merge-base "$BASE" HEAD)..HEAD | sort -u   # branch
 
 ## Step 2: Select in-scope personas
 
-Read [`PANEL.md`](PANEL.md), and match the changed-file list against its Guard column. Only launch personas whose guard matches. When the caller names the lanes, launch only those, and mark each other lane `skipped (not named by the caller)`. Note which personas you skipped and why (shown in the final table).
+Each persona holds its guard in its frontmatter: `guard-files` (globs over the changed files, where a leading `!` excludes), `judge-hunks` (regexes over the added and removed lines), and `panel-model` (its role). `panel.py` applied them in Step 1. Act on each line of `$SCRATCH/panel.txt`:
+
+- `launch <lane> <role>`: launch `persona-<lane>`.
+- `judge <lane> <role> <pattern>`: read the Guard section of `persona-<lane>`, and grep the changed lines of `diff.patch` for its condition. Launch the lane when the condition holds, or when you are in doubt. Else mark it `skipped (<the reason>)`.
+- `skip <lane> <reason>`: mark it `skipped (<reason>)`.
+- `warn addendum <path> <reason>`: an addendum in the repo's `docs/agents/personas/` names no lane of this panel. Launch nothing for it. Put the line in the report `meta`.
+
+A `launch` or `judge` line can end in `addendum <path>`: the repo's addendum for that lane. It joins that lane's brief in Step 3. An addendum never runs alone.
+
+The persona's own Guard is the last check. A launched lane whose Guard is false returns `inScope: false`.
+
+When the caller names the lanes, launch only those, and mark each other lane `skipped (not named by the caller)`. Note which personas you skipped and why (shown in the final table).
 
 ## Step 3: Spawn the in-scope personas in parallel
 
 Launch **one subagent per in-scope persona, all in a single message** (multiple `Agent` tool calls) so they run concurrently. Use the `general-purpose` agent type. The harness runs at most 20 subagents at once and refuses the rest; when the panel exceeds that, launch the overflow as the first reports come back.
 
-**Role per persona.** Set the `model` of each `Agent` call to the model of the persona's role in the `models` block of `~/.claude/AGENTS.md`, as the Model section of [`PANEL.md`](PANEL.md) says. With no `models` block, leave `model` unset, so that the session model runs.
+**Role per persona.** Set the `model` of each `Agent` call to the model of the role on its `panel.txt` line, from the `models` block of `~/.claude/AGENTS.md`. With no `models` block, leave `model` unset, so that the session model runs.
 
 Ticket context in the brief is fine. Pass an author's claim about behaviour only as something to verify, or leave it out. A persona that takes it as fact skips its check.
 
@@ -102,7 +125,9 @@ Give each the same diff context and this exact brief:
 
 When Step 1 has a plan or spec path, when an earlier run on this branch wrote a review report, or when the change is a refactor or a migration, read [`BRIEF-EXTRAS.md`](BRIEF-EXTRAS.md), and add the lines that it gives.
 
-Add one line to the `persona-comments` brief from the Step 1 ownership check: `Lens: own code` or `Lens: someone else's code`.
+For each `addendum <path>` on a lane's `panel.txt` line, add one line to that lane's brief: `Then read the addendum <path>. Its rules add to the persona's, and on a conflict the addendum wins.`
+
+Add one line to the `persona-readability` brief from the Step 1 ownership check: `Lens: own code` or `Lens: someone else's code`.
 
 **Project rubric, same message, when the repo has one.** Read [`RUBRIC.md`](RUBRIC.md), and follow its Step 3.
 
@@ -110,7 +135,7 @@ Add one line to the `persona-comments` brief from the Step 1 ownership check: `L
 
 Wait until every persona subagent has returned, then collect each persona's JSON. Skip any that failed, and combine all `findings`. Write no report while a persona still runs.
 
-- **Name each result by the lane you spawned**, such as `persona-a11y`. Ignore the returned `persona` field. A lane can return a short name or a wrong name.
+- **Name each result by the lane you spawned**, such as `persona-ui`. Ignore the returned `persona` field. A lane can return a short name or a wrong name.
 - **Check each `file:line` against the branch file** (`git show HEAD:<file>`, or the working tree for uncommitted work). A lane can cite the line number in `diff.patch`. When the line does not hold the code that the finding names, find that code in the file, and correct `line`.
 - **When two personas report one problem, one of them strayed.** One problem is the same file and problem within a few lines, as [`COPILOT.md`](COPILOT.md) Step 4 says. Drop the out-of-lane finding.
 - **When a lane finding and a `persona-ac-check` finding name the same file, line, and problem,** fold the lane finding into the ac-check finding. Keep the higher of the two tiers, and add any risk that only the lane names as one sentence of the ac-check `detail`.
@@ -118,6 +143,11 @@ Wait until every persona subagent has returned, then collect each persona's JSON
 When the rubric ran, follow Step 4 of [`RUBRIC.md`](RUBRIC.md).
 
 Some persona pairs can land on the same line. Resolve each pair as the Known overlaps section of [`PANEL.md`](PANEL.md) says.
+
+**Triage each finding from its JSON alone.** Read only `severity`, `category`, `summary`, and `detail`. Keep the count of each dropped finding for the coverage table.
+
+- **Drop a finding whose `category` is `bundle-size` when its cost is minor.** A `vue-reactivity` or `tanstack` finding goes to the next rule. The cost is minor unless `summary` or `detail` names one of these: work that grows with the input (a loop over a list, one request for each item, a re-render of a full list), work on each render, keystroke, scroll, or request, or a measured number (milliseconds, kilobytes, a request count).
+- **Show a `change-requested` finding as a `nit` when it names no production failure.** A production failure is a result that a user or a system gets in production: wrong output, lost or bad data, a crash or an unhandled error, a security hole, a page or flow that does not work, or a `persona-performance` cost that names one of the cost signals in the rule above. A broken rule, a missing test, or code that is hard to read is not a production failure. This rule does not apply to `persona-ac-check` findings.
 
 **Drop anything Copilot already raised.** When Step 1 saved a non-empty `$SCRATCH/copilot.jsonl`, follow Step 4 of [`COPILOT.md`](COPILOT.md).
 
@@ -175,4 +205,4 @@ calibration signals."
 
 ## Notes
 
-- Personas are independently invocable too (e.g. run just `persona-tanstack`). This skill is for the full sweep.
+- Personas are independently invocable too (e.g. run just `persona-performance`). This skill is for the full sweep.

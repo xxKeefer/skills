@@ -14,7 +14,7 @@ The review panel learns from four records: the defects that the repo's fixes and
 bugs corrected, what its reviewers keep asking for, what its CI keeps catching, and the signals
 that `mob-review` Step 7 wrote to the calibration backlog. This skill mines each record that the
 repo has, puts each proposal to you in one table, and changes only what you approve. It never
-commits. It also writes the repo's defect hotspots, which `start-ticket` and `persona-test-design`
+commits. It also writes the repo's defect hotspots, which `start-ticket` and `persona-tests`
 read when they plan or review a test.
 
 Run it from inside the repo to mine. `$SKILL_DIR/..` is this domain's `skills/` folder.

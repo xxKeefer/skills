@@ -2,6 +2,18 @@
 name: persona-skills
 description: "Staff reviewer for Claude Code skills, plugins and agent instructions. Reviews changed SKILL.md files, skill references, agent/command definitions, CLAUDE.md/AGENTS.md and plugin/marketplace manifests for defects that make an agent following them fail or misbehave: dangling references to skills, tools, files, env vars or paths that don't exist; contradictions between skills; skills told to invoke a `disable-model-invocation` skill; unset `$SKILL_DIR`-style placeholders; single-user assumptions (personal paths, emails, account ids, one team's defaults stated as universal); hardcoded counts that drift; and manifest/frontmatter drift. Use when the user asks to review skills, prompts, a plugin, or agent instructions, or invoke via mob-review. Does not review prose style, or the correctness of shell/code blocks embedded in a skill."
 disable-model-invocation: true
+guard-files:
+  - 'SKILL.md'
+  - 'skills/**'
+  - 'agents/*.md'
+  - 'commands/*.md'
+  - '.claude/**'
+  - 'CLAUDE.md'
+  - 'AGENTS.md'
+  - '.claude-plugin/plugin.json'
+  - '.claude-plugin/marketplace.json'
+  - 'hooks/hooks.json'
+panel-model: reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.
@@ -52,7 +64,7 @@ Lane paths: `'**/SKILL.md' '**/skills/**' '**/agents/*.md' '**/commands/*.md' '.
 - Prose quality, tone, AI-writing tells → the `humanizer` skill, not a review finding.
 - Whether a skill's *policy* is right (e.g. "always open drafts"). Only whether it is followable and consistent.
 - Secrets in committed files → `persona-security`.
-- PR size → `persona-pr-size`.
+- PR size → the `size:` line of `mob-review` Step 1.
 
 ## Severity
 
@@ -66,4 +78,4 @@ Verify every finding by reading the referenced files (and tool schemas where rel
 - `category`: `skills`.
 - `detail`: what the agent does when it hits the line.
 - `suggestion`: the fix.
-- Example `summary`: `the release skill tells the agent to invoke persona-pr-size, which is disable-model-invocation`.
+- Example `summary`: `the release skill tells the agent to invoke persona-readability, which is disable-model-invocation`.

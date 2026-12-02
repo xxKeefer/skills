@@ -82,12 +82,14 @@ commit.
 
 ## Personas
 
-The review panel is a set of code reviewers. Each `persona-*` skill reviews one narrow lane of a diff, such as
-naming, accessibility, or query caching. `mob-review` runs every persona whose guard matches the
-diff, in parallel, and merges their findings into one ranked HTML report. `update-personas` keeps the
+The review panel is a set of code reviewers. Each `persona-*` skill reviews one broad lane of a
+diff, such as readability, UI, or performance. A merged lane keeps each old narrow lane as a section
+of its `SKILL.md` or as a `references/<old lane>.md` file, and a rule keeps its old lane name, such
+as `naming 3`. `mob-review` runs `scripts/panel.py` to pick the lanes from the persona frontmatter,
+runs them in parallel, and merges their findings into one ranked HTML report. `update-personas` keeps the
 personas accurate. `self-improve` mines a repo's fixes, tracker bugs, review threads, CI failures,
 and the calibration backlog for persona edits, and `update-personas` applies the ones you approve.
-It also writes the repo's defect hotspots, which `persona-test-design` reads.
+It also writes the repo's defect hotspots, which `persona-tests` reads.
 `sad-path` turns the test data of the edge-case personas into a manual QA checklist in HTML.
 The rules below bind the `persona-*` skills only.
 
@@ -136,9 +138,15 @@ how to turn it on. To run it by hand, run `.githooks/pre-commit` from the repo r
 - Never renumber a rule. Findings and other personas cite rules by number. Give a new rule the
   next number in its section. A removed rule leaves a gap.
 - Every rule must be checkable against a changed line in a diff.
-- A guard change needs the same change to the persona's Guard column in `mob-review/PANEL.md`.
-- `sad-path` reads the Guard of each lane it lists, and links that persona's
-  `references/fixtures.md` and `references/catalogue.md`. A move or rename of those files needs
+- A persona's frontmatter holds its guard for `mob-review/scripts/panel.py`: `guard-files` (globs,
+  where a leading `!` excludes), `judge-hunks` (regexes over the changed lines), and `panel-model`
+  (`reviewer` or `mechanical reviewer`). A lane with no `guard-files` is a judge lane on every diff.
+  Quote each glob and regex in single quotes. Inside the quotes, write a leading `"` as `["]`,
+  because the spec fails an item that starts with a quote. A guard change needs the same change to
+  the Guard section and the frontmatter. Then run
+  `python3 skills/engineering/skills/mob-review/scripts/panel.spec.py`.
+- `sad-path` reads the Guard of each lane it lists, and links that lane's `fixtures.md` and
+  `catalogue.md`, such as `persona-ui-input/references/text-input/fixtures.md`. A move or rename of those files needs
   the same change in `sad-path`.
 - Inside a persona, `$SKILL_DIR` means that persona's own directory. `mob-review` tells each
   subagent the absolute path.

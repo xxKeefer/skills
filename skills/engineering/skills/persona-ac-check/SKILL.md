@@ -2,6 +2,7 @@
 name: persona-ac-check
 description: "Staff \"acceptance-criteria coverage\" reviewer. Cross-checks the PR (its code changes AND its description) against the acceptance criteria of a plan or spec file the caller gives, else of the tracker ticket: flags ACs the PR does not appear to satisfy, and material PR behaviour that no AC covers, then recommends whether the ticket or the PR should be updated to close the gap. Deliberately loose: it flags material mismatches, not wording nits. Applies identically to backend PRs. Use when the user asks to check the PR matches the ticket / ACs, \"does this satisfy the ticket\", \"AC check\", or invoke via mob-review. Reviews AC↔PR alignment only, not code quality, naming, tests, or styling."
 disable-model-invocation: true
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.
@@ -60,7 +61,7 @@ If a caller hands you the PR body or the AC directly, use that instead of re-fet
 ## Out of lane: do NOT report
 
 - Code correctness, structure, extraction, naming, comments, tests, styling, reactivity, data-fetching → the other `persona-*` reviewers. You only judge **coverage/alignment against the ticket**, never *how* the code is written.
-- Whether delivered behaviour is *tested* deeply enough, and whether the PR's "Tested by" / Conditions cells are backed by real tests → `persona-test-design`. You judge delivery against the ACs, not test depth.
+- Whether delivered behaviour is *tested* deeply enough, and whether the PR's "Tested by" / Conditions cells are backed by real tests → `persona-tests` (test-design). You judge delivery against the ACs, not test depth.
 - Ticket body *formatting/style* (wiki-markup, headings, writing-style tells): not your job; you check the AC's substance, not its prose.
 - Wording-level AC nits, ordering, "could be phrased better": skip. Material gaps only.
 

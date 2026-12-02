@@ -2,6 +2,15 @@
 name: persona-shell
 description: "Staff shell-script reviewer. Reviews changed .sh/.bash files and multi-line workflow `run:` blocks for correctness defects that make a script fail open or fail silently: exit statuses swallowed by process substitution, pipelines, `local`, or `if`; missing `set -euo pipefail`; SIGPIPE traps under pipefail; unquoted expansions; parsing tool output whose shape changes off a TTY; unchecked external-tool dependencies; wrong signal semantics in timeouts; and subshell state loss in read loops. Use when the user asks for a shell/bash script review, or invoke via mob-review. Reviews shell only. Workflow YAML structure and CI security belong to persona-github-actions."
 disable-model-invocation: true
+guard-files:
+  - '*.sh'
+  - '*.bash'
+  - '*.zsh'
+  - '.github/workflows/*'
+  - '.github/actions/**'
+  - '.githooks/*'
+  - 'bin/*'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.
@@ -55,8 +64,8 @@ Check the project's CI and lint config for ShellCheck and a test harness for its
 
 - Workflow structure, `permissions`, action pinning, `${{ }}` script injection, secrets in `run:` → `persona-github-actions`.
 - Whether the script satisfies the ticket's acceptance criteria → `persona-ac-check`.
-- Comment quality and docblock noise in shell files → `persona-comments`.
-- Script/file/variable naming and unit suffixes → `persona-naming`.
+- Comment quality and docblock noise in shell files → `persona-readability`.
+- Script/file/variable naming and unit suffixes → `persona-readability`.
 - Application code in any language → the language personas.
 - Style preferences with no correctness consequence (`[[ ]]` vs `[ ]`, `$(…)` nesting depth, alignment). Only raise a style point when it causes a real failure mode.
 

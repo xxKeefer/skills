@@ -74,7 +74,7 @@ yes, and it stops before each action on the pause list, such as a merge or a rea
 | `/resolve-feedback` | Closure | Assess review feedback, pasted or from the open threads of a PR, and write a verdict, a recommendation, and a draft reply for each item to a review report. Its ticks build the `/engineering:apply-review` prompt. Applies no fix |
 | `/improve-codebase-architecture` | Maintenance | Scan for deepening opportunities, HTML report, grill through picks |
 | `/self-improve` | Maintenance | Mine a repo's fix commits, tracker bugs, review threads, failed CI runs, and the calibration backlog, put each proposal to you, apply the approved persona edits, and write a report and the repo's defect hotspots |
-| `/update-personas` | Maintenance | Refresh `persona-best-practice` against installed and current versions, lint any persona's structure, and apply the approved calibration backlog |
+| `/update-personas` | Maintenance | Refresh the best-practice references of `persona-structure` against installed and current versions, lint any persona's structure, and apply the approved calibration backlog |
 | `/retro` | Maintenance | Read a session, find what in the skills, hooks, rules, and steering slowed or misled the agent, then apply and commit the fixes the user picks |
 | `/tidy-up` | Maintenance | Delete the local working state of finished work in one repo, and fix the lines in open plans that finished work made stale |
 
@@ -84,44 +84,26 @@ Each persona has `disable-model-invocation: true`. Start one by name, or let `/e
 
 | Persona | Reviews |
 |---|---|
-| `persona-a11y` | Semantic HTML, ARIA, labels, focus, keyboard |
 | `persona-ac-check` | PR coverage of the acceptance criteria in a plan, a spec, or the ticket |
 | `persona-analytics` | Product event tracking: over-tracking, naming, and missing milestones |
 | `persona-api-integrity` | Frontend calls against the backend spec, handler, and permission checks |
 | `persona-api-spec` | OpenAPI spec and code drift |
-| `persona-architecture` | Cross-layer coupling and logic in the wrong layer |
-| `persona-async-state` | Races and stale async state |
-| `persona-best-practice` | Outdated framework and language APIs |
-| `persona-browser-e2e` | A standalone browser E2E suite that runs against a real backend |
-| `persona-bundle-size` | Shipped bytes and load timing |
 | `persona-charts` | Chart data edge cases: empty, gappy, time zones, axes, tooltips |
-| `persona-code-quality` | Extraction, duplication, misplaced code, library reuse, and code smells in any language |
-| `persona-comments` | Needless, stale, and what-not-why comments, and dead code |
 | `persona-correctness` | Logic errors that give a wrong result or a crash, each with a counterexample |
 | `persona-decisions-log` | Conformance with the project's recorded design decisions |
-| `persona-design-system` | Design tokens, reinvented components, CSS hygiene, long-value layout |
-| `persona-error-handling` | Swallowed failures, context-free throws, duplicate error handlers |
-| `persona-file-upload` | File pickers, drop zones, and imports |
-| `persona-form-behaviour` | Enter, Escape, and submit, input bounds, and stale hidden fields |
+| `persona-failure-paths` | Races and stale async state, swallowed and misrouted errors, and session expiry, network loss, other tabs, and deploys during a task |
 | `persona-github-actions` | Workflow security and best practice |
-| `persona-i18n` | Hardcoded strings, dynamic keys, and namespaces |
-| `persona-integration-test` | Playwright and MSW integration tests |
-| `persona-naming` | File, folder, export, and identifier names, with units |
-| `persona-pr-size` | A PR that is too big, and how to split it |
+| `persona-integration-test` | Playwright suites: in-app integration tests with MSW, and a standalone browser E2E suite against a real backend |
+| `persona-performance` | Vue reactivity and composable call sites, TanStack query keys, invalidation, and caching, and shipped bytes and load timing |
 | `persona-production-protector` | Production blast radius: feature gates, defaults, one-way changes, rollback |
-| `persona-resilience` | Session expiry, network loss, other tabs, and deploys during a task |
+| `persona-readability` | Comments, names with units, and type readability: casts, type gymnastics, and missing `readonly` |
 | `persona-security` | XSS, tabnabbing, secrets, and sensitive data sent to logs |
 | `persona-shell` | Shell correctness: exit statuses, quoting, pipes, and signals |
+| `persona-structure` | Code quality, layering, and framework API currency: extraction, duplication, code smells, cross-layer coupling, and outdated APIs |
 | `persona-skills` | Agent-instruction correctness in skills, agents, and `CLAUDE.md` |
-| `persona-tanstack` | Query keys, invalidation, and caching |
-| `persona-test-design` | What should be tested, rated by risk |
-| `persona-test-quality` | How tests are built, in any language: coupling, mocks, and false passes |
-| `persona-text-input` | What happens to the characters a user types or pastes |
-| `persona-typing` | Casts, type gymnastics, and missing `readonly` |
-| `persona-url-state` | What refresh, a shared link, Back, and Forward do |
-| `persona-value-display` | Missing, zero, huge, and awkward values on screen |
-| `persona-vitest` | Unit-test quality, selectors, builders, and flaky tests |
-| `persona-vue-reactivity` | Computed, ref, and watch correctness, and composable call sites |
+| `persona-ui` | Accessibility, design tokens and reinvented components, i18n strings and keys, and UI copy: case against siblings and error messages that say how to recover |
+| `persona-ui-input` | Form, input, and display edge cases: Enter, Escape, and submit, input bounds, typed and pasted characters, values that are missing, zero, or huge, URL state and Back, and file uploads and imports |
+| `persona-tests` | What should be tested, rated by risk, how tests are built in any language, and Vitest unit-test quality and flaky tests |
 
 ## Principles
 

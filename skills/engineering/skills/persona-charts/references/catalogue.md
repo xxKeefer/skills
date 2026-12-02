@@ -29,7 +29,7 @@ Each item has a **Bug** (what the user sees), **Cause**, **Test** (data and step
 
 ### CH-A3. All-zero or flat series draws a misleading axis
 - **Bug:** A series of zeros sits in the middle of the chart and looks like traffic. A constant value auto-scales so tiny noise fills the whole height.
-- **Cause:** The y axis auto-fits the data range. With every value equal, the library picks an arbitrary range around it. For hand-rolled scaling (sparklines, bars) where `max - min` is 0, see DS-L6 (persona-value-display).
+- **Cause:** The y axis auto-fits the data range. With every value equal, the library picks an arbitrary range around it. For hand-rolled scaling (sparklines, bars) where `max - min` is 0, see DS-L6 (persona-ui-input, value-display).
 - **Test:** All zeros, a constant non-zero value, and `[0, 1e-9]`.
 - **Spot:** No `beginAtZero`, `min` or `suggestedMax` on non-negative metrics; custom `/ (max - min)` scaling.
 - **Fix:** `beginAtZero` or `min: 0` for non-negative metrics, and `suggestedMax` so a flat line reads as flat.
@@ -67,7 +67,7 @@ Each item has a **Bug** (what the user sees), **Cause**, **Test** (data and step
 ## B. Time zones and bucketing
 
 ### CH-B1. Chart time zone differs from the rest of the page
-- **Bug:** Ticks are in local time while the range picker and table use UTC, or the reverse. Date labels elsewhere are covered by DS-E2 (persona-value-display); this item covers the chart configuration.
+- **Bug:** Ticks are in local time while the range picker and table use UTC, or the reverse. Date labels elsewhere are covered by DS-E2 (persona-ui-input, value-display); this item covers the chart configuration.
 - **Cause:** ECharts `useUTC` defaults to `false` (local time). Chart.js relies on its date adapter for zones. Strings with no zone parse as local time.
 - **Test:** Set the OS zone to UTC+5:45 and UTC-3:30, then compare the ticks, the tooltip, and the range picker for the same point.
 - **Spot:** No `useUTC` or adapter zone setting; timestamps passed as zone-less strings.
@@ -76,7 +76,7 @@ Each item has a **Bug** (what the user sees), **Cause**, **Test** (data and step
 - **Sources:** [ECharts: root options (useUTC)](https://echarts.apache.org/en/llms-documents/option.md), [Chart.js: Time axis](https://www.chartjs.org/docs/latest/axes/cartesian/time.html), [Unovis docs](https://unovis.dev/docs/intro)
 
 ### CH-B2. DST gives 23-hour or 25-hour buckets
-- **Bug:** Daily buckets around a DST change differ in size, an hourly view shows a repeated or missing hour, and daily totals look wrong. DST in inputs is covered by FM-J7 (persona-form-behaviour).
+- **Bug:** Daily buckets around a DST change differ in size, an hourly view shows a repeated or missing hour, and daily totals look wrong. DST in inputs is covered by FM-J7 (persona-ui-input, form-behaviour).
 - **Cause:** Buckets built as fixed 24-hour steps, or bucketed in UTC and labelled in local time.
 - **Test:** Ranges across the first Sundays of April and October in Australia/Sydney.
 - **Spot:** `start + i * 86400000` to build daily buckets; a server aggregation with no time zone parameter.
@@ -106,7 +106,7 @@ Each item has a **Bug** (what the user sees), **Cause**, **Test** (data and step
 - **Sources:** [Chart.js: Cartesian axes (ticks)](https://www.chartjs.org/docs/latest/axes/cartesian/), [ECharts: grid options](https://echarts.apache.org/en/llms-documents/option-parts/option.grid.md), [Unovis docs](https://unovis.dev/docs/intro)
 
 ### CH-C2. Tooltip clipped at the chart edge
-- **Bug:** Tooltips on the last points are cut off by the card's `overflow:hidden`. The general case is DS-H3 (persona-value-display); this item covers the chart setting.
+- **Bug:** Tooltips on the last points are cut off by the card's `overflow:hidden`. The general case is DS-H3 (persona-ui-input, value-display); this item covers the chart setting.
 - **Cause:** The tooltip is drawn inside the chart container, which a parent clips.
 - **Test:** Hover the first and last points in a card with `overflow-hidden`, at the right edge of the screen.
 - **Spot:** A chart inside `overflow-hidden` with no tooltip containment option.
@@ -146,7 +146,7 @@ Each item has a **Bug** (what the user sees), **Cause**, **Test** (data and step
 ## D. Sizing, lifecycle and accessibility
 
 ### CH-D1. Chart doesn't follow its container's size
-- **Bug:** Collapsing the nav leaves the chart at its old width. A chart in a hidden tab starts at width 0. A Chart.js chart in an auto-height flex child keeps growing or won't shrink. Other layout measured once (textareas, popovers, virtual lists) is DS-M4 (persona-value-display).
+- **Bug:** Collapsing the nav leaves the chart at its old width. A chart in a hidden tab starts at width 0. A Chart.js chart in an auto-height flex child keeps growing or won't shrink. Other layout measured once (textareas, popovers, virtual lists) is DS-M4 (persona-ui-input, value-display).
 - **Cause:** ECharts doesn't resize itself when its container changes. Chart.js needs a dedicated, relatively positioned container to measure.
 - **Test:** Collapse and expand the sidebar, resize the window, change browser zoom, and open a tab that holds a chart.
 - **Spot:** `echarts.init(el)` with no `ResizeObserver`; a chart initialised with an explicit width; Chart.js canvas inside a flex child with `maintainAspectRatio` left on.

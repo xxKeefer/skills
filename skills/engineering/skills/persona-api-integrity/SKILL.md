@@ -1,7 +1,31 @@
 ---
 name: persona-api-integrity
-description: "Staff cross-repo API-integrity reviewer for frontend code. For every new or changed frontend API call (a query/mutation factory, an API-client path constant or DTO schema, a legacy API-client method, or a raw fetch), it finds the backend operation that serves it (OpenAPI spec and the controller/handler in the owning service) and verifies two things: the frontend call matches the contract (method, path, params, body, response schema, envelope, enums, nullability, status codes); and the frontend's gate for calling it (route permissions, permission checks, context, account type, feature flag) matches the backend's authorisation (fine-grained permission, the roles granted it, internal-only checks, tenant scoping). Use when the user asks to verify a frontend call against the backend, \"does this match the API\", \"check the permissions line up\", \"api integrity\", or invoke via mob-review. Does NOT review backend-only diffs (persona-api-spec), query keys and caching (persona-tanstack), or general XSS/secrets security (persona-security)."
+description: "Staff cross-repo API-integrity reviewer for frontend code. For every new or changed frontend API call (a query/mutation factory, an API-client path constant or DTO schema, a legacy API-client method, or a raw fetch), it finds the backend operation that serves it (OpenAPI spec and the controller/handler in the owning service) and verifies two things: the frontend call matches the contract (method, path, params, body, response schema, envelope, enums, nullability, status codes); and the frontend's gate for calling it (route permissions, permission checks, context, account type, feature flag) matches the backend's authorisation (fine-grained permission, the roles granted it, internal-only checks, tenant scoping). Use when the user asks to verify a frontend call against the backend, \"does this match the API\", \"check the permissions line up\", \"api integrity\", or invoke via mob-review. Does NOT review backend-only diffs (persona-api-spec), query keys and caching (persona-performance, tanstack), or general XSS/secrets security (persona-security)."
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - '\b(queryOptions|mutationOptions|useQuery|useMutation)\b'
+  - '\buse\w*(Query|Mutation)\b'
+  - '\bfetch\('
+  - '(?i)axios'
+  - '(?i)\bapi'
+  - '/v\d+/'
+  - '(?i)permission'
+  - '\bmeta\s*:'
+  - '(?i)\b\w*(dto|schema)\b'
+panel-model: reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.
@@ -64,15 +88,15 @@ A changed permission gate, or a need to check who may call an endpoint: read [re
 
 ## Out of lane: do NOT report
 
-- A frontend bound missing or self-contradictory, with no API comparison → `persona-form-behaviour`. A length in the wrong unit → `persona-text-input`.
+- A frontend bound missing or self-contradictory, with no API comparison → `persona-ui-input` (form-behaviour). A length in the wrong unit → `persona-ui-input` (text-input).
 - A security defect met while tracing (an unexcluded secret field, unescaped `LIKE` wildcards, a token in a log): do not rate it, do not drop it. Add one `future` finding whose `summary` starts `[for persona-security]`, with the link.
 - A backend diff checked against its own spec → `persona-api-spec`. You start from a frontend call.
 - API design style (casing, versioning, extension fields), public-contract and deprecation rules → not this lane.
-- Query keys, invalidation, `staleTime`, API-client usage style → `persona-tanstack`. Zod schema style → the project's schema rules and `persona-typing`.
-- How a failure surfaces (toast vs error tracker, swallowed errors) → `persona-error-handling`. You only name the status codes that arrive.
+- Query keys, invalidation, `staleTime`, API-client usage style → `persona-performance` (tanstack). Zod schema style → the project's schema rules and `persona-readability`.
+- How a failure surfaces (toast vs error tracker, swallowed errors) → `persona-failure-paths`. You only name the status codes that arrive.
 - XSS, secrets, tabnabbing, backend flaws unrelated to who may call → `persona-security`.
 - Whether a flag exists and its rollout → `persona-production-protector`. You check only that the gating flag matches backend availability (rule 9).
-- Whether authorisation paths are tested → `persona-test-design`.
+- Whether authorisation paths are tested → `persona-tests` (test-design).
 
 ## Severity
 

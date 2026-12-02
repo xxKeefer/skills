@@ -11,8 +11,8 @@ Test data for this lane's catalogue. Feed each dataset to the chart a change tou
 | C3 | `[["2026-10-01T00:00Z", 420]]` (one point) | a visible point or a value tile | CH-A2 |
 | C4 | `[["2026-10-01T00:00Z", 420], ["2026-10-01T00:05Z", 430]]` | a visible line and both points on hover | CH-A2 |
 | C5 | 288 points, every value `0` | a flat line at the bottom of a 0-based axis | CH-A3 |
-| C6 | 288 points, every value `750` | a flat line that reads as flat, not noise | CH-A3, DS-L6 (persona-value-display) |
-| C7 | `[0, 1e-9]` as two values | no NaN, no full-height jump | CH-A3, DS-L6 (persona-value-display) |
+| C6 | 288 points, every value `750` | a flat line that reads as flat, not noise | CH-A3, DS-L6 (persona-ui-input, value-display) |
+| C7 | `[0, 1e-9]` as two values | no NaN, no full-height jump | CH-A3, DS-L6 (persona-ui-input, value-display) |
 | C8 | 288 points with values 80 to 120, then 36 `null` values in the middle | a visible gap, "No data" in the tooltip, no drop to 0 | CH-A4 |
 | C9 | the same as C8, but the 36 rows are missing (no timestamps at all) | a gap, not a straight bridge | CH-A4 |
 | C10 | 288 points around 100, one point at `100000` | normal traffic still readable (log scale or clipped spike) | CH-A5 |

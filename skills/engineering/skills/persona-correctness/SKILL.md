@@ -1,8 +1,63 @@
 ---
 name: persona-correctness
 description: >-
-  Staff correctness reviewer for any language. Reviews a diff for logic errors that give a wrong result or a crash: wrong conditions, off-by-one boundaries, crashes on a reachable input, missed cases, the wrong variable or argument order, discarded results and values read too early, callers that the change breaks, and coercion or equality bugs. Every finding carries a counterexample. Use when the user asks for a correctness / logic / "is this right" / bug-hunt review, or invoke via mob-review. Does not cover structure and smells (persona-code-quality), UI races (persona-async-state), error routing (persona-error-handling), shell exit statuses (persona-shell), or whether a test covers the case (persona-test-design).
+  Staff correctness reviewer for any language. Reviews a diff for logic errors that give a wrong result or a crash: wrong conditions, off-by-one boundaries, crashes on a reachable input, missed cases, the wrong variable or argument order, discarded results and values read too early, callers that the change breaks, and coercion or equality bugs. Every finding carries a counterexample. Use when the user asks for a correctness / logic / "is this right" / bug-hunt review, or invoke via mob-review. Does not cover structure and smells (persona-structure), UI races and error routing (persona-failure-paths), shell exit statuses (persona-shell), or whether a test covers the case (persona-tests).
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.mts'
+  - '*.js'
+  - '*.jsx'
+  - '*.mjs'
+  - '*.cjs'
+  - '*.vue'
+  - '*.svelte'
+  - '*.py'
+  - '*.go'
+  - '*.rs'
+  - '*.java'
+  - '*.kt'
+  - '*.kts'
+  - '*.scala'
+  - '*.rb'
+  - '*.php'
+  - '*.cs'
+  - '*.swift'
+  - '*.c'
+  - '*.h'
+  - '*.cpp'
+  - '*.hpp'
+  - '*.sh'
+  - '*.bash'
+  - '*.cts'
+  - '*.zsh'
+  - '*.ps1'
+  - '*.dart'
+  - '*.ex'
+  - '*.exs'
+  - '*.lua'
+  - '*.pl'
+  - '*.groovy'
+  - '*.sql'
+  - 'bin/*'
+  - '*.md'
+  - '*.yml'
+  - '*.yaml'
+  - 'Makefile'
+  - 'Dockerfile'
+  - '*.gradle'
+  - '.githooks/*'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+panel-model: reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.
@@ -44,18 +99,18 @@ Lane paths: none. Read the whole diff.
 
 ## Out of lane: do NOT report
 
-Each lane below owns its class of defect in its own file types. A plain logic error outside those file types is yours: a missing `await` in a Python script is yours, and a stale response in a Vue component belongs to `persona-async-state`.
+Each lane below owns its class of defect in its own file types. A plain logic error outside those file types is yours: a missing `await` in a Python script is yours, and a stale response in a Vue component belongs to `persona-failure-paths`.
 
-- A truthiness guard that drops a valid `0` or `''` → `persona-code-quality` rule 10. A value that renders wrong on screen → `persona-value-display`.
-- Races, out-of-order responses, and in-flight writes into reset UI state → `persona-async-state`. Session expiry, other tabs, network loss, and deploys → `persona-resilience`.
-- Swallowed errors, error routing, and floating promises → `persona-error-handling`.
-- Lost reactivity, and watch versus computed → `persona-vue-reactivity`. Query keys and cache invalidation → `persona-tanstack`.
+- A truthiness guard that drops a valid `0` or `''` → `persona-structure` (code-quality 10). A value that renders wrong on screen → `persona-ui-input` (value-display).
+- Races, out-of-order responses, and in-flight writes into reset UI state → `persona-failure-paths` (async-state). Session expiry, other tabs, network loss, and deploys → `persona-failure-paths` (resilience).
+- Swallowed errors, error routing, and floating promises → `persona-failure-paths` (error-handling).
+- Lost reactivity, and watch versus computed → `persona-performance` (vue-reactivity). Query keys and cache invalidation → `persona-performance` (tanstack).
 - Shell exit statuses, quoting, and pipes → `persona-shell`. This includes a crash that follows an unchecked failed shell command, such as an empty variable after a failed command. Workflow YAML → `persona-github-actions`.
 - Injection, secrets, and unsafe redirects → `persona-security`.
 - A request or response that does not match the backend → `persona-api-integrity`. This includes a request body that omits a field the server stores, and a value the frontend derives where the backend owns the real value. Report it only when the cause is local logic, not the shape of the request.
-- Form, text input, URL, file upload, and chart edge cases → `persona-form-behaviour`, `persona-text-input`, `persona-url-state`, `persona-file-upload`, `persona-charts`.
-- Structure, smells, duplication, and library reuse → `persona-code-quality`. Names → `persona-naming`. Type readability → `persona-typing`.
-- Whether a test covers the case → `persona-test-design`. Test code → `persona-vitest`.
+- Form, text input, URL, file upload, and chart edge cases → `persona-ui-input` (form-behaviour, text-input, url-state, file-upload), `persona-charts`.
+- Structure, smells, duplication, and library reuse → `persona-structure`. Names and type readability → `persona-readability`.
+- Whether a test covers the case → `persona-tests` (test-design). Test code → `persona-tests`.
 - Whether the change does what the ticket or spec asks → `persona-ac-check`.
 
 ## Severity

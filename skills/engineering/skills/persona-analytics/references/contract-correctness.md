@@ -14,4 +14,4 @@
    - `abandon` with a reason that is not in the flow's reason union (a new reason needs the union extended).
    - A flow handed between components with `start` in both, or with neither calling `discard()` when it hands off.
 10. **Split outcome shape (Nit).** A `*_settled` event whose failure carries no `reason`, or whose success carries one. Use a discriminated union on `outcome`, `reason` only on failure, drawn from an error-code union. Never an error `message` string.
-11. **New event not asserted (Nit).** (Yours, not `persona-test-design`'s.) A new event, step or reason with no spec asserting the name and payload through the project's analytics test recorder. An untested event breaks silently: the metric just goes flat. (How the spec is written is `persona-vitest`'s; you own that the contract has one.)
+11. **New event not asserted (Nit).** (Yours, not `persona-tests`'.) A new event, step or reason with no spec asserting the name and payload through the project's analytics test recorder. An untested event breaks silently: the metric just goes flat. (How the spec is written is `persona-tests`'; you own that the contract has one.)

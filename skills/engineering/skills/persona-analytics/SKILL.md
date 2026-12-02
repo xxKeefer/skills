@@ -2,6 +2,33 @@
 name: persona-analytics
 description: "Staff product-analytics reviewer for frontends that send events through an analytics wrapper (PostHog today). Reviews a diff for over-tracking (events a backend database already answers, per-keystroke/per-render volume, duplicates of the wrapper's page views or an existing navigation-tracking call, high-cardinality or free-text properties, PII or identity passed by hand around the consent gate, untyped capture calls or direct `posthog.*` in new code, steps outside the project's event vocabulary), event-name conventions (literal snake_case `<domain>_...` names, no variable segments, reserved `_progress`/`_settled`/`_click` suffixes, no renames that split a metric, no duplicate of a live PostHog event), and under-tracking (a new user-facing flow, wizard, redesign or experiment that ships with no milestone for the behaviour only the browser can see: entry point, drop-off step, abandon reason, cancel, experience switch, client-side validation failure). Also checks flow-tracking lifecycles (start/step/complete/abandon on every exit path) and that each new event is asserted in a test. Use when the user asks \"analytics review\", \"are we tracking this\", \"is this over-tracked\", \"check the events\", \"event tracking review\", or invoke via mob-review. Does not own flag-gate side effects (production-protector), secrets/PII to Sentry or console (security), code identifier naming (naming), or general test quality (vitest)."
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.js'
+  - '*.jsx'
+  - '*.vue'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+judge-hunks:
+  - '(?i)posthog'
+  - '(?i)analytics'
+  - '\btrack\w*\('
+  - '\bcapture\('
+  - 'definePage'
+  - '(?i)(wizard|stepper)'
+  - 'Dialog|Modal'
+  - 'useMutation'
+  - '(?i)(checkout|signup|order|billing)'
+  - '(?i)\bflag'
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.
@@ -50,11 +77,11 @@ When the diff imports or calls a Segment client, read [references/platform-split
 
 - **Analytics firing while a flag gate hides the template** (setup-level side effects under `v-if`), a gate that fails open, flipped defaults → `persona-production-protector`.
 - **Secrets, tokens or PII to Sentry / console / logs** → `persona-security`. You own analytics event and profile payloads.
-- **Where analytics session setup lives** (page vs store vs composable) → `persona-architecture`.
-- **TS/Vue identifier naming** of the constants, composables and files → `persona-naming`. You own the event-name *strings*, steps and property keys that land in PostHog.
-- **How a spec is written** (selectors, builders, flakiness) → `persona-vitest`.
-- **Bundle weight of `posthog-js`** or an analytics import → `persona-bundle-size`.
-- **`as` casts and typing gymnastics** in the event map → `persona-typing`.
+- **Where analytics session setup lives** (page vs store vs composable) → `persona-structure`.
+- **TS/Vue identifier naming** of the constants, composables and files → `persona-readability`. You own the event-name *strings*, steps and property keys that land in PostHog.
+- **How a spec is written** (selectors, builders, flakiness) → `persona-tests` (vitest).
+- **Bundle weight of `posthog-js`** or an analytics import → `persona-performance` (bundle-size).
+- **`as` casts and typing gymnastics** in the event map → `persona-readability`.
 
 
 Before you report, read [references/calibration.md](references/calibration.md). It holds the rules on noise.

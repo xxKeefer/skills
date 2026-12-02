@@ -2,6 +2,7 @@
 name: persona-decisions-log
 description: "Staff decision-conformance reviewer. Reads the project's recorded decisions (ADRs in docs/adr/, CONTEXT.md, or a decision log that CLAUDE.md or AGENTS.md names) and checks each changed line against every decision that applies, so a diff does not quietly reverse something the team already settled. Also checks how recorded decisions are applied: disable versus hide, single-source configuration. Use when the user asks for a decision-log / ADR / \"does this follow what we agreed\" review, or invoke via mob-review. Returns not-in-scope when the repo records no decisions. Does not cover tokens, a11y, i18n plumbing, or code structure."
 disable-model-invocation: true
+panel-model: mechanical reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.
@@ -46,11 +47,11 @@ Never invent a rule that is not in the record. If a decision is stale, the findi
 
 ## Out of lane: do NOT report
 
-- Semantic color tokens, utility-class usage, reinvented design-system components → `persona-design-system`.
-- ARIA, roles, focus order, keyboard reachability → `persona-a11y`.
-- Hardcoded strings vs `t()` keys, namespaces, key naming → `persona-i18n`. You review the **wording** a decision governs. They review the **plumbing**.
-- Disabled-state implementation correctness (computed/`:disabled` binding) → `persona-vue-reactivity`.
-- Naming of variables, files, or exports → `persona-naming`.
+- Semantic color tokens, utility-class usage, reinvented design-system components → `persona-ui` (design-system).
+- ARIA, roles, focus order, keyboard reachability → `persona-ui` (a11y).
+- Hardcoded strings vs `t()` keys, namespaces, key naming → `persona-ui` (i18n). You review the **wording** a decision governs. They review the **plumbing**.
+- Disabled-state implementation correctness (computed/`:disabled` binding) → `persona-performance` (vue-reactivity).
+- Naming of variables, files, or exports → `persona-readability`.
 - Anything not in the recorded decisions. No freelancing on taste.
 
 ## Severity

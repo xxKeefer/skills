@@ -2,6 +2,22 @@
 name: persona-security
 description: "Staff security reviewer for Vue/TypeScript frontends. Reviews a diff for security defects: reverse-tabnabbing (target=_blank / window.open without noopener), wildcard postMessage and unvalidated message origins, v-html / unsanitized HTML injection (XSS), dev/feature-flag overrides readable in production, CSV/spreadsheet formula injection on export, secrets/PII leaking to Sentry or logs, and keys committed in environment config files. Use when the user asks for a security/XSS/tabnabbing/postMessage review, or invoke via mob-review. Does not review auth-protocol design."
 disable-model-invocation: true
+guard-files:
+  - '*.ts'
+  - '*.tsx'
+  - '*.vue'
+  - 'environment*'
+  - '.env*'
+  - '!*.test.*'
+  - '!*.spec.*'
+  - '!*_test.*'
+  - '!test_*.*'
+  - '!*Test.*'
+  - '!test/**'
+  - '!tests/**'
+  - '!spec/**'
+  - '!__tests__/**'
+panel-model: reviewer
 ---
 
 Read [`PERSONA-CONTRACT.md`](../../PERSONA-CONTRACT.md) before you start, and follow every rule in it.
@@ -39,18 +55,18 @@ Never quote a secret value in a finding. Name the file, the line and the kind of
 5. **Secrets / PII leaking to telemetry (Change Requested).** A token, credential, full auth payload, or PII forwarded to Sentry/console, e.g. a schema-parse error that captures the raw request body, or an error report including a webhook token. Redact before capture. (Analytics event and profile payloads → `persona-analytics`.) (Secret-like inputs should also carry password-manager-ignore attributes, e.g. an input-component prop adding `autocomplete="off"`/`data-1p-ignore`, so vaults don't store them.)
 6. **Unconstrained redirect / oversized OIDC state (Nit).** A `deepLink`/`returnTo` encoded into OIDC `state` or used as a post-login redirect without constraining it to an internal path: open-redirect surface and oversized-URL risk. Constrain to an allowlisted internal route.
 7. **Shell/command string interpolation in tooling (Nit).** In repo tooling/scripts, building a shell command by interpolating an unescaped/unquoted variable (`cat >> ${path}`): injection surface. Quote/escape or use an arg array.
-8. **CSV/spreadsheet formula injection on export (Change Requested).** An export that writes user- or API-derived text into a CSV/XLSX cell without neutralising a leading `=`, `+`, `-`, `@`, tab, or carriage return (or their full-width forms). Excel runs `=HYPERLINK(...)` or a DDE payload when a finance user opens the file. Prefix the cell with `'` (or reject the value), as [OWASP CSV Injection](https://owasp.org/www-community/attacks/CSV_Injection) recommends. Quoting and encoding (commas, newlines, and the UTF-8 BOM) with no security impact → `persona-text-input`. (IN-H1)
+8. **CSV/spreadsheet formula injection on export (Change Requested).** An export that writes user- or API-derived text into a CSV/XLSX cell without neutralising a leading `=`, `+`, `-`, `@`, tab, or carriage return (or their full-width forms). Excel runs `=HYPERLINK(...)` or a DDE payload when a finance user opens the file. Prefix the cell with `'` (or reject the value), as [OWASP CSV Injection](https://owasp.org/www-community/attacks/CSV_Injection) recommends. Quoting and encoding (commas, newlines, and the UTF-8 BOM) with no security impact → `persona-ui-input` (text-input). (IN-H1)
 9. **Key committed in an environment config file (Change Requested).** A diff adds an API key, project key, or token to a tracked environment or config file. This includes a key that is public by design, such as an analytics project key. Lint secret rules often skip these files. Load the key from an untracked file or the deploy environment. Skip the finding when the repo's `CLAUDE.md`, `AGENTS.md`, or README says that the file holds keys.
 
 **Catalogue sweep.** After the numbered rules, check the changed hunks against [references/diff-signals.md](references/diff-signals.md). Report a match at its default severity (a numbered rule's severity wins when both apply), with the case ID in `detail`. Drop a match you can't tie to a changed line and a concrete input.
 
 ## Out of lane: do NOT report
 
-- **SVG accepted where a raster image is meant, and upload type checks** → `persona-file-upload`. You keep rendering uploaded content through `v-html`/`innerHTML`.
+- **SVG accepted where a raster image is meant, and upload type checks** → `persona-ui-input` (file-upload). You keep rendering uploaded content through `v-html`/`innerHTML`.
 - Frontend permission gates vs backend authorisation, and a missing server-side check found while tracing an FE call (IDOR, no server-side authorization check) → `persona-api-integrity`.
 - Hardcoded secrets in `.ts`/`.vue`, `innerHTML` via `no-unsanitized`, `<a target=_blank>`: **lint already errors** (see overlap). You keep keys in environment config files (rule 9).
-- General error-handling hygiene (empty catch, toast-vs-console, swallowed failures) with no security angle → `persona-error-handling`. You keep secrets, tokens, or PII leaking through an error message or a Sentry payload.
-- Auth store/session *architecture* (where logic lives) → `persona-architecture`.
+- General error-handling hygiene (empty catch, toast-vs-console, swallowed failures) with no security angle → `persona-failure-paths`. You keep secrets, tokens, or PII leaking through an error message or a Sentry payload.
+- Auth store/session *architecture* (where logic lives) → `persona-structure`.
 - Secret **literals** in a workflow's `env:`/`with:` blocks and secret handling in `run:` → `persona-github-actions`.
 - PII in analytics event and profile payloads → `persona-analytics`.
 - Auth-**protocol** design choices beyond the diff (token lifetimes, grant/flow selection, key rotation) and pure infra/network config (firewall, TLS termination, load-balancer rules) → out of scope.

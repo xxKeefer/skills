@@ -17,9 +17,9 @@ round after the review applies them.
 
 - `sync-docs`, `tdd`, and `squash-bugs` drop their standards. `tdd` keeps the seams and the rules of
   the red-green loop, because a diff cannot show how the tests were written.
-- A new `persona-test-quality` reviews tests in any language: coupling to the implementation, mocks
-  of the project's own code, expected values that restate the code, and tests that pass when the
-  feature breaks. `tests.md` and `mocking.md` move to its `references/`. It runs in `mob-review`
+- A new test-quality lane, now a section of `persona-tests`, reviews tests in any language:
+  coupling to the implementation, mocks of the project's own code, expected values that restate the
+  code, and tests that pass when the feature breaks. `tests.md` and `mocking.md` move to its `references/`. It runs in `mob-review`
   and `light-review`.
 - In a handoff, the review report's prompt runs `/developer:run-wave`. It adds a fix step for each
   ticked row and a new review step, then runs them. The user reads each report, and loops:
