@@ -18,7 +18,7 @@ relative path. Give each subagent this brief, with `<THEME>` and the paths fille
 > Judge in five dimensions. For each one, read `<SKILLS>/<name>/SKILL.md` for each name in its
 > yardstick:
 >
-> <the yardstick table from SKILL.md Step 3>
+> <the yardstick table from DIMENSIONS.md>
 >
 > Write about architecture in the words of `<SKILLS>/codebase-design/SKILL.md`: module, interface,
 > depth, seam, adapter, leverage, and locality.
