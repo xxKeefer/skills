@@ -89,7 +89,9 @@ and follow its Steps 1 to 3. Step 9 tells the user. The body does not say it.
 Fill the AC table of [`templates/body.md`](templates/body.md), as its rules say. Take the Old
 behaviour and the Implementation of each row from the plan, else from the diff and the ticket.
 
-List each planned condition that has no test in the diff. Each one is a gap. A gap stops the gate
+List each planned condition at the Unit, Integration, Contract, or E2E level that has no test in
+the diff, and each Manual condition whose plan step has no evidence in its done line. Each one is a
+gap. A gap stops the gate
 in Step 6. It never goes into the body.
 
 **Done when:** each AC letter and each `—` row has a row, and you have the list of gaps.

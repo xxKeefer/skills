@@ -24,9 +24,9 @@ run on the session model.
    the current branch, as `/claim` Step 3 finds a plan. With no plan, write
    `plan_refine-<branch>.md` with `/write-to-file`, with `status: approved`, the current branch
    and worktree, and only a push step. Step 3 adds the other steps.
-2. Find the base branch. When `gh stack view --json` exits 0, it is the stack's `trunk`. Else,
-   when the branch has an open PR, it is `baseRefName` from `gh pr view --json baseRefName`. Else
-   it is the default branch.
+2. Find the base branch. When `gh stack view --json` exits 0, it is the stack's `trunk`. Else it
+   is the default branch. Do not use the base of the branch's own PR: in a stack that `gh stack`
+   did not make, that base is the PR below, and the lanes then miss the lower PRs.
 3. Run `git fetch origin <base branch>`. Set `BASE` to `git merge-base origin/<base branch> HEAD`,
    and `HEAD` to `git rev-parse HEAD`. If `git diff --name-only $BASE $HEAD` is empty, say "no
    changes" and stop.
