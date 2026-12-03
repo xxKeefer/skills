@@ -136,9 +136,14 @@ Approval: the user approved the plan on 2026-12-03.
   - Done: C6 holds, the README and CLAUDE.md rows exist, and the version is 4.2.0. Proves L.
 - [x] **4. Test.** Run `sh .githooks/pre-commit_test.sh`, `.githooks/pre-commit`, and `python3 skills/engineering/skills/work-on/scripts/check_principles.py .`. This step changes no behaviour.
   - Done: the gates are green. 2026-12-04: `pre-commit_test.sh`, `.githooks/pre-commit`, and `check_principles.py` all exit 0, run after step 3. Run them again after D1.
-- [ ] **5. Review.** Depends on every earlier step. Review the branch with this plan: `.ai/plan_refine-stack.md`. This step changes no code.
+- [x] **5. Review.** Depends on every earlier step. Review the branch with this plan: `.ai/plan_refine-stack.md`. This step changes no code.
+  - Done: the report path and the reviewed base and head SHAs are in this line. Report: `.ai/review_feat-no-gaps-feedback.html`. Base `d23917b`, reviewed head `501df6c` (panel read `4b42e25`). 6 findings fixed in `501df6c`, 1 Future open (r1.1).
+  - Decision: the fix commit changes skill rules, so a new round of test and review follows (`/build` Step 2 item 7.2).
+- [ ] **6. Test.** Run `sh .githooks/pre-commit_test.sh`, `.githooks/pre-commit`, and `python3 skills/engineering/skills/work-on/scripts/check_principles.py .`. This step changes no behaviour.
+  - Done: the gates are green.
+- [ ] **7. Review.** Depends on every earlier step. Review the branch with this plan: `.ai/plan_refine-stack.md`. This step changes no code. Row r1.1 stays open: do not raise it again, or any row that only repeats it. Run the lanes that raised a finding in the last run (ac-check, correctness, decisions-log, skills), and each lane whose guard matches a file changed after `4b42e25`.
   - Done: the report path and the reviewed base and head SHAs are in this line.
-- [ ] **6. Push.** Push the branch and open a draft PR with `/create-pr @.ai/plan_refine-stack.md`.
+- [ ] **8. Push.** Push the branch and open a draft PR with `/create-pr @.ai/plan_refine-stack.md`.
   - Done: the draft PR URL is in this line.
 
 ## Suggested skills
@@ -157,3 +162,4 @@ Approval: the user approved the plan on 2026-12-03.
 - 2026-12-04: step 3 done. The map playbook runs `/refine-stack`, then `/ship`, on the top branch at new step 8, before the `/retro` offer (now step 9). Push-only mode pushes the top branch at step 8. `new-ticket.md` and `parallel.md` do not name it. The README and CLAUDE.md rows exist, and the version is 4.2.0.
 - 2026-12-04: step 2 skill written, and C1, C2, C4, C5 checked. Step 4 gates green. D1 blocks the end of step 2 and step 5.
 - 2026-12-04: step 2 done. D1 answered with option A. C1 to C5 hold.
+- 2026-12-04: step 5 done. The panel fixed 6 findings in `501df6c`. One Future row stays open. A new test and review round follows.
