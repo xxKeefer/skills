@@ -146,8 +146,9 @@ Approval: the user approved the plan on 2026-12-03.
   - Decision: the fix commit changes skill rules, so a third round of test and review follows. It is the last round (`/build` Step 2 item 7).
 - [x] **8. Test.** Run `sh .githooks/pre-commit_test.sh`, `.githooks/pre-commit`, and `python3 skills/engineering/skills/work-on/scripts/check_principles.py .`. This step changes no behaviour.
   - Done: the gates are green. 2026-12-04: all three exit 0 at `f8276eb`.
-- [ ] **9. Review.** Depends on every earlier step. Review the branch with this plan: `.ai/plan_refine-stack.md`. This step changes no code. Row r1.1 stays open: do not raise it again, or any row that only repeats it. Run the lanes that raised a finding in the last run (correctness, skills), and each lane whose guard matches a file changed after `de5999f`.
-  - Done: the report path and the reviewed base and head SHAs are in this line.
+- [x] **9. Review.** Depends on every earlier step. Review the branch with this plan: `.ai/plan_refine-stack.md`. This step changes no code. Row r1.1 stays open: do not raise it again, or any row that only repeats it. Run the lanes that raised a finding in the last run (correctness, skills), and each lane whose guard matches a file changed after `de5999f`.
+  - Done: the report path and the reviewed base and head SHAs are in this line. Report: `.ai/review_feat-no-gaps-feedback.html`, run 3. Base `d23917b`, reviewed head `64415c2` (panel read `2fe60fd`). 1 finding fixed in `64415c2`.
+  - Decision: this is the third review step, so the loop stops (`/build` Step 2 item 7). Row r1.1 stays open: it is Future tier, and a push-only map usually starts on the default branch, where the fallback base is correct. The user can tick it after QA.
 - [ ] **10. Push.** Push the branch and open a draft PR with `/create-pr @.ai/plan_refine-stack.md`.
   - Done: the draft PR URL is in this line.
 
@@ -169,3 +170,4 @@ Approval: the user approved the plan on 2026-12-03.
 - 2026-12-04: step 2 done. D1 answered with option A. C1 to C5 hold.
 - 2026-12-04: step 5 done. The panel fixed 6 findings in `501df6c`. One Future row stays open. A new test and review round follows.
 - 2026-12-04: step 7 done. The fix round fixed 3 findings in `d2afb37`. A third and last round follows.
+- 2026-12-04: step 9 done. The last round fixed 1 finding in `64415c2`. The loop stopped after the third review step. Row r1.1 stays open. Next: `/ship`.

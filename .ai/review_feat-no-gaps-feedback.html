@@ -62,6 +62,110 @@
  "runs": [
   {
    "title": "Panel run",
+   "head": "2fe60fd",
+   "meta": {
+    "Base": "main, d23917b",
+    "Folder": "/Users/danielkeefer/studio/code/xxkeefer-skills.feat-no-gaps-feedback",
+    "Spec": ".ai/plan_refine-stack.md",
+    "Plan": "/Users/danielkeefer/studio/code/xxkeefer-skills.feat-no-gaps-feedback/.ai/plan_refine-stack.md",
+    "Fixed in": "64415c2",
+    "Size": "14 changed lines since de5999f"
+   },
+   "answer": "The last round found 1 problem: the refine-stack base walk can loop on a fork PR. The panel fixed it in commit 64415c2. Row r1.1 from run 1 stays open for QA.",
+   "visuals": [
+    {
+     "question": "How many rows does each tier hold?",
+     "bars": [
+      [
+       "Fixed",
+       1
+      ]
+     ]
+    },
+    {
+     "question": "Which lanes ran, and what did each find?",
+     "fold": true,
+     "table": {
+      "columns": [
+       "Persona",
+       "CR",
+       "Nit",
+       "Future",
+       "Status"
+      ],
+      "rows": [
+       [
+        "ac-check",
+        "0",
+        "0",
+        "0",
+        "ran (clean)"
+       ],
+       [
+        "correctness",
+        "1",
+        "0",
+        "0",
+        "ran (1 fixed)"
+       ],
+       [
+        "skills",
+        "0",
+        "0",
+        "0",
+        "ran (clean)"
+       ],
+       [
+        "decisions-log",
+        "—",
+        "—",
+        "—",
+        "skipped (clean in two runs, and no ADR governs the changed lines)"
+       ],
+       [
+        "other lanes",
+        "—",
+        "—",
+        "—",
+        "skipped (fix round: no change in its guard)"
+       ]
+      ]
+     }
+    }
+   ],
+   "columns": [
+    {
+     "key": "tier",
+     "label": "Tier"
+    },
+    {
+     "key": "persona",
+     "label": "Persona"
+    },
+    {
+     "key": "where",
+     "label": "File:line",
+     "mono": true
+    },
+    {
+     "key": "issue",
+     "label": "Issue"
+    },
+    {
+     "key": "recommendation",
+     "label": "Recommendation"
+    },
+    {
+     "key": "result",
+     "label": "Result"
+    }
+   ],
+   "rows": [],
+   "run": 3,
+   "date": "2026-12-04"
+  },
+  {
+   "title": "Panel run",
    "head": "de5999f",
    "meta": {
     "Base": "main, d23917b",
