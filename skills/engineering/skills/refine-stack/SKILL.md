@@ -25,9 +25,10 @@ run on the session model.
    `plan_refine-<branch>.md` with `/write-to-file`, with `status: approved`, the current branch
    and worktree, and only a push step. Step 3 adds the other steps.
 2. Find the base branch. When `gh stack view --json` exits 0, it is the stack's `trunk`. Else,
-   when the branch has an open PR, start at its `baseRefName`. While that base has its own open PR
-   (`gh pr list --head <base> --json baseRefName`), move to the base of that PR. Use the first base
-   that has no open PR. This gives the bottom of a stack that `gh stack` did not make, and the own
+   when the branch has an open PR, start at its `baseRefName`. While that base is not the default
+   branch and has its own open PR from this repo, move to the base of that PR. Find it with
+   `gh pr list --head <base> --json baseRefName,isCrossRepository`, and ignore each PR whose
+   `isCrossRepository` is true. Use the first base that is the default branch or has no such PR. This gives the bottom of a stack that `gh stack` did not make, and the own
    base of a single PR. With no PR, or with no `gh`, it is the default branch.
 3. Run `git fetch origin <base branch>`. Set `BASE` to `git merge-base origin/<base branch> HEAD`,
    and `HEAD` to `git rev-parse HEAD`. If `git diff --name-only $BASE $HEAD` is empty, say "no
