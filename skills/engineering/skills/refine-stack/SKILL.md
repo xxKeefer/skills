@@ -46,10 +46,19 @@ in parallel. Use the `general-purpose` agent type. Set `model` to the `reviewer`
 A lane is red when its `verdict` is `worse` or `mixed`. If no lane is red, say "all five
 dimensions are green", give each lane's `reason`, and stop. Add no step and run no `/build`.
 
-Else, with `/update-plan`, add the steps before the push step, under `### Refine stack`:
+Else, before you edit the plan, compare the steps of the red lanes:
 
-1. One group for each red lane, in the yardstick order. Keep each step that the lane returned,
-   also when two lanes name one file. Write each one in the plan's step layout, with its done line.
+1. When two or more steps name one problem, the same refactor of the same code, merge them into
+   one step. The merged step names each dimension that raised it.
+2. When two steps conflict, because one undoes or contradicts the other, keep the step of the
+   first dimension in the yardstick order. For example, one step keeps a signature and one step
+   changes it. With `/update-plan`, record the other step as a decision: the dropped step, the
+   reason, and the dimension that kept its step.
+
+Then, with `/update-plan`, add the steps before the push step, under `### Refine stack`:
+
+1. One group for each red lane, in the yardstick order. A merged step goes in the group of its
+   first dimension. Write each step in the plan's step layout, with its done line.
 2. One `Test.` step and one `Review.` step after the groups, in the text of `/build` Step 1 item 7.
 3. Number the new steps after the last step before the push step, and number the push step after
    them.
