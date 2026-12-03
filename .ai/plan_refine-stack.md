@@ -139,8 +139,8 @@ Approval: the user approved the plan on 2026-12-03.
 - [x] **5. Review.** Depends on every earlier step. Review the branch with this plan: `.ai/plan_refine-stack.md`. This step changes no code.
   - Done: the report path and the reviewed base and head SHAs are in this line. Report: `.ai/review_feat-no-gaps-feedback.html`. Base `d23917b`, reviewed head `501df6c` (panel read `4b42e25`). 6 findings fixed in `501df6c`, 1 Future open (r1.1).
   - Decision: the fix commit changes skill rules, so a new round of test and review follows (`/build` Step 2 item 7.2).
-- [ ] **6. Test.** Run `sh .githooks/pre-commit_test.sh`, `.githooks/pre-commit`, and `python3 skills/engineering/skills/work-on/scripts/check_principles.py .`. This step changes no behaviour.
-  - Done: the gates are green.
+- [x] **6. Test.** Run `sh .githooks/pre-commit_test.sh`, `.githooks/pre-commit`, and `python3 skills/engineering/skills/work-on/scripts/check_principles.py .`. This step changes no behaviour.
+  - Done: the gates are green. 2026-12-04: all three exit 0 at `29d8dd3`.
 - [ ] **7. Review.** Depends on every earlier step. Review the branch with this plan: `.ai/plan_refine-stack.md`. This step changes no code. Row r1.1 stays open: do not raise it again, or any row that only repeats it. Run the lanes that raised a finding in the last run (ac-check, correctness, decisions-log, skills), and each lane whose guard matches a file changed after `4b42e25`.
   - Done: the report path and the reviewed base and head SHAs are in this line.
 - [ ] **8. Push.** Push the branch and open a draft PR with `/create-pr @.ai/plan_refine-stack.md`.
