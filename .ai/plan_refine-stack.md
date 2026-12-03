@@ -25,19 +25,19 @@ Add `/refine-stack` to `engineering`, move the dimension yardstick into one shar
 
 ## Acceptance criteria
 
-- [ ] **A.** Run `/refine-stack` on the top branch of a stack of three PRs → the lanes judge the changeset from the base of the bottom PR to the top `HEAD`.
-- [ ] **B.** Run `/refine-stack` on a single PR → the lanes judge the PR's diff against its own base.
-- [ ] **C.** Run `/refine-stack` → it sends five lanes in one message, one for each dimension.
-- [ ] **D.** Read the brief of the Complexity lane → it holds the `/code-simplify` lens, the `DIMENSIONS.md` row for Complexity, the base, and the head.
-- [ ] **E.** Read the brief of a Module shape, Coupling, Pattern fit, or Testability lane → it holds the `/codebase-design` lens, the deletion test, and the `DIMENSIONS.md` row for that dimension.
-- [ ] **F.** A lane judges its dimension `better` or `no change` → it returns no steps.
-- [ ] **G.** A lane judges its dimension `worse` or `mixed` → it returns steps for its `worse` and `mixed` changes only, and each step names a whole-change problem against base, not a defect on one changed line.
-- [ ] **H.** A lane finds a problem in a file that the changeset does not touch, such as a duplicate → its step names that file.
-- [ ] **I.** Let `/refine-stack` finish with at least one red lane → the steps are in the top branch's plan, the plan passes `check_plan.py`, `/build` ran them with no stop, and each step is a commit on the top branch.
-- [ ] **J.** Let `/refine-stack` finish with five green lanes → it adds no step, runs no `/build`, and says all five dimensions are green.
-- [ ] **K.** Read `/visualise-pr` and `/refine-stack` → both read the yardstick from `DIMENSIONS.md`, and `/visualise-pr` holds no copy of the table.
+- [x] **A.** Run `/refine-stack` on the top branch of a stack of three PRs → the lanes judge the changeset from the base of the bottom PR to the top `HEAD`.
+- [x] **B.** Run `/refine-stack` on a single PR → the lanes judge the PR's diff against its own base.
+- [x] **C.** Run `/refine-stack` → it sends five lanes in one message, one for each dimension.
+- [x] **D.** Read the brief of the Complexity lane → it holds the `/code-simplify` lens, the `DIMENSIONS.md` row for Complexity, the base, and the head.
+- [x] **E.** Read the brief of a Module shape, Coupling, Pattern fit, or Testability lane → it holds the `/codebase-design` lens, the deletion test, and the `DIMENSIONS.md` row for that dimension.
+- [x] **F.** A lane judges its dimension `better` or `no change` → it returns no steps.
+- [x] **G.** A lane judges its dimension `worse` or `mixed` → it returns steps for its `worse` and `mixed` changes only, and each step names a whole-change problem against base, not a defect on one changed line.
+- [x] **H.** A lane finds a problem in a file that the changeset does not touch, such as a duplicate → its step names that file.
+- [x] **I.** Let `/refine-stack` finish with at least one red lane → the steps are in the top branch's plan, the plan passes `check_plan.py`, `/build` ran them with no stop, and each step is a commit on the top branch.
+- [x] **J.** Let `/refine-stack` finish with five green lanes → it adds no step, runs no `/build`, and says all five dimensions are green.
+- [x] **K.** Read `/visualise-pr` and `/refine-stack` → both read the yardstick from `DIMENSIONS.md`, and `/visualise-pr` holds no copy of the table.
 - [x] **L.** Read the `/work-on` map playbook → `/refine-stack` runs once on the top branch when the map is done, before the `/retro` offer, with no stop. The new-ticket playbook does not name it.
-- [ ] **M.** Read the `/refine-stack` frontmatter → it has no `disable-model-invocation`.
+- [x] **M.** Read the `/refine-stack` frontmatter → it has no `disable-model-invocation`.
 
 ## Context
 
@@ -124,12 +124,12 @@ Approval: the user approved the plan on 2026-12-03.
 - [x] **1. Move the yardstick into one shared file.** Kind: mechanical.
   - Move the yardstick table from `visualise-pr/SKILL.md` Step 3 into `skills/engineering/DIMENSIONS.md`, with one line on each dimension and the four verdict words. Point `visualise-pr/SKILL.md` Step 3 and `visualise-pr/BRIEF.md` at the file.
   - Done: `grep -rn "Module shape" skills/engineering` prints only `DIMENSIONS.md`, and `/visualise-pr` reads the same rows as before. Proves K for `/visualise-pr`.
-- [ ] **2. Refine a stack in one build run.** Seam: `refine-stack/SKILL.md`, with `@<plan path>` as the interface. Conditions: C1, C2, C3, C4, C5.
+- [x] **2. Refine a stack in one build run.** Seam: `refine-stack/SKILL.md`, with `@<plan path>` as the interface. Conditions: C1, C2, C3, C4, C5.
   - Write `refine-stack/SKILL.md`: find the plan and the base, send five lanes at the `reviewer` role in one message, add the red steps before the push step, check the plan, and run `/build`. Write `refine-stack/BRIEF.md`: the dimension, base and head, the `DIMENSIONS.md` row, the lens (the Step 3 list of `../code-simplify/SKILL.md` for Complexity, else `../codebase-design/SKILL.md` and the deletion test), the rules that a lane reads any file at head and that a line-level defect is out of lane, and the JSON return.
   - Run C2, C3, and C4 in a throwaway repo under `/tmp`. Run C1 on a throwaway two-layer stack, and delete its branches after. Delete each throwaway after its run.
   - Done: C1 to C5 hold, and the evidence is in this line. Proves A to J, M, and K for `/refine-stack`.
   - Decision (D1, 2026-12-04, user): option A. Before the plan edit, `/refine-stack` merges the steps that name one problem into one step that names each dimension that raised it. When two steps conflict, it keeps the step of the first dimension in yardstick order, and records the other as a decision. This replaces the planning decision "when two lanes return steps on one file, both stay".
-  - Work so far: the skill is in commit `f88585b`. C1 holds: on a local two-layer `gh stack` under `/tmp`, the base from the top branch is the trunk merge base, the base of layer 1, and the changeset holds the files of both layers. C2 holds: five lanes went out in one message, each brief with its lens, its `DIMENSIONS.md` row, the base, and the head. C3 holds in part: all five lanes on the fixture branch came back `worse`, and each one named the untouched `util/text.py`. C4 holds: five lanes on the clean fixture branch came back `better` or `no change`, with no steps. C5 holds. Open: the rest of C3, which waits on D1.
+  - Work so far: the skill is in commit `f88585b`. C1 holds: on a local two-layer `gh stack` under `/tmp`, the base from the top branch is the trunk merge base, the base of layer 1, and the changeset holds the files of both layers. C2 holds: five lanes went out in one message, each brief with its lens, its `DIMENSIONS.md` row, the base, and the head. C3 holds in part: all five lanes on the fixture branch came back `worse`, and each one named the untouched `util/text.py`. C4 holds: five lanes on the clean fixture branch came back `better` or `no change`, with no steps. C5 holds. After D1, commit `fd53c98` adds the merge rule. C3 holds: the merge rule turned the 11 lane steps into 2, one of them raised by all five lanes, and dropped 2 conflicting steps as decisions. The steps sat before the push step, `check_plan.py` exited 0, and the fixture build made one commit for each step (`f60cba9`, `af51b4f`) with no stop. The fixture suite passed 5 tests. The fixture Review step was skipped, because step 5 reviews the skill. All four throwaway repos under `/tmp` are deleted.
 - [x] **3. Refine the stack at the end of each map run.** Kind: docs.
   - In `work-on/playbooks/map.md`, when step 1 gives no lines, run `/refine-stack @<top plan path>` on the top branch, then `/ship @<top plan path>`, before the `/retro` offer, with no stop. Check that `new-ticket.md` and `parallel.md` do not name it.
   - Add the `/refine-stack` row to `skills/engineering/README.md`. In `skills/engineering/CLAUDE.md`, add `DIMENSIONS.md` to the shared files table (read by `visualise-pr`, `refine-stack`), and `refine-stack` to the "Composed by other skills" table (called by the `work-on` map playbook, must keep model invocation and its `@<plan path>` argument). Bump `skills/engineering/.claude-plugin/plugin.json` to 4.2.0.
@@ -156,3 +156,4 @@ Approval: the user approved the plan on 2026-12-03.
 - 2026-12-03: step 1 done. `DIMENSIONS.md` holds the yardstick, and `/visualise-pr` reads it there. The grep for `Module shape` prints only `DIMENSIONS.md`.
 - 2026-12-04: step 3 done. The map playbook runs `/refine-stack`, then `/ship`, on the top branch at new step 8, before the `/retro` offer (now step 9). Push-only mode pushes the top branch at step 8. `new-ticket.md` and `parallel.md` do not name it. The README and CLAUDE.md rows exist, and the version is 4.2.0.
 - 2026-12-04: step 2 skill written, and C1, C2, C4, C5 checked. Step 4 gates green. D1 blocks the end of step 2 and step 5.
+- 2026-12-04: step 2 done. D1 answered with option A. C1 to C5 hold.
