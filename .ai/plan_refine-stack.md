@@ -121,7 +121,7 @@ Approval: the user approved the plan on 2026-12-03.
 
 ## Steps
 
-- [ ] **1. Move the yardstick into one shared file.** Kind: mechanical.
+- [x] **1. Move the yardstick into one shared file.** Kind: mechanical.
   - Move the yardstick table from `visualise-pr/SKILL.md` Step 3 into `skills/engineering/DIMENSIONS.md`, with one line on each dimension and the four verdict words. Point `visualise-pr/SKILL.md` Step 3 and `visualise-pr/BRIEF.md` at the file.
   - Done: `grep -rn "Module shape" skills/engineering` prints only `DIMENSIONS.md`, and `/visualise-pr` reads the same rows as before. Proves K for `/visualise-pr`.
 - [ ] **2. Refine a stack in one build run.** Seam: `refine-stack/SKILL.md`, with `@<plan path>` as the interface. Conditions: C1, C2, C3, C4, C5.
@@ -150,3 +150,4 @@ Approval: the user approved the plan on 2026-12-03.
 ## Progress
 
 - 2026-12-03: plan written on `feat/no-gaps-feedback`.
+- 2026-12-03: step 1 done. `DIMENSIONS.md` holds the yardstick, and `/visualise-pr` reads it there. The grep for `Module shape` prints only `DIMENSIONS.md`.
