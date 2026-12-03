@@ -1,0 +1,8 @@
+decision	reason	evidence	result
+C1 runs on a local gh stack under /tmp, not on this repo's remote	A local stack gives the same JSON with no push to a public remote and no remote branch to delete	gh stack init and add in /tmp/rs-c1 with no remote: gh stack view --json gives trunk main and both layers	No push and no remote branch deletion for C1
+C1 checks the base and the changeset, and sends no lanes	The lanes judge what the brief gives them, and C2 already tests the lanes	The C1 base equals the base of layer 1, and the changeset holds b.txt and c.txt	Five fewer agents
+The base branch is the stack trunk with git merge-base, not branches[].base	The gh-stack docs say base is a saved parent SHA that can be out of date	refine-stack/SKILL.md Step 1 item 2	BASE is the merge base of origin/trunk and HEAD
+A single PR takes its base from gh pr view baseRefName before the default branch	A PR on a non-default base must be judged against its own base (AC B)	refine-stack/SKILL.md Step 1 item 2	The fallback is PR base, then default branch
+With no plan, refine-stack writes a plan with only a push step	Step 3 adds the refactor, Test, and Review steps, so the plan has one writer for them	refine-stack/SKILL.md Step 1 item 1	The fixture plan passed check_plan.py
+In push-only mode, map step 8 pushes the top branch with git push	Push-only mode runs no gh command, so /create-pr cannot run	work-on/playbooks/map.md Push only list	Step 8 has a push-only line
+Map step 9 stops when the map is done, with no loop back to step 1	Step 1 gives no lines when the map is done, so a loop does nothing	work-on/playbooks/map.md step 9	The run ends after the retro offer
