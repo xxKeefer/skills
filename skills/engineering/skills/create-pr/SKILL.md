@@ -170,6 +170,8 @@ Then push. Stop and change nothing only when one of these is true:
 
 - The Step 2 result shows drift since the review.
 - A Step 3 gap remains. Give the fix: add the test with `/tdd`, or run `/build @<plan path>`.
+  For a Manual gap, the fix is to run the manual check and write its evidence in the done line of
+  its plan step.
   Never offer to drop the condition, to change an AC, or to move the work to a follow-up.
 
 **Done when:** the summary is shown, and you went on to Step 7 or stopped on drift or a gap.

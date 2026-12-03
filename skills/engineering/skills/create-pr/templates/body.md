@@ -37,8 +37,8 @@ Step 4 writes the masthead.
   Write `None` only when no flag gates the change.
 - **User-facing change** is what a user can see or do. **Functional change** is what the system
   does that a user cannot see, such as calls, storage, or lifecycle. With `No`, write no bullets.
-- The body has no Gaps line and no Follow-ups block. A planned condition with no test stops the
-  gate in Step 6 of `SKILL.md`. Work outside the ticket's goal stays in the plan.
+- The body has no Gaps line and no Follow-ups block. A gap, as Step 3 of `SKILL.md` defines it,
+  stops the gate in Step 6. Work outside the ticket's goal stays in the plan.
 
 ## Collapsed blocks
 
