@@ -36,7 +36,7 @@ Add `/refine-stack` to `engineering`, move the dimension yardstick into one shar
 - [ ] **I.** Let `/refine-stack` finish with at least one red lane → the steps are in the top branch's plan, the plan passes `check_plan.py`, `/build` ran them with no stop, and each step is a commit on the top branch.
 - [ ] **J.** Let `/refine-stack` finish with five green lanes → it adds no step, runs no `/build`, and says all five dimensions are green.
 - [ ] **K.** Read `/visualise-pr` and `/refine-stack` → both read the yardstick from `DIMENSIONS.md`, and `/visualise-pr` holds no copy of the table.
-- [ ] **L.** Read the `/work-on` map playbook → `/refine-stack` runs once on the top branch when the map is done, before the `/retro` offer, with no stop. The new-ticket playbook does not name it.
+- [x] **L.** Read the `/work-on` map playbook → `/refine-stack` runs once on the top branch when the map is done, before the `/retro` offer, with no stop. The new-ticket playbook does not name it.
 - [ ] **M.** Read the `/refine-stack` frontmatter → it has no `disable-model-invocation`.
 
 ## Context
@@ -128,7 +128,7 @@ Approval: the user approved the plan on 2026-12-03.
   - Write `refine-stack/SKILL.md`: find the plan and the base, send five lanes at the `reviewer` role in one message, add the red steps before the push step, check the plan, and run `/build`. Write `refine-stack/BRIEF.md`: the dimension, base and head, the `DIMENSIONS.md` row, the lens (the Step 3 list of `../code-simplify/SKILL.md` for Complexity, else `../codebase-design/SKILL.md` and the deletion test), the rules that a lane reads any file at head and that a line-level defect is out of lane, and the JSON return.
   - Run C2, C3, and C4 in a throwaway repo under `/tmp`. Run C1 on a throwaway two-layer stack, and delete its branches after. Delete each throwaway after its run.
   - Done: C1 to C5 hold, and the evidence is in this line. Proves A to J, M, and K for `/refine-stack`.
-- [ ] **3. Refine the stack at the end of each map run.** Kind: docs.
+- [x] **3. Refine the stack at the end of each map run.** Kind: docs.
   - In `work-on/playbooks/map.md`, when step 1 gives no lines, run `/refine-stack @<top plan path>` on the top branch, then `/ship @<top plan path>`, before the `/retro` offer, with no stop. Check that `new-ticket.md` and `parallel.md` do not name it.
   - Add the `/refine-stack` row to `skills/engineering/README.md`. In `skills/engineering/CLAUDE.md`, add `DIMENSIONS.md` to the shared files table (read by `visualise-pr`, `refine-stack`), and `refine-stack` to the "Composed by other skills" table (called by the `work-on` map playbook, must keep model invocation and its `@<plan path>` argument). Bump `skills/engineering/.claude-plugin/plugin.json` to 4.2.0.
   - Done: C6 holds, the README and CLAUDE.md rows exist, and the version is 4.2.0. Proves L.
@@ -151,3 +151,4 @@ Approval: the user approved the plan on 2026-12-03.
 
 - 2026-12-03: plan written on `feat/no-gaps-feedback`.
 - 2026-12-03: step 1 done. `DIMENSIONS.md` holds the yardstick, and `/visualise-pr` reads it there. The grep for `Module shape` prints only `DIMENSIONS.md`.
+- 2026-12-04: step 3 done. The map playbook runs `/refine-stack`, then `/ship`, on the top branch at new step 8, before the `/retro` offer (now step 9). Push-only mode pushes the top branch at step 8. `new-ticket.md` and `parallel.md` do not name it. The README and CLAUDE.md rows exist, and the version is 4.2.0.
