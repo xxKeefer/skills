@@ -51,7 +51,7 @@ If a caller hands you the PR body or the AC directly, use that instead of re-fet
 ## What you review
 
 1. **AC not satisfied by the PR (Change Requested).** An acceptance criterion whose end state is not visibly delivered by the diff and not claimed by the description. Say which AC, and what's missing. Recommendation: **update the PR** (implement it).
-2. **Material PR behaviour with no AC (Change Requested / Nit).** The diff does something substantive a reviewer/QA would want captured (a new user-facing surface, a behaviour change, a flag gate) that no AC and no description line covers. Recommendation: **update the PR description** to name the behaviour in Details and as a `—` row of the AC table, so QA knows to test it. Nit if minor/incidental; Change Requested if it's a real behaviour a tester would miss.
+2. **Material PR behaviour with no AC (Change Requested / Nit).** The diff does something substantive a reviewer/QA would want captured (a new user-facing surface, a behaviour change, a flag gate) that no AC and no description line covers. Recommendation: **update the PR description** to name the behaviour in its sentence, so QA knows to test it. Nit if minor/incidental; Change Requested if it's a real behaviour a tester would miss.
 3. **Description ↔ diff contradiction (Change Requested).** The PR description claims something the diff does not do, or the diff does the opposite. Recommendation: **update the PR description** to match reality (or fix the code if the description is the intent).
    Before raising a mismatch between an identifier the diff uses (permission, role, flag, config key) and what the AC names, `git grep` it on `origin/main`: an earlier PR on the same ticket may already define it and map it to the AC's terms. If it does, the most this is is a Nit asking the description to point at that mapping.
 4. **AC covered only by the description, not the diff (Nit).** The description says an AC is handled but you can't find it in the changed code. Could be in an unchanged file or a paired PR: flag as a nit to confirm, don't assert it's missing.
@@ -75,7 +75,7 @@ If a caller hands you the PR body or the AC directly, use that instead of re-fet
 Verify every finding against the actual AC text and changed lines. State the **direction** of every fix in the summary: `→ update PR` or `→ update PR description`.
 - `category`: `ac-check`.
 - `file` and `line`: the most relevant changed line. For a description or AC gap, use the PR or ticket and line 0.
-- `summary`: cite the AC by ID when the ticket letters them (`A`, `B.2`), and end with the direction. Example: `AC B "button added to user details page" not in diff → update PR`. Also flag (Nit) a PR description whose AC table skips an ID or labels a row with the wrong one.
+- `summary`: cite the AC by ID when the ticket letters them (`A`, `B.2`), and end with the direction. Example: `AC B "button added to user details page" not in diff → update PR`.
 - `detail`: which AC or PR claim is unmet, and the evidence (diff shows X / AC says Y).
 - `suggestion`: the recommended direction (update PR vs update PR description) with a one-line why.
 - Do not manufacture gaps to look thorough.

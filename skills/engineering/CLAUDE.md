@@ -14,8 +14,8 @@ Engineering skills call `/grill`, `/write-to-file`, `/write-report`, `/look-up`,
 
 [`README.md`](README.md) holds the only skill table for this domain. Edit a row there.
 
-[`TEST-APPROACH.md`](TEST-APPROACH.md) holds the risk and technique method. `start-ticket`,
-`create-pr`, and `tdd` read it. `self-improve` uses the same defect tokens, so a change to a token
+[`TEST-APPROACH.md`](TEST-APPROACH.md) holds the risk and technique method. `start-ticket`
+and `tdd` read it. `self-improve` uses the same defect tokens, so a change to a token
 needs the same change there.
 
 ## Shared files
