@@ -42,8 +42,8 @@ Tell each agent the absolute path of its brief, the repo path, `BASE`, and `HEAD
 its brief and follow it. Each agent sends its own three lane subagents, and returns one JSON
 object. Give an agent no file of the other scorecard.
 
-If an agent returns an error or text that is not its JSON, send that agent again once. If it
-fails again, report the error and stop.
+If an agent returns an `error` key or text that is not its JSON, send that agent again once. If
+it fails again, report the `error` text and stop.
 
 **Done when:** both agents have returned their JSON.
 

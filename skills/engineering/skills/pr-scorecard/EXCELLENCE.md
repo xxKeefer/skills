@@ -25,7 +25,7 @@ You get the repo path, the base, and the head from your parent. Run at the `revi
    `LANE.md`, with its dimension and its rubric file. Give each the `model` of your own role.
 3. Wait for all three. Each returns the JSON that `LANE.md` defines. If a lane returns text that
    is not that JSON, or a score that is not `low`, `medium`, or `high`, send that lane again once.
-   If it fails again, return an error that names the lane, and no scores.
+   If it fails again, return `{"error": "lane <name> failed"}` and no scores.
 4. Read the feedback that the three scores bring:
 
    | Scores | Feedback |

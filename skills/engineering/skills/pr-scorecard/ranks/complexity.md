@@ -4,14 +4,18 @@ Dimension: Complexity. How hard is the changed code to read and to run in the he
 
 ## Run the tool
 
-Run `lizard --csv <changed source files at head>`. Write each file out first with
+Run the tool only when the `Complexity` role in `## Tools on this machine` is `lizard`. With no
+`Complexity` role, or the role `none`, go to the `rubric-only` path below.
+
+List the files with `git diff --name-only --diff-filter=AM <BASE> <HEAD>`, and keep only source
+files. Run `lizard --csv <those files at head>`. Write each file out first with
 `git show <HEAD>:<path>` into a new empty temp folder, and give lizard those paths. The columns
 are NLOC, CCN, tokens, parameters, length, location, file, function.
 
-Compare with base the same way, for the same paths. A function is new when base has no function
-of that name in that file.
+Compare with base the same way, for the paths that exist at base. A function is new when base has
+no function of that name in that file, or the file is new.
 
-With `lizard` missing, the command fails. Then the evidence starts with `rubric-only`, and the
+With `lizard` missing, or the role not `lizard`, the evidence starts with `rubric-only`, and the
 evidence gives the install line: `pipx install lizard`, or `pkgs.python3Packages.lizard` in a Nix
 config. Score with the rubric facts alone.
 
