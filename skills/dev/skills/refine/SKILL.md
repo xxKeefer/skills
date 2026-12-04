@@ -1,8 +1,7 @@
 ---
 name: refine
 description: Refine a plan or built code in a loop until six counted dimensions pass.
-argument-hint: "[plan location | PR | branch] [feedback]"
-disable-model-invocation: true
+argument-hint: "[plan location | PR | branch] [dimension]"
 ---
 
 # Refine
@@ -20,13 +19,13 @@ Risk is the effort a change needs, and `low` is best. Excellence is how well it 
 | **Coupling** | imports added, cycles, fan-in of 5 or more, fan-out of 8 or more, hidden links, a lower layer that imports a higher one | added edges form a tree | any cycle, or 2 hidden links or layer breaks |
 | **Tests** | changed behaviours with a test that fails when they break, tests of private details, flaky tests, loosened tests | all covered, none flaky | any flaky test, half uncovered, or one loosened |
 
-1. **Target.** A plan (a file or a ticket section): score the change that it describes. Count the files and lines that its steps name, the modules and exports they touch, the gates that guard data and auth, and the test conditions for each AC. Anything else, or no argument: score the diff of the branch against its base. Pasted feedback or PR threads count as extra actions.
-2. **Score.** Start six fresh subagents in parallel, one for each dimension. Each gets only its row, the target, and read access. Each returns its score, the counts, and one imperative action. Run the commands. Do not read the diff to guess.
+1. **Target.** A plan (a file or a ticket section): score the change that it describes. Count the files and lines that its steps name, the modules and exports they touch, the gates that guard data and auth, and the test conditions for each AC. Anything else, or no argument: score the diff of the branch against its base. Actions that the caller passes count as extra actions.
+2. **Score.** Start six fresh subagents in parallel, one for each dimension. With a named dimension, start one, fix only its action, and stop when it scores best. Each gets only its row, the target, and read access. Each returns its score, the counts, and one imperative action. Run the commands. Do not read the diff to guess.
 3. **Stop.** A plan is tight when no dimension is worst. Code is ready when at least four of six are medium or better and the tests pass. Stop after five rounds, or when a round moves no score, and say what blocks.
-4. **Fix** the action of the worst dimension, Damage first. On a plan, edit the plan: split a step, add a test condition, add a gate, merge a thin module. On code, write the test first, make one change, run the tests, and revert it if one fails. Read the callers and history first, since code that looks needless can hold a bug fix. A Radius action is for the human: list it as "consider a separate PR". Resolve each feedback item the same way, and draft a reply for each. Post nothing.
+4. **Fix** the action of the worst dimension, Damage first. On a plan, edit the plan: split a step, add a test condition, add a gate, merge a thin module. On code, write the test first, make one change, run the tests, and revert it if one fails. Read the callers and history first, since code that looks needless can hold a bug fix. A Radius action needs the user's choice, so do not apply it. Draft a split into stacked PRs, with the files, lines, and order of each, and a scope cut as the other option. Put both in the report as one decision, and apply the pick. On code that is not the user's, fix nothing: return each action as it stands.
 5. **Loop** to step 2 with fresh subagents.
-6. **Report.** Print the six scores for each round, the changes kept and reverted, the open actions, and the drafted replies. On an open draft PR, put the last table under `## Scorecard` and keep the rest of the description.
+6. **Report.** Print the six scores for each round, the changes kept and reverted, and the open decisions. On an open draft PR, put the last table under `## Scorecard` and keep the rest of the description.
 
-Never lower the bar: do not skip, delete, or loosen a test to move a score.
+Never lower the bar: do not skip, delete, or loosen a test to move a score. Never change, drop, or reword a spec AC to move a score. If one looks wrong, ask the user.
 
 Done when the stop test holds or a limit stopped the loop, and the user has the report.
