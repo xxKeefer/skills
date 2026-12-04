@@ -1,0 +1,32 @@
+---
+name: refine
+description: Refine a plan or built code in a loop until six counted dimensions pass.
+argument-hint: "[plan location | PR | branch] [feedback]"
+disable-model-invocation: true
+---
+
+# Refine
+
+Loop on the work until it is tight. Run it on the plan before the build, on the built code before a human reads it, and again when feedback arrives.
+
+Risk is the effort a change needs, and `low` is best. Excellence is how well it is made, and `high` is best. Radius, Complexity, and Damage score `low` for best. Depth, Coupling, and Tests score `high` for best. The middle is `medium`. Score from counts, never from feel. When two scores fit, give the worse one.
+
+| Dimension | Count | Best | Worst |
+| --- | --- | --- | --- |
+| **Radius** | changed files and lines, outside users of a changed export, shared files (3 or more importers), public surface (API, schema, config, CLI flag) | 5 files, 200 lines, none shared, no public surface | over 15 files, 600 lines, a public surface, or 3 shared files |
+| **Complexity** | worst cyclomatic number, function length, parameters, nesting, a function with two jobs | 10, 60 lines, 5, 3, none | over 15, 100 lines, 7, or nesting over 5 |
+| **Damage** | clean revert? change to what a user sees, pays, or stores? data written, migrated, or deleted? secrets, auth, billing, deploy? fails loudly? | docs, tests, or a refactor | data or trust touched, no clean revert, or a silent failure |
+| **Depth** | new modules with exports and lines, thin modules (3 or more exports under 30 lines), pass-throughs | no thin module, exports flat or falling | 2 thin modules, or 3 pass-throughs |
+| **Coupling** | imports added, cycles, fan-in of 5 or more, fan-out of 8 or more, hidden links, a lower layer that imports a higher one | added edges form a tree | any cycle, or 2 hidden links or layer breaks |
+| **Tests** | changed behaviours with a test that fails when they break, tests of private details, flaky tests, loosened tests | all covered, none flaky | any flaky test, half uncovered, or one loosened |
+
+1. **Target.** A plan (a file or a ticket section): score the change that it describes. Count the files and lines that its steps name, the modules and exports they touch, the gates that guard data and auth, and the test conditions for each AC. Anything else, or no argument: score the diff of the branch against its base. Pasted feedback or PR threads count as extra actions.
+2. **Score.** Start six fresh subagents in parallel, one for each dimension. Each gets only its row, the target, and read access. Each returns its score, the counts, and one imperative action. Run the commands. Do not read the diff to guess.
+3. **Stop.** A plan is tight when no dimension is worst. Code is ready when at least four of six are medium or better and the tests pass. Stop after five rounds, or when a round moves no score, and say what blocks.
+4. **Fix** the action of the worst dimension, Damage first. On a plan, edit the plan: split a step, add a test condition, add a gate, merge a thin module. On code, write the test first, make one change, run the tests, and revert it if one fails. Read the callers and history first, since code that looks needless can hold a bug fix. A Radius action is for the human: list it as "consider a separate PR". Resolve each feedback item the same way, and draft a reply for each. Post nothing.
+5. **Loop** to step 2 with fresh subagents.
+6. **Report.** Print the six scores for each round, the changes kept and reverted, the open actions, and the drafted replies. On an open draft PR, put the last table under `## Scorecard` and keep the rest of the description.
+
+Never lower the bar: do not skip, delete, or loosen a test to move a score.
+
+Done when the stop test holds or a limit stopped the loop, and the user has the report.

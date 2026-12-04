@@ -20,7 +20,7 @@
     },
     {
       "name": "dev",
-      "description": "Eight self-contained commands from idea to PR: spec, plan, build, test, scorecard, review, webperf, ship.",
+      "description": "Eight self-contained commands from idea to PR: spec, plan, build, test, refine, review, webperf, ship.",
       "category": "development",
       "source": "./skills/dev"
     },
