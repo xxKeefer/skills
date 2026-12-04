@@ -10,8 +10,8 @@ Show how a change set moves the architecture. The report starts with broad strok
 change sits in the repo, and its themes. Each theme then shows how it works, and its changes
 in three groups: the bad first, then the mixed, then the good.
 
-A verdict is `better`, `worse`, `mixed`, or `no change`, in five fixed dimensions: Module shape,
-Coupling, Pattern fit, Complexity, and Testability.
+A verdict is `better`, `worse`, `mixed`, or `no change`, in the five fixed dimensions of
+[`DIMENSIONS.md`](../../DIMENSIONS.md).
 
 The report explains and judges. It is not a review: it has no ticks, no prompt, and no fix.
 Correctness, security, and performance belong to `/mob-review`.
@@ -76,15 +76,8 @@ Write each file below to a scratch folder,
 Launch one subagent for each theme in one message, so that they run in parallel. Use the
 `general-purpose` agent type. Set `model` to the `reviewer` role in the `models` block, else leave
 it unset. Read [`BRIEF.md`](BRIEF.md), and give each subagent its brief. Each subagent judges its
-theme in all five dimensions, against this yardstick:
-
-| Dimension | Yardstick, as paths beside this skill |
-| --- | --- |
-| Module shape | `principle-minimize-reader-load`, `principle-laziness-protocol`, `principle-redesign-from-first-principles`, `codebase-design` |
-| Coupling | `principle-boundary-discipline`, `principle-migrate-callers-then-delete-legacy-apis` |
-| Pattern fit | `principle-model-the-domain`, `principle-type-system-discipline`, and `persona-decisions-log` as a checklist. Domain language goes here |
-| Complexity | `principle-minimize-reader-load`, `principle-subtract-before-you-add`, `principle-explain-the-number` |
-| Testability | `principle-test-behavior-not-implementation` |
+theme in all five dimensions, against the yardstick table of
+[`DIMENSIONS.md`](../../DIMENSIONS.md). Paste that table into the brief.
 
 **Done when:** every theme subagent has returned its JSON. Write nothing while one still runs.
 

@@ -1,93 +1,50 @@
 ---
 name: install-agent-voice
-description: Install this marketplace's output styles to ~/.claude/output-styles/ and select one.
+description: Install the user's voice, the proof-read output style, to ~/.claude/output-styles/ and select it.
 disable-model-invocation: true
 ---
 
 # Install Agent Voice
 
-Install every version-controlled output style in this skill's `styles/` folder to
-`~/.claude/output-styles/`, then point Claude Code's `outputStyle` setting at one of them. The goal
-is identical agent voices on every machine, installed from one committed source.
+Install the `proof-read` output style from this skill's `styles/` folder to
+`~/.claude/output-styles/`, then select it in Claude Code's `outputStyle` setting. Each machine then
+gets the same voice from one committed source. `/proof-read` also reads the installed copy.
 
-The `styles/` folder is the source of truth. This install copies every `.md` file out to
-`~/.claude/output-styles/` and selects one by its frontmatter `name`.
-
-## Step 1: Locate the Source Directory
-
-```sh
-srcdir="${CLAUDE_SKILL_DIR}/styles"
-```
-
-Confirm `$srcdir` contains at least one `.md` file before copying.
-
-## Step 2: Install All Styles
-
-Copy every style file into the user's output-styles directory, creating it if needed. The source is
-authoritative — overwrite on re-run:
+## Step 1: Copy the style
 
 ```sh
 mkdir -p ~/.claude/output-styles
-cp "$srcdir"/*.md ~/.claude/output-styles/
+cp "${CLAUDE_SKILL_DIR}/styles/Proof-Read.md" ~/.claude/output-styles/
+rm -f ~/.claude/output-styles/{Terse,Orwells-Six,Simplified-Technical}.md
 ```
 
-## Step 3: Pick the Style to Select
+The `rm` removes the three styles that this skill no longer ships.
 
-List the installed styles by their frontmatter `name:` (not filename — that's what Claude Code
-resolves by):
+## Step 2: Select the style
 
-```sh
-for f in "$srcdir"/*.md; do
-  awk -F': *' -v file="$f" '/^name:/{print $2 "  (" file ")"; exit}' "$f"
-done
-```
-
-If the user named a specific style ("install my terse voice"), use that one. Otherwise ask which of
-the installed styles to activate — default to `terse` if the user has no preference.
-
-## Step 4: Wire the Setting
-
-Set `.outputStyle` in `~/.claude/settings.json` to the chosen style's name, **without clobbering
-unrelated settings**. Create the file as `{}` first if it does not exist. This is idempotent —
-re-running sets the same value:
+Set `.outputStyle` in `~/.claude/settings.json` to `proof-read`, and keep each other setting:
 
 ```sh
 settings=~/.claude/settings.json
 [ -f "$settings" ] || echo '{}' > "$settings"
 tmp=$(mktemp)
-jq --arg name "$style_name" '.outputStyle = $name' "$settings" > "$tmp" && mv "$tmp" "$settings"
+jq '.outputStyle = "proof-read"' "$settings" > "$tmp" && mv "$tmp" "$settings"
 ```
 
-## Step 5: Verify
+Claude Code finds a style by its frontmatter `name:`, not its file name.
 
-1. Confirm all source files landed in `~/.claude/output-styles/`:
+## Step 3: Verify
 
-   ```sh
-   diff <(ls "$srcdir") <(ls ~/.claude/output-styles/)
-   ```
+```sh
+diff "${CLAUDE_SKILL_DIR}/styles/Proof-Read.md" ~/.claude/output-styles/Proof-Read.md
+jq -r '.outputStyle' ~/.claude/settings.json
+```
 
-2. Confirm `.outputStyle` in `~/.claude/settings.json` equals the chosen style's name:
-
-   ```sh
-   jq -r '.outputStyle' ~/.claude/settings.json
-   ```
-
-3. Confirm that value matches the corresponding source file's frontmatter `name:` (the two must
-   agree, or the style won't resolve).
-
-The new voice takes effect on the **next** session.
+The `diff` prints nothing, and `jq` prints `proof-read`. The voice starts in the next session.
 
 ## Uninstall
 
-1. Remove the `outputStyle` key from `~/.claude/settings.json` (reverts to the default voice):
-
-   ```sh
-   tmp=$(mktemp); jq 'del(.outputStyle)' ~/.claude/settings.json > "$tmp" && mv "$tmp" ~/.claude/settings.json
-   ```
-
-2. Resolve `$srcdir` as in Step 1, then remove each style file it holds. Styles that were added by
-   hand stay:
-
-   ```sh
-   for f in "$srcdir"/*.md; do rm -f ~/.claude/output-styles/"$(basename "$f")"; done
-   ```
+```sh
+tmp=$(mktemp); jq 'del(.outputStyle)' ~/.claude/settings.json > "$tmp" && mv "$tmp" ~/.claude/settings.json
+rm -f ~/.claude/output-styles/Proof-Read.md
+```

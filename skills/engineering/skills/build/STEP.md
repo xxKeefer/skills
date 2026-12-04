@@ -121,6 +121,9 @@ does not exist. Number each entry type in sequence across the file: `D1`, `D2`, 
 
 A `D` entry names no recommended option. An option that you can recommend is a choice that you take, not an entry.
 
+Each option closes the gap in this branch. No option drops, rewords, or weakens an AC, and no
+option moves the work to a follow-up, a later PR, or another ticket.
+
 In the `Blocks` line, list this step and every later step that depends on it. Use the plan's own
 dependency notes. If you are not sure that a step is independent, list it.
 

@@ -25,13 +25,14 @@ approval covers the map and each unit plan, so this playbook stops for neither.
 ## Push only
 
 A map with `push_only: true` in its frontmatter runs on a machine that runs no `gh` command.
-Another machine opens, reviews, and merges each PR. In this mode, three steps change:
+Another machine opens, reviews, and merges each PR. In this mode, four steps change:
 
 - **Step 4.** Make the branch with `git switch -c <branch> <base>`, in place of `gh stack add`.
   `<base>` is the branch that was checked out at step 1. Run no `gh stack` command.
 - **Step 6.** Run steps 1 to 3 of `/ship`, and skip its Stack check. On go, run
   `git push -u origin <branch>` in place of `/create-pr`.
 - **Step 7.** Tick the unit after its push.
+- **Step 8.** Run steps 1 to 3 of `/ship`, as in step 6. On go, run `git push origin <top branch>`.
 
 ## Steps
 
@@ -46,10 +47,12 @@ Run the steps once for each batch. A batch is the output of step 1.
 | 5 | For each unit, in order, on its branch: run `/blast-radius @<plan path>`. When the verdict is `risk` and each confirmed risk has a clear fix, add one fix step for each to the plan, and run `/build @<plan path>`. Run `/interrogate @<plan path>`, at the `panel` models, only when a confirmed risk has no clear fix, or the safety fact is below rung 4. When its report keeps a finding, run `/build @<report path> <each kept row ID>` as a fix round. | H3, only for a kept finding or a confirmed risk with no clear fix. |
 | 6 | For each unit, from the bottom of the stack: check out its branch, then run `/ship @<plan path>`. `/create-pr` runs `gh stack submit --auto` itself, so it opens a draft PR for the layer with no stop. | H3 when `/ship` gives no-go. H4, only before an action on the pause list, such as mark a PR ready or merge. |
 | 7 | When `/ship` opened the draft PR of a unit, or pushed its branch in push-only mode, run `python3 $SCRIPT tick $MAP <N>`. Tick each unit after its own PR, not after its build, so a batch that stops before its PRs gives the same units to the next run. | H3 on exit 1. |
-| 8 | Offer `/retro` on the batch. The user runs it, or says no. Then start the next batch at step 1. | H5, when the user runs `/retro`: the user picks the skill edits. |
+| 8 | Only when the map is done: step 1 gave no lines, or `python3 $SCRIPT next $MAP` gives no lines after step 7. Check out the top branch of the stack, and run `/refine-stack @<top plan path>`. Then run `/ship @<top plan path>`, which pushes the top branch and updates its draft PR. Run it once for each map, not after each batch, because a part of a map is not a working stack. | No stop. H3 when `/ship` gives no-go. |
+| 9 | Offer `/retro` on the batch. The user runs it, or says no. When the map is done, stop. Else, start the next batch at step 1. | H5, when the user runs `/retro`: the user picks the skill edits. |
 
 **Done when:** each unit of the batch has a stack layer, a draft PR, and a tick on the map, and the
-user has the `/retro` offer.
+user has the `/retro` offer. When the map is done, `/refine-stack` ran on the top branch before the
+offer.
 
 ## Split a unit
 

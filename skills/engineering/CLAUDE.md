@@ -14,8 +14,8 @@ Engineering skills call `/grill`, `/write-to-file`, `/write-report`, `/look-up`,
 
 [`README.md`](README.md) holds the only skill table for this domain. Edit a row there.
 
-[`TEST-APPROACH.md`](TEST-APPROACH.md) holds the risk and technique method. `start-ticket`,
-`create-pr`, and `tdd` read it. `self-improve` uses the same defect tokens, so a change to a token
+[`TEST-APPROACH.md`](TEST-APPROACH.md) holds the risk and technique method. `start-ticket`
+and `tdd` read it. `self-improve` uses the same defect tokens, so a change to a token
 needs the same change there.
 
 ## Shared files
@@ -26,6 +26,7 @@ that reads it.
 | File | Read by |
 |---|---|
 | [`CHANGESET.md`](CHANGESET.md) | `happy-path`, `sad-path`, `fix`, `sync-docs` |
+| [`DIMENSIONS.md`](DIMENSIONS.md) | `visualise-pr`, `refine-stack` |
 | [`DRAFT-SCAN.md`](DRAFT-SCAN.md) | `create-pr`, `refine-ticket`, `post-review-comments` |
 | [`PR-HANDLE.md`](PR-HANDLE.md) | `review-pr`, `pickup` |
 
@@ -79,6 +80,7 @@ commit.
 | `blast-radius` | The `work-on` playbooks, after the build | Model invocation (no `disable-model-invocation`), its `@<plan path>` argument, and the verdict words `clear` and `risk` |
 | `verify` | `test`, `interrogate`, `blast-radius`; `qa-screenshots` runs only its `find_drivers.py` | Model invocation (no `disable-model-invocation`), the `no driver` return, and the `find_drivers.py` output: one driver path per line |
 | `happy-path` | `sad-path`, which adds its run to the same report | Model invocation (no `disable-model-invocation`), and the `/write-report` kind `qa`, so that both runs write to one file |
+| `refine-stack` | The `work-on` map playbook, when the map is done | Model invocation (no `disable-model-invocation`), and its `@<plan path>` argument |
 
 ## Personas
 

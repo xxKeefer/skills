@@ -29,22 +29,22 @@ not open as it is.
 
 ## Step 4: the merge line
 
-The merge line is the **Merge order** bullet in the Details of the masthead:
+The merge line goes after the ticket link in the body:
 
-- `merge: alone` gives `alone.`
-- `merge: after <SUBKEY list>` gives `after <list>.` Name each PR from Step 1, else its
-  sub-task key, such as `after #12 and <SUBKEY>.`
-- In a gh stack with a base other than the default branch, add: `after #<base PR>. When it
-  merges, run gh stack sync, then merge this PR.` A squash merge of the lower PR leaves its old
-  commits in this branch, and the sync drops them.
+- `merge: alone` gives no line.
+- `merge: after <SUBKEY list>` gives `Merge after <list>.` Name each PR from Step 1, else its
+  sub-task key, such as `Merge after #12 and <SUBKEY>.`
+- In a gh stack with a base other than the default branch, write: `Merge after #<base PR>, then
+  run gh stack sync.` A squash merge of the lower PR leaves its old commits in this branch, and
+  the sync drops them.
 
-## Step 7: push and open
+## Step 6: push and open
 
 1. Push with `gh stack push`, through the `gh-stack` skill. It force-pushes each branch with a
    lease, which a rebased stack needs. ADR 0011 allows this push.
 2. With no open PR, open it with `gh stack submit --auto`. This opens drafts and links the stack
    on GitHub. Then set the title and the body with `gh pr edit`, and request the bot review with
-   the `gh api` call in Step 7 of `SKILL.md`.
+   the `gh api` call in Step 6 of `SKILL.md`.
 3. After the push, list each branch above this one in `gh stack view` that lacks the new commit.
    When the worktree of each of those branches is clean, run `gh stack sync` and say which PRs it
    rebased. Else name each worktree with changes, and say that the sync waits for it.

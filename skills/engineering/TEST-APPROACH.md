@@ -38,12 +38,12 @@ A plan keeps the result in a Test approach section. A reviewer reads that sectio
 
 ### Not testing
 
-- <condition>: <why this is acceptable, or the follow-up ticket>.
+- <condition>: <why this is acceptable>.
 ```
 
 - `AC` is the letter of the acceptance criterion, such as `A` or `B.2`.
 - `ID` names one condition. A plan step names the IDs of the conditions it tests.
-- `—` marks behaviour that no AC covers. Ask the user whether the ticket needs an AC for it.
+- `—` marks behaviour that no AC covers. Plan its tests as for an AC row. Do not ask to change the ACs.
 - Write the Variations part only when the change touches two or more dimensions.
 
 ## Step 1: Rate the risk of each AC
@@ -83,6 +83,8 @@ A file with many fix commits is a hotspot. Raise the likelihood one step.
 - **H**: the happy path, every invalid partition, the boundaries, and the permission, error, and empty states. Variations at least pairwise.
 - **M**: the happy path and the most likely failure, such as the main invalid input or the error state.
 - **L**: one test at the cheapest level, or none, with a reason under Not testing.
+
+Not testing is for an L condition that a test cannot pay for. It is never a place to defer an H or M condition, and it never names a follow-up ticket.
 
 ## Step 2: Derive the conditions with the technique that the code needs
 

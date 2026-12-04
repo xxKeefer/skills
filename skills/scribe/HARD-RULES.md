@@ -1,6 +1,6 @@
 # Hard Rules
 
-Every proof-read lens follows these rules on every pass:
+`proof-read` follows these rules on every edit:
 
 - Preserve Obsidian syntax: frontmatter, wikilinks (`[[note]]`), callouts, tags, embeds. Write new
   syntax by [`OBSIDIAN-SYNTAX.md`](OBSIDIAN-SYNTAX.md).

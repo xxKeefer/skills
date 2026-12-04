@@ -128,9 +128,6 @@ The plan holds:
 Before you rate the ACs, read the defect hotspots of this repo, as
 [`references/inputs.md`](references/inputs.md#defect-hotspots) says.
 
-For each `—` row, ask whether the ticket needs an AC for that behaviour. A yes adds the AC with the
-next free letter, and the row takes that letter. A no keeps the `—` row.
-
 **Done when:** the plan names its precedent or says there is none, it has a subtraction line, each
 AC has a Risks row, each H and M row has a condition, and each condition is in the Conditions list
 of a step or under Not testing.
