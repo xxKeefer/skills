@@ -15,6 +15,10 @@ This command picks its input.
 ## Step 1: Route
 
 - `$ARGUMENTS` is a ticket key: run `/start-ticket` with the key.
+- `$ARGUMENTS` is several ticket keys, or a parent ticket that has sub-tasks: plan each ticket in
+  build order, the order of `builds_on`. Run `/start-ticket` for each, one after the other. Give
+  `/claim` the branch of the ticket below as the base of the new branch. Ask no question between
+  tickets, and give each plan path and worktree path in the return.
 - `$ARGUMENTS` is a spec file: read it. It has the layout of the `/write-to-file` spec template.
   Stop when one of these holds, and tell the user to answer or delete each item first:
   - The frontmatter has `status: draft`.

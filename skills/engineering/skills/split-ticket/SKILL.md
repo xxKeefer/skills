@@ -103,7 +103,8 @@ Write the report with `/write-report`:
 
 Create the sub-tasks in merge order, one at a time.
 
-1. Set the parent to `<KEY>`, and the title from Step 2.
+1. Set the parent to `<KEY>`, and the title from Step 2. If the tracker has native sub-tasks,
+   link the new ticket to the parent as one.
 2. Write the description in the layout of
    [`../refine-ticket/SKILL.md`](../refine-ticket/SKILL.md) Step 5: the summary, then the ACs, then
    the parent AC line.
@@ -119,7 +120,8 @@ If a create fails, stop. List the sub-tasks that exist and the pieces that have 
 ## Step 7: Write the map
 
 Write `map_<KEY>.md` with `/write-to-file`, doctype `map`, into the folder of the parent ticket
-`<KEY>`. Give one unit per sub-task, in merge order. Write no plan for a sub-task.
+`<KEY>`. When the user's instructions say that each ticket holds a Plan section, write the map into
+the Plan section of the parent ticket and not to a file. Give one unit per sub-task, in merge order. Write no plan for a sub-task.
 `/start-ticket <SUBKEY>` reads its unit from the map, then writes its plan. Write in Simplified
 Technical English. Read [`STE.md`](../../STE.md) first, and follow every rule in it.
 
@@ -148,5 +150,6 @@ as the others. A calling skill continues from here. With no caller, stop.
 
 ## Rules
 
-- Change nothing on the parent ticket. The sub-tasks under it record the split.
+- Change the parent ticket only to link its sub-tasks, and to write the map into its Plan section
+  when it has one. The sub-tasks under it record the split.
 - Write no code and no plan steps. The plan of each piece belongs to `/start-ticket`.

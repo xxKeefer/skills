@@ -63,7 +63,8 @@ the user says that no session is live. Otherwise stop.
 1. Name the branch with the git conventions that the repo or the user's guidance names. If the name
    needs the ticket's type or title, read the ticket with `/look-up`. With no convention, use the
    key. For a branch input, use that branch.
-2. Run `wt switch --create <branch> --base <remote>/<default> --no-cd`.
+2. Run `wt switch --create <branch> --base <remote>/<default> --no-cd`. When the caller names the
+   branch of a ticket below this one, use that branch as the base.
 3. If `wt` says that a project hook needs approval, stop. Show the commands that it lists, and ask
    the user to approve them with `! wt hook approvals add`. Then claim again. Leave out `--yes`,
    because it runs repo commands that the user has not read.
