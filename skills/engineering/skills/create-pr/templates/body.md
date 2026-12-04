@@ -41,8 +41,7 @@ the diff. Leave out a list that the diff repeats line for line.
 - A list of files, areas, tests, or commits. The diff shows them.
 - A verification line or a test count. CI shows it.
 - An AC table. The ticket holds the ACs, and the tests prove them.
-- Agent words, such as gate, lane, slice, seam, surface, wave, persona, yardstick, done line, or
-  blast radius.
+- An agent word, as [`DRAFT-SCAN.md`](../../../DRAFT-SCAN.md) lists.
 
 ## One-way doors
 
