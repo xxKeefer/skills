@@ -38,13 +38,19 @@ A file with a template has the template's layout. After you write a `plan`, run
    folder. The main worktree root is the parent folder of
    `git rev-parse --path-format=absolute --git-common-dir`. Outside a git repo, use `.ai/` in the
    current working directory.
-3. Ensure the folder exists
-4. Write the file to `{folder}/{filename}`
-5. For a `plan`, a `spec`, or a `findings` file, run its check
-6. Report the written path so the user can load it with `@{path}`
+3. If the user's instructions say that a section of a tracker ticket holds this doctype, such as a
+   Spec or Plan section in each ticket, write no file there. Write the document to a scratch file
+   outside the repo, with the template layout. Run its check. Put the part below the header into
+   that section of the ticket, with each heading one level lower. Read the ticket back. Delete the
+   scratch file, and report the ticket in place of a path.
+4. Ensure the folder exists
+5. Write the file to `{folder}/{filename}`
+6. For a `plan`, a `spec`, or a `findings` file, run its check
+7. Report the written path so the user can load it with `@{path}`
 
 **Done when:** the file exists at the path you reported, and a `plan`, a `spec`, or a `findings` file passes its check. For a
-doctype outside the set, you wrote no file and named the set.
+doctype outside the set, you wrote no file and named the set. For a ticket section, the ticket holds
+the document, and it passed its check.
 
 ## Check a plan
 
