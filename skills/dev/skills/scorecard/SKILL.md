@@ -1,6 +1,6 @@
 ---
 name: scorecard
-description: Score a change on six counted dimensions and give one action plan.
+description: Score a change on six counted dimensions, give one action plan, and fix the excellence gaps.
 argument-hint: "[PR | branch | path | repo]"
 disable-model-invocation: true
 ---
@@ -27,5 +27,6 @@ Score the quality of a change. Risk is how much human effort it needs, and `low`
 5. **Report.** Print a table of the six scores with one square row: green is best, yellow is medium, red is worst. Add the effort for risk (all low: auto approve, all medium: a quick look, any high: careful attention) and the feedback for excellence (all high: none, any medium: questions, any low: changes requested). Then print the evidence and the ordered actions.
 
 On an open draft PR, put the table under `## Scorecard` in its description and keep the rest. On any other PR, print it and ask first.
+6. **Improve.** Only after a yes, and only the actions for Complexity, Depth, Coupling, and Tests. Behaviour must stay the same. Run the tests first, and stop if they fail. Read the callers, tests, and history of each target, since code that looks needless can hold a bug fix. If you cannot find the reason, ask and keep it. Make one change, run the tests, and revert it if one fails. Score again, and commit only a change that moved its dimension up. Radius and Damage actions are for the human.
 
-Done when all six scores have counts, and every score short of best has an action.
+Done when all six scores have counts, every score short of best has an action, and each improvement is committed with a passing run or reverted with a reason.

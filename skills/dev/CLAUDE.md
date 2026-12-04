@@ -1,6 +1,6 @@
 # Dev
 
-Nine commands from idea to PR. Each one stands alone.
+Eight commands from idea to PR. Each one stands alone.
 
 - A command calls no other skill and reads no shared file. Copy a rule in, or leave it out.
 - A command holds at most 60 lines. Over the limit, cut steps until it fits.
