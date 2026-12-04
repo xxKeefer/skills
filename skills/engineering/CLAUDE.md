@@ -10,6 +10,8 @@ into this domain.
 Engineering skills call `/grill`, `/write-to-file`, `/write-report`, `/look-up`, `/do-next`, and
 `/update-plan` from the `primitives` plugin, so install it too.
 
+`pr-scorecard` is an isolated module. It reads only primitives (`/write-report`, `/write-to-file`), and no other skill calls it or names it.
+
 ## Skills
 
 [`README.md`](README.md) holds the only skill table for this domain. Edit a row there.

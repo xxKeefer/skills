@@ -6,6 +6,6 @@
   {"name": "jq", "probe": ["jq", "--version"], "kind": "hard", "needed_by": "/create-pr, /post-review-comments, /apply-review, /mob-review", "install": {"nix": "pkgs.jq"}},
   {"name": "wt", "probe": ["wt", "--version"], "kind": "hard", "needed_by": "/claim, and soft for /squash-bugs, /stand-up, /install-agents-md", "install": {"nix": "pkgs.worktrunk"}},
   {"name": "defuddle", "probe": ["defuddle", "--version"], "kind": "soft", "needed_by": "/look-up, through the Web reader role", "install": {"nix": "pkgs.defuddle", "other": "npm install -g defuddle"}},
-  {"name": "lizard", "probe": ["lizard", "--version"], "kind": "soft", "needed_by": "/visualise-pr, through the Complexity role", "install": {"nix": "pkgs.python3Packages.lizard", "other": "pipx install lizard"}},
+  {"name": "lizard", "probe": ["lizard", "--version"], "kind": "soft", "needed_by": "/visualise-pr and /pr-scorecard, through the Complexity role", "install": {"nix": "pkgs.python3Packages.lizard", "other": "pipx install lizard"}},
   {"name": "notify-send", "probe": ["notify-send", "--version"], "kind": "soft", "needed_by": "/babysit, through the Notifier role", "install": {"nix": "pkgs.libnotify"}}
 ]
