@@ -6,7 +6,7 @@ argument-hint: "[plan location | PR | branch] [dimension]"
 
 # Refine
 
-Loop on the work until it is tight. Run it on the plan before the build, on the built code before a human reads it, and again when feedback arrives.
+Loop on the work until it is tight. Run it on the plan before the build, on the built code before a human reads it, and when feedback arrives.
 
 Risk is the effort a change needs, and `low` is best. Excellence is how well it is made, and `high` is best. Radius, Complexity, and Damage score `low` for best. Depth, Coupling, and Tests score `high` for best. The middle is `medium`. Score from counts, never from feel. When two scores fit, give the worse one.
 

@@ -14,7 +14,7 @@ Define what to build before anyone plans it. Write the spec, then stop.
 3. **Interview.** Ask one question at a time, each with `GUESS:`. Ask only decisions, never facts that you can read. Cover who gains, why now, what success looks like, and the binding limit. When an answer sounds like a slogan, ask what the user would want if they did not have to justify it. Keep asking until no gap is left and you can predict the next three answers. A gap that the user dismisses is closed: record it as a decision, not a follow-up. Skip what the ticket already answers.
 4. **Restate.** Print Outcome, User, Why now, Success, Constraint, and Out of scope. Wait for an explicit yes. "Sounds good" is not a yes. Fold in each correction, and restate.
 5. **Size.** If the restatement holds two goals, or you need more than six ACs, propose a split into separate tickets. On a yes, create them, link each to the parent as a sub-issue, and give each its own spec. Write the build order into the parent.
-6. **Write.** The spec has Intent, Decisions (each with its reason), lettered ACs, and Out of scope. Ask any open question now, so the spec has none. Write each AC as `- [ ] **A.** <action> → <expected>`. Letters start at A with no gap.
+6. **Write.** The spec has Intent, Decisions (each with its reason), lettered ACs, and Out of scope. Write each AC as `- [ ] **A.** <action> → <expected>`. Letters start at A with no gap.
 
 Where it goes: if `CLAUDE.md` or `AGENTS.md` says each ticket holds a Spec section, write it there. Else write `.ai/spec_<slug>.md`. Read it back.
 

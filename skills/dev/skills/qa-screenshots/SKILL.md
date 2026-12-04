@@ -6,7 +6,7 @@ argument-hint: "[PR number | checklist location]"
 
 # QA Screenshots
 
-Needs a browser tool and `gh`. The repo's `CLAUDE.md` or `AGENTS.md`, or the machine's tools block, names the browser tool. If either tool is missing, stop and say which.
+Needs a browser tool (named in the repo's `CLAUDE.md` or `AGENTS.md`, or the machine's tools block) and `gh`. If either is missing, stop and say which.
 
 1. **Read.** Take the checklist, one `do X, expect Y` line for each AC, from the plan, the spec, or the last `/dev:test` run. Read the PR body with `gh pr view <n> --json body`. Mark each line that writes data, changes a feature flag, or needs data that the test account may lack.
 2. **Ask once.** Name each marked line. The user says which writes and flag changes are approved. Skip the others.
