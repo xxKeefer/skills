@@ -12,7 +12,7 @@ Dev-environment setup skills — pre-commit hooks, the status line, and rules in
 | `/setup-no-ai-attribution` | Install a hook that denies a git commit whose message credits an AI tool, globally or per project |
 | `/setup-import-nudge` | Install a hook that reminds the agent when an edited file still holds a pattern your rules name |
 | `/setup-tool-policy` | Install the tool-policy hook (runner redirection, command blocking) globally or per project |
-| `/install-agent-voice` | Install all version-controlled output styles to `~/.claude/output-styles/` and select one in settings |
+| `/install-agent-voice` | Install the user's voice, the `proof-read` output style, to `~/.claude/output-styles/` and select it |
 | `/install-rules` | Install the coding-convention rules to `~/.claude/rules/`, each scoped by `paths:` to the files it applies to |
 | `/install-agents-md` | Install the managed `coding`, `tools`, and `models` blocks into `~/.claude/AGENTS.md`, with machine values hydrated outside the repo |
 | `/install-preferred-fonts` | Install the four preferred font families on the machine, or with `--project` into a repo as woff2 plus a `fonts.css` with role properties |

@@ -8,7 +8,7 @@ The domain covers three jobs:
 
 - **Capture** utilitarian procedures -- terse, repeatable how-tos for chores the user wants to
   offload and forget (distinct from the longer articles in `*knowledge` and `*notes` fleeting thoughts).
-- **Edit** existing notes -- gated proof-reading passes over structure and prose that preserve
+- **Edit** existing notes -- one proof-reading pass against the user's voice that preserves
   Obsidian syntax.
 - **Curate context** -- mine a corpus for its terminology and maintain a `CONTEXT.md` glossary
   (one file per context). Corpus-agnostic: code, vault, lore, or session logs.
@@ -26,12 +26,13 @@ A procedure file is a small collection of related procedures for one area (e.g. 
 ### Editing
 
 The rules for every edit, starting with Obsidian syntax, live in [`HARD-RULES.md`](HARD-RULES.md).
-The four proof-read skills link that file. Change a shared rule there, not in a skill.
+`proof-read` links that file.
 
 [`OBSIDIAN-SYNTAX.md`](OBSIDIAN-SYNTAX.md) holds the Obsidian syntax and its traps. `HARD-RULES.md`
 and `CAPTURE.md` link it.
 
-[`UNSLOP.md`](UNSLOP.md) holds the catalogue of AI tells, each with a stable ID. `proof-read` names a tell by its ID. Never renumber or reuse an ID.
+The voice itself lives in the `proof-read` output style that `utility:install-agent-voice` ships.
+`proof-read` reads the installed copy. Change a voice rule in that style, not in the skill.
 
 ## Dependencies
 
