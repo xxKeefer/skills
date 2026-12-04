@@ -101,10 +101,10 @@ Write the report with `/write-report`, with `skill` set to `/pr-scorecard`.
 
 - `answer`: the risk effort and the excellence feedback, in one sentence each.
 - `visuals`: one `html` visual with no `fold`. Its question is "How much effort does the risk need,
-  and how well is the change made?". It holds a row of two boxes side by side,
-  `<div class="flex gap-6">`, and each box is `<figure class="w-56">` with one SVG and a
-  `<figcaption>` ("Risk", "Excellence"). The first box holds `risk_svg`. The second holds
-  `excellence_svg`.
+  and how well is the change made?". It holds two boxes side by side, each 50% of the column:
+  `<div class="grid grid-cols-2 gap-6">`. Each box is `<figure>` with one SVG and a
+  `<figcaption>` ("Risk", "Excellence"). Change each `<svg ` to `<svg class="w-full h-auto" `.
+  The first box holds `risk_svg`. The second holds `excellence_svg`.
 - `columns` and `rows`: one row for each dimension, with the score, the one line of evidence, and
   the action. Give the rows no ticks.
 
