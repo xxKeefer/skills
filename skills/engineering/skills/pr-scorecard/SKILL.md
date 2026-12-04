@@ -100,9 +100,11 @@ branch has no open PR, give the table in the reply.
 Write the report with `/write-report`, with `skill` set to `/pr-scorecard`.
 
 - `answer`: the risk effort and the excellence feedback, in one sentence each.
-- `visuals`: two `html` visuals with no `fold`. The first holds `risk_svg`, and its question is
-  "How much effort does the risk need?". The second holds `excellence_svg`, and its question is
-  "How well is the change made?".
+- `visuals`: one `html` visual with no `fold`. Its question is "How much effort does the risk need,
+  and how well is the change made?". It holds a row of two boxes side by side,
+  `<div class="flex gap-6">`, and each box is `<figure class="w-56">` with one SVG and a
+  `<figcaption>` ("Risk", "Excellence"). The first box holds `risk_svg`. The second holds
+  `excellence_svg`.
 - `columns` and `rows`: one row for each dimension, with the score, the one line of evidence, and
   the action. Give the rows no ticks.
 
