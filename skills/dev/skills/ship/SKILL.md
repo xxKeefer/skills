@@ -13,7 +13,6 @@ disable-model-invocation: true
    - Review: someone reviewed this head, and no top-severity row is open.
    - ACs: read each AC against the full diff. Each one holds, and each behaviour change maps to an AC.
    - Stack: if the branch is in a stack, each lower branch matches its remote.
-   - Constraints: if `CONSTRAINTS.md` exists, its commands pass.
    - Tree: no uncommitted files.
 2. **Decide.** Any fail is a no-go. Show each failed item and what fixes it. Then stop.
 3. **Open.** On go, push the branch and open a draft PR with `gh`. The body has the summary, the why, the ACs, how it was tested, and `Closes #<n>` for the ticket. Write it for a reader who has not seen the ticket.

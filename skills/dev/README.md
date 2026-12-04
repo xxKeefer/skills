@@ -8,7 +8,7 @@ Nine self-contained commands. Type `/dev:<name>`.
 | `plan` | Turn a spec or a ticket into vertical steps, one worktree for each ticket. |
 | `build` | Run the plan test-first, then loop test and review until the branch is ready. |
 | `test` | Prove a change works. A bug gets a failing test first. |
-| `constraints` | Write the quality bar with a command behind each rule, and check a branch against it. |
+| `scorecard` | Score a change, a path, or a repo on six counted dimensions, and give one action plan. |
 | `review` | Review a branch or a PR diff. Ranked findings, no praise. |
 | `webperf` | Measure a page, fix one bottleneck, measure again, keep or revert. |
 | `code-simplify` | Make working code easier to read with no change in behaviour. |

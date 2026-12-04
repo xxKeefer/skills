@@ -14,13 +14,13 @@
     },
     {
       "name": "engineering",
-      "description": "Software engineering from idea to PR. Nine lifecycle commands (spec, plan, build, test, constraints, review, webperf, code-simplify, ship) run the skills below them: ticket refine, scope, split, and plan, worktrees, test-first builds, debug, manual QA, persona review panels, PR review, and the PR itself.",
+      "description": "Software engineering from idea to PR. Nine lifecycle commands (spec, plan, build, test, scorecard, review, webperf, code-simplify, ship) run the skills below them: ticket refine, scope, split, and plan, worktrees, test-first builds, debug, manual QA, persona review panels, PR review, and the PR itself.",
       "category": "development",
       "source": "./skills/engineering"
     },
     {
       "name": "dev",
-      "description": "Nine self-contained commands from idea to PR: spec, plan, build, test, constraints, review, webperf, code-simplify, ship.",
+      "description": "Nine self-contained commands from idea to PR: spec, plan, build, test, scorecard, review, webperf, code-simplify, ship.",
       "category": "development",
       "source": "./skills/dev"
     },
