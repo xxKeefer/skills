@@ -15,7 +15,7 @@ disable-model-invocation: true
    - Stack: if the branch is in a stack, each lower branch matches its remote.
    - Tree: no uncommitted files.
 2. **Decide.** Any fail is a no-go. Show each failed item and what fixes it. Then stop.
-3. **Open.** On go, push the branch and open a draft PR with `gh`. The body has the summary, the why, the ACs, how it was tested, and `Closes #<n>` for the ticket. Write it for a reader who has not seen the ticket.
+3. **Open.** On go, run `/dev:create-pr`.
 4. **Land.** Mark the PR ready and merge only after the user says so. Then watch the checks and the default branch run, and show any failure.
 
 Done when the user has the go or no-go, and the PR link on a go.
