@@ -1,0 +1,8 @@
+{
+  "name": "dev",
+  "description": "Nine self-contained commands from idea to PR: spec, plan, build, test, constraints, review, webperf, code-simplify, ship. No other plugin needed.",
+  "version": "0.1.0",
+  "author": {
+    "name": "xxkeefer"
+  }
+}

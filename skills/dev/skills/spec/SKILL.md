@@ -1,0 +1,21 @@
+---
+name: spec
+description: Define what to build: a ticket or an idea becomes a confirmed spec.
+argument-hint: "<ticket key | URL | idea>"
+disable-model-invocation: true
+---
+
+# Spec
+
+Define what to build before anyone plans it. Write the spec, then stop.
+
+1. **Read.** For a ticket, read it and its comments. Use its description as the idea. Read the glossary, the ADRs, and the code near the idea.
+2. **Hypothesise.** Print `HYPOTHESIS:` (one sentence) and `CONFIDENCE:` (0-100%, and what is missing).
+3. **Interview.** Ask one question at a time, each with `GUESS:`. Ask only decisions, never facts that you can read. Cover who gains, why now, what success looks like, and the binding limit. When an answer sounds like a slogan, ask what the user would want if they did not have to justify it. Stop when you can predict the next three answers. Skip what the ticket already answers.
+4. **Restate.** Print Outcome, User, Why now, Success, Constraint, and Out of scope. Wait for an explicit yes. "Sounds good" is not a yes. Fold in each correction, and restate.
+5. **Size.** If the restatement holds two goals, or you need more than six ACs, propose a split into separate tickets. On a yes, create them, link each to the parent as a sub-issue, and give each its own spec. Write the build order into the parent.
+6. **Write.** The spec has Intent, Decisions (each with its reason), lettered ACs, Out of scope, and Open questions. Write each AC as `- [ ] **A.** <action> → <expected>`. Letters start at A with no gap.
+
+Where it goes: if `CLAUDE.md` or `AGENTS.md` says each ticket holds a Spec section, write it there. Else write `.ai/spec_<slug>.md`. Read it back.
+
+Done when the spec is stored, each AC has a letter, and open questions are listed. Give its location.

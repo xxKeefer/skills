@@ -19,6 +19,12 @@
       "source": "./skills/engineering"
     },
     {
+      "name": "dev",
+      "description": "Nine self-contained commands from idea to PR: spec, plan, build, test, constraints, review, webperf, code-simplify, ship.",
+      "category": "development",
+      "source": "./skills/dev"
+    },
+    {
       "name": "journal",
       "description": "Personal planner -- cascading goal/reflection system for Obsidian.",
       "category": "productivity",
