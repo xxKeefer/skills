@@ -20,14 +20,12 @@ idea       → hypothesis → one question at a time → restate → explicit ye
 ## Step 1: Route
 
 - `$ARGUMENTS` is a ticket key: run `/refine-ticket` with the key.
-  - If the user's instructions say that each ticket holds a Spec section, do not stop. Use the
-    ticket's description and ACs as the idea, go to Step 2, and ask only the gaps that the ticket
-    leaves. Step 5 writes the spec into the ticket section.
+  - If the user's instructions say that each ticket holds a Spec section, go on with the ticket
+    as the idea.
   - Else stop, and give the next command: `/plan <key>`.
 - `$ARGUMENTS` is an idea, or is empty: go to Step 2. If it is empty, ask what to build.
 
-**Done when:** a ticket went to `/refine-ticket` and the run stopped or went on as above, or you
-have the idea.
+**Done when:** a ticket went to `/refine-ticket`, or you have the idea.
 
 ## Step 2: Hypothesise
 
@@ -77,8 +75,7 @@ correction and restate.
 
 ## Step 5: Write the spec
 
-Write the spec with `/write-to-file`, doctype `spec`, in the layout of its template. When the
-ticket holds a Spec section, `/write-to-file` writes it there and not to a file:
+Write the spec with `/write-to-file`, doctype `spec`, in the layout of its template:
 
 - Header: `doctype: spec`, `ticket` (the key, or `none`), `status: confirmed`, and `goal` (the
   Outcome line).

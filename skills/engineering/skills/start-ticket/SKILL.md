@@ -150,9 +150,8 @@ stopped.
 
 ## Step 7: Write the plan
 
-Write the plan with `/write-to-file`, doctype `plan`, named for the key: `plan_<KEY>.md`. When the
-user's instructions say that each ticket holds a Plan section, `/write-to-file` writes the plan
-there and not to a file. Write in Simplified Technical English. Read [`STE.md`](../../STE.md) before you write, and follow every rule
+Write the plan with `/write-to-file`, doctype `plan`, named for the key: `plan_<KEY>.md`. Write in
+Simplified Technical English. Read [`STE.md`](../../STE.md) before you write, and follow every rule
 in it.
 
 The plan has the layout of the `/write-to-file` plan template. Fill it this way:
