@@ -20,7 +20,7 @@
     },
     {
       "name": "dev",
-      "description": "Eight commands from idea to PR and seven skills they call: create-pr, qa-screenshots, review-pr, resolve-feedback, fix, diagnose, loop-until.",
+      "description": "Nine commands from idea to PR and seven skills they call: create-pr, qa-screenshots, review-pr, resolve-feedback, fix, diagnose, loop-until.",
       "category": "development",
       "source": "./skills/dev"
     },

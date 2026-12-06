@@ -1,6 +1,6 @@
 # dev
 
-Eight commands and seven skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own.
+Nine commands and seven skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own.
 
 | Command | Does |
 | --- | --- |
@@ -12,6 +12,7 @@ Eight commands and seven skills. Type `/dev:<name>`. A command calls a skill, an
 | `review` | Review a branch or a PR diff. Ranked findings, no praise. |
 | `webperf` | Measure a page, fix one bottleneck, measure again, keep or revert. |
 | `ship` | Check that the branch is ready, then open a draft PR. |
+| `work-on` | Take a spec through `plan`, `refine`, `build`, `refine`, and `ship` to a draft PR, under the repo's and the tracker's rules. |
 
 | Skill | Does |
 | --- | --- |
@@ -23,4 +24,4 @@ Eight commands and seven skills. Type `/dev:<name>`. A command calls a skill, an
 | `loop-until` | Improve one measured number until a predicate holds. For a `refine` dimension, it calls `refine`. |
 | `resolve-feedback` | Judge feedback on your PR, fix it with `refine`, and draft replies. Posts after a yes. |
 
-Flow: `spec`, `plan`, `refine` on the plan, `build`, `refine` on the code, `ship`. Run `refine` again when feedback arrives.
+Flow: `spec`, `plan`, `refine` on the plan, `build`, `refine` on the code, `ship`. Run `refine` again when feedback arrives. `work-on` runs this flow from `plan` to `ship` in one go.

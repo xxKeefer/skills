@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 1. **Check.** Mark each item pass or fail:
    - Plan: every build step is ticked, and Pending Decisions is empty.
-   - Tests: run the project's full checks on the branch head.
+   - Tests: run the checks that the plan's Context names on the branch head, else the project's full checks.
    - Review: someone reviewed this head, and no top-severity row is open.
    - ACs: read each AC against the full diff. Each one holds, and each behaviour change maps to an AC.
    - Stack: if the branch is in a stack, each lower branch matches its remote.
