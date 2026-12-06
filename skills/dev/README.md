@@ -1,0 +1,26 @@
+# dev
+
+Eight commands and seven skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own.
+
+| Command | Does |
+| --- | --- |
+| `spec` | Turn a ticket or an idea into a confirmed spec with lettered ACs. |
+| `plan` | Turn a spec or a ticket into vertical steps, one worktree for each ticket. |
+| `build` | Run the plan test-first, then loop test and review until the branch is ready. |
+| `test` | Prove a change works. A bug gets a failing test first. |
+| `refine` | Loop on a plan or built code until six counted dimensions pass. |
+| `review` | Review a branch or a PR diff. Ranked findings, no praise. |
+| `webperf` | Measure a page, fix one bottleneck, measure again, keep or revert. |
+| `ship` | Check that the branch is ready, then open a draft PR. |
+
+| Skill | Does |
+| --- | --- |
+| `create-pr` | Push the branch and open a draft PR, or rewrite its body. `ship` calls it. |
+| `qa-screenshots` | Run the manual checklist in a browser and add the screenshots to the PR. `test` calls it. |
+| `review-pr` | Run `refine` on someone else's PR and draft review comments. Posts after a yes. |
+| `fix` | Fix a bug test-first. `test` calls it. |
+| `diagnose` | Trace a bug to a proven root cause. `fix` calls it. |
+| `loop-until` | Improve one measured number until a predicate holds. For a `refine` dimension, it calls `refine`. |
+| `resolve-feedback` | Judge feedback on your PR, fix it with `refine`, and draft replies. Posts after a yes. |
+
+Flow: `spec`, `plan`, `refine` on the plan, `build`, `refine` on the code, `ship`. Run `refine` again when feedback arrives.
