@@ -8,4 +8,4 @@ Eight commands from idea to PR, and seven skills that a command calls. Each one 
 - `spec` and `plan` ask one question at a time until no gap and no follow-up is left. A gap that the user dismisses is closed. `build` never asks: a gap that it finds means the spec or the plan failed, and it reports which.
 - A command never changes, drops, or rewords a spec AC. If one looks wrong, it asks.
 - Every command except `refine` is user-invoked: `disable-model-invocation: true`.
-- Where a document lives comes from the repo's `CLAUDE.md` or `AGENTS.md`. A command never assumes a tracker.
+- A spec or a plan has three homes: the repo tracker (`CLAUDE.md` or `AGENTS.md` names it, such as GitHub issues and PRs), the work protocol (Jira or another tracker that the user's instructions name), and local (`~/studio/.ai/<project>/`). A command writes to the first one that the instructions name, else local. A command never assumes a tracker. Every other command takes a plan location and does not care which home it is.

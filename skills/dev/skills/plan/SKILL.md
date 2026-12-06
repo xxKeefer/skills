@@ -18,6 +18,11 @@ Turn a spec into steps that a fresh agent can run with no other context.
 7. **Gate.** Name the flag, permission, or setting that protects production, and what a user without it sees.
 8. **Write.** The plan has Goal, ACs, Context (branch, worktree, gate, gates to run), Tests, Steps as `- [ ]` lines, and Progress. End the steps with Test, Review, and Push.
 
-Where it goes: if `CLAUDE.md` or `AGENTS.md` says each ticket holds a Plan section, write it there. Else write `.ai/plan_<key>.md`. Read it back.
+Where it goes: use the first home that the instructions name.
+1. The repo tracker: `CLAUDE.md` or `AGENTS.md` says each ticket holds a Plan section, such as a GitHub issue. Write it there.
+2. The work protocol: the user's instructions name a tracker such as Jira. Write it where the protocol says.
+3. Else local: write `~/studio/.ai/<project>/plan_<key>.md`. `<project>` is the folder name of the main worktree.
+
+Read it back.
 
 Done when each AC has a step, each step has a `Done:` line, no gap is left, and the user has the branch, worktree, and plan location.

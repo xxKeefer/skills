@@ -16,6 +16,11 @@ Define what to build before anyone plans it. Write the spec, then stop.
 5. **Size.** If the restatement holds two goals, or you need more than six ACs, propose a split into separate tickets. On a yes, create them, link each to the parent as a sub-issue, and give each its own spec. Write the build order into the parent.
 6. **Write.** The spec has Intent, Decisions (each with its reason), lettered ACs, and Out of scope. Write each AC as `- [ ] **A.** <action> → <expected>`. Letters start at A with no gap.
 
-Where it goes: if `CLAUDE.md` or `AGENTS.md` says each ticket holds a Spec section, write it there. Else write `.ai/spec_<slug>.md`. Read it back.
+Where it goes: use the first home that the instructions name.
+1. The repo tracker: `CLAUDE.md` or `AGENTS.md` says each ticket holds a Spec section, such as a GitHub issue. Write it there.
+2. The work protocol: the user's instructions name a tracker such as Jira. Write it where the protocol says.
+3. Else local: write `~/studio/.ai/<project>/spec_<slug>.md`. `<project>` is the folder name of the main worktree.
+
+Read it back.
 
 Done when the spec is stored, each AC has a letter, and no question is open. Give its location.
