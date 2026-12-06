@@ -13,11 +13,12 @@ Take one spec to a draft PR. `$SKILL_DIR` is this skill's base directory. To run
 
 Stop only at these points. Between them, run with no input from the user.
 
+- **Scope.** `scope` gives SPLIT or CLARIFY.
 - **Plan.** A gap question from `plan`, and one yes to the finished plan.
-- **Decision.** A gap that `build` or `refine` records with no option that has a reason to pick it.
+- **Decision.** A gap that `build` or `refine` records with no option that has a reason to pick it, or an `interrogate` finding with no clear fix.
 - **Pause.** An action that another person reads: mark the PR ready, merge, post a comment, or write a ticket. A push to this branch and a draft PR are not stops.
 
-At each stop, write the stop and the next step under the plan's Progress. End with one line: `<stop>: <what the user must do>. Continue: /dev:run <plan location>`.
+At each stop, run `checkpoint`, and add the stop and the next step to the plan's Progress. End with one line: `<stop>: <what the user must do>. Continue: /dev:run <plan location>`.
 
 ## Steps
 
@@ -30,12 +31,14 @@ At each stop, write the stop and the next step under the plan's Progress. End wi
    - where a plan goes
 
    A rule that the repo or the user names wins over a dev default. A rule that nothing names keeps the dev default.
-3. **Plan.** Run `plan` on the spec. Write the protocol from step 2 into the plan's Context. Stop for one yes to the plan.
-4. **Move the ticket.** If the ticket is in a to-do state, move it to the in-progress state, with the tracker's own transition. Leave a ticket that is further along. Say in one line what you did.
-5. **Refine the plan.** Run `refine` on the plan.
-6. **Build.** Run `build` on the plan, from its worktree. Each commit uses the commit format, and each check is a check command from the plan. Never run a check that needs a yes.
-7. **Refine the code.** Run `refine` on the branch.
-8. **Ship.** Run `ship` on the plan. On a go, it runs `create-pr`, with the PR title format, the template, and the ticket link from the plan. Stop before step 4 of `ship`.
-9. **Report.** Give the PR link, the QA list from `build`, the scores from `refine`, and each decision that you took. Name the ticket's review state, and say that the move waits until the user marks the PR ready.
+3. **Scope.** Run `scope` on the spec. SCOPED: go on. SPLIT or CLARIFY: stop with the verdict. Hold its points question for the plan stop.
+4. **Plan.** Run `plan` on the spec. Write the protocol from step 2 into the plan's Context. Stop for one yes to the plan, and to the points write if `scope` has one.
+5. **Move the ticket.** If the ticket is in a to-do state, move it to the in-progress state, with the tracker's own transition. Leave a ticket that is further along. Say in one line what you did.
+6. **Refine the plan.** Run `refine` on the plan.
+7. **Build.** Run `build` on the plan, from its worktree. Each commit uses the commit format, and each check is a check command from the plan. Never run a check that needs a yes.
+8. **Refine the code.** Run `refine` on the branch.
+9. **Interrogate.** Run `interrogate` on the branch. Fix each proven finding with `fix`. If a fix changed behaviour, run `refine` on the branch once more.
+10. **Ship.** Run `ship` on the plan. On a go, it runs `create-pr`, with the PR title format, the template, and the ticket link from the plan. Stop before step 4 of `ship`.
+11. **Report.** Give the PR link, the QA list from `build`, the scores and safety fact from `refine`, the `interrogate` findings and fixes, and each decision that you took. Name the ticket's review state, and say that the move waits until the user marks the PR ready.
 
 Done when the branch has a draft PR, the ticket is in progress or further along, and the user has the report, or the run is at a stop with its continue line.

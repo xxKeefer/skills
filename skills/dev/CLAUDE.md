@@ -1,9 +1,9 @@
 # Dev
 
-Nine commands from idea to PR, and seven skills that a command calls. Each one is also callable on its own.
+Nine commands from idea to PR, and eleven skills that a command calls. Each one is also callable on its own.
 
 - A command calls only the dev skills below, and reads no shared file. Copy a rule in, or leave it out.
-- The skills are `create-pr`, `qa-screenshots`, `review-pr`, `resolve-feedback`, `fix`, `diagnose`, and `loop-until`. `review-pr` and `resolve-feedback` call `refine`, and `fix` calls `diagnose`. A skill that another skill calls must not set `disable-model-invocation`, so `refine` does not set it.
+- The skills are `create-pr`, `qa-screenshots`, `review-pr`, `resolve-feedback`, `fix`, `diagnose`, `loop-until`, `refine-ticket`, `scope`, `interrogate`, and `checkpoint`. `review-pr` and `resolve-feedback` call `refine`, `fix` calls `diagnose`, and `spec` calls `refine-ticket` and `scope`. A skill that another skill calls must not set `disable-model-invocation`, so `refine` does not set it.
 - A command or skill holds at most 60 lines. Over the limit, cut steps until it fits.
 - `spec` and `plan` ask one question at a time until no gap and no follow-up is left. A gap that the user dismisses is closed. `build` never asks: a gap that it finds means the spec or the plan failed, and it reports which.
 - A command never changes, drops, or rewords a spec AC. If one looks wrong, it asks.

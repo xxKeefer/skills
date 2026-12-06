@@ -1,6 +1,6 @@
 # dev
 
-Nine commands and seven skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own.
+Nine commands and eleven skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own.
 
 | Command | Does |
 | --- | --- |
@@ -12,7 +12,7 @@ Nine commands and seven skills. Type `/dev:<name>`. A command calls a skill, and
 | `review` | Review a branch or a PR diff. Ranked findings, no praise. |
 | `webperf` | Measure a page, fix one bottleneck, measure again, keep or revert. |
 | `ship` | Check that the branch is ready, then open a draft PR. |
-| `run` | Take a spec through `plan`, `refine`, `build`, `refine`, and `ship` to a draft PR, under the repo's and the tracker's rules. |
+| `run` | Take a spec through `scope`, `plan`, `refine`, `build`, `refine`, `interrogate`, and `ship` to a draft PR, under the repo's and the tracker's rules. |
 
 | Skill | Does |
 | --- | --- |
@@ -23,5 +23,9 @@ Nine commands and seven skills. Type `/dev:<name>`. A command calls a skill, and
 | `diagnose` | Trace a bug to a proven root cause. `fix` calls it. |
 | `loop-until` | Improve one measured number until a predicate holds. For a `refine` dimension, it calls `refine`. |
 | `resolve-feedback` | Judge feedback on your PR, fix it with `refine`, and draft replies. Posts after a yes. |
+| `refine-ticket` | Close the gaps in a ticket, and write a plain summary and lettered ACs back after a yes. `spec` calls it. |
+| `scope` | Give a ticket or spec one verdict, SCOPED, SPLIT, or CLARIFY, and a points estimate. `spec` and `run` call it. |
+| `interrogate` | Send adversaries to break the change, and keep only the findings that a re-run proves. `run` calls it. |
+| `checkpoint` | Stop at a safe point, write the resume note into the plan, and make one wip commit. `run` calls it at each stop. |
 
-Flow: `spec`, `plan`, `refine` on the plan, `build`, `refine` on the code, `ship`. Run `refine` again when feedback arrives. `run` runs this flow from `plan` to `ship` in one go.
+Flow: `spec`, `plan`, `refine` on the plan, `build`, `refine` on the code, `ship`. Run `refine` again when feedback arrives. `run` runs this flow from `scope` to `ship` in one go.
