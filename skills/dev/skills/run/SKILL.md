@@ -1,11 +1,11 @@
 ---
-name: work-on
+name: run
 description: Take a spec through plan, build, and refine to a pushed draft PR, under the repo's and the tracker's own rules.
 argument-hint: "<spec location | ticket key | plan location>"
 disable-model-invocation: true
 ---
 
-# Work On
+# Run
 
 Take one spec to a draft PR. `$SKILL_DIR` is this skill's base directory. To run a dev command, read `$SKILL_DIR/../<command>/SKILL.md` in full and follow it. Never change, drop, or reword a spec AC. If one looks wrong, ask the user.
 
@@ -17,7 +17,7 @@ Stop only at these points. Between them, run with no input from the user.
 - **Decision.** A gap that `build` or `refine` records with no option that has a reason to pick it.
 - **Pause.** An action that another person reads: mark the PR ready, merge, post a comment, or write a ticket. A push to this branch and a draft PR are not stops.
 
-At each stop, write the stop and the next step under the plan's Progress. End with one line: `<stop>: <what the user must do>. Continue: /dev:work-on <plan location>`.
+At each stop, write the stop and the next step under the plan's Progress. End with one line: `<stop>: <what the user must do>. Continue: /dev:run <plan location>`.
 
 ## Steps
 
