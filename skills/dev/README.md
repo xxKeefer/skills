@@ -1,6 +1,6 @@
 # dev
 
-Nine commands and eleven skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own.
+Ten commands and eleven skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own.
 
 | Command | Does |
 | --- | --- |
@@ -12,7 +12,8 @@ Nine commands and eleven skills. Type `/dev:<name>`. A command calls a skill, an
 | `review` | Review a branch or a PR diff. Ranked findings, no praise. |
 | `webperf` | Measure a page, fix one bottleneck, measure again, keep or revert. |
 | `ship` | Check that the branch is ready, then open a draft PR. |
-| `run` | Take a spec through `scope`, `plan`, `refine`, `build`, `refine`, `interrogate`, and `ship` to a draft PR, under the repo's and the tracker's rules. |
+| `run` | Take a spec through `scope`, `plan`, `refine`, `build`, `refine`, `interrogate`, and `ship` to a draft PR, under the repo's and the tracker's rules. Offers `retro` at the end. |
+| `retro` | Read a session, find what slowed the agent, and apply the approved fixes to the dev skills or your instructions. |
 
 | Skill | Does |
 | --- | --- |

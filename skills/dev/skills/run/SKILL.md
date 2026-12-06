@@ -40,5 +40,6 @@ At each stop, run `checkpoint`, and add the stop and the next step to the plan's
 9. **Interrogate.** Run `interrogate` on the branch. Fix each proven finding with `fix`. If a fix changed behaviour, run `refine` on the branch once more.
 10. **Ship.** Run `ship` on the plan. On a go, it runs `create-pr`, with the PR title format, the template, and the ticket link from the plan. Stop before step 4 of `ship`.
 11. **Report.** Give the PR link, the QA list from `build`, the scores and safety fact from `refine`, the `interrogate` findings and fixes, and each decision that you took. Name the ticket's review state, and say that the move waits until the user marks the PR ready.
+12. **Offer a retro.** End with one line: `Retro on this run: /dev:retro`. Never run it unasked.
 
-Done when the branch has a draft PR, the ticket is in progress or further along, and the user has the report, or the run is at a stop with its continue line.
+Done when the branch has a draft PR, the ticket is in progress or further along, and the user has the report and the retro offer, or the run is at a stop with its continue line.
