@@ -5,7 +5,7 @@ description: >
   review until the branch is ready for /ship, then write the QA checklist. Use when the user says
   "build" or "run the plan", gives a plan, or pastes a review report's prompt for a fix
   round. /implement runs one step.
-argument-hint: "[@plan path] | [@<review report> <row IDs>]"
+argument-hint: "[plan reference] | [@<review report> <row IDs>]"
 ---
 
 # Build
@@ -46,7 +46,8 @@ prompt. A fix round adds a new test and review only when the round can change be
       review step. With no new review step, write them at the first step after the fix steps. Add
       the reason for each row when the report gives one.
    5. Delete the `D` entry that names this report. The ticks are its answer.
-2. Read the plan: the @-tagged one, or the one from item 1. Find the push step: the last step,
+2. Read the plan from its reference: an @-tagged file, a ticket, or the one from item 1. Build does
+   not care where the plan lives. Read it with `/look-up`, and write it only with `/update-plan`. Find the push step: the last step,
    which pushes the branch or opens the PR.
 3. Ask `/write-to-file` to check the plan. If the check fails, stop the run, and give each error
    line.

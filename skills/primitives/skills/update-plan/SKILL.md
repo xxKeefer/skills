@@ -7,8 +7,24 @@ description: >
 argument-hint: "@path/to/plan.md"
 ---
 
-Update the @-tagged file with the current state of progress, for the purpose of bootstrapping a
+Update the plan with the current state of progress, for the purpose of bootstrapping a
 fresh agent for a cold start.
+
+## Home
+
+A plan reference is an @-tagged file path, or a ticket that `/look-up` reads. Every skill that
+reads or writes a plan passes the reference on and does not care where the plan lives. Only this
+skill knows. The home of a plan is the place that the reference names.
+
+- **File home:** edit the file in place.
+- **Ticket home:** the plan is the Plan section of the ticket, with its YAML header first in a
+  fenced `yaml` block. Read it with `/look-up`. Keep a working copy as a plan file in the folder
+  that `/write-to-file` uses for doctype `plan`, named `plan_<KEY>.md`. Run each edit and each
+  check on the working copy. After each edit, write the working copy back to the Plan section with
+  the tracker's edit command, and change no other section of the ticket. When the working copy and
+  the ticket differ at the start, the ticket wins.
+
+The rest of this skill says "the file" for the working copy.
 
 - Edit the file in place. Preserve its existing structure and headings — fold progress into the
   document it already is, don't replace it with a fresh plan.
