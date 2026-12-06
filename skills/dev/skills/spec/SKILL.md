@@ -9,11 +9,11 @@ disable-model-invocation: true
 
 Define what to build before anyone plans it. Write the spec, then stop.
 
-1. **Read.** For a ticket, read it and its comments. Use its description as the idea. Read the glossary, the ADRs, and the code near the idea.
+1. **Read.** For a ticket, run `refine-ticket` on it, then `scope`, and stop: the ticket is the spec. For an idea, read the glossary, the ADRs, and the code near the idea.
 2. **Hypothesise.** Print `HYPOTHESIS:` (one sentence) and `CONFIDENCE:` (0-100%, and what is missing).
 3. **Interview.** Ask one question at a time, each with `GUESS:`. Ask only decisions, never facts that you can read. Cover who gains, why now, what success looks like, and the binding limit. When an answer sounds like a slogan, ask what the user would want if they did not have to justify it. Keep asking until no gap is left and you can predict the next three answers. A gap that the user dismisses is closed: record it as a decision, not a follow-up. Skip what the ticket already answers.
 4. **Restate.** Print Outcome, User, Why now, Success, Constraint, and Out of scope. Wait for an explicit yes. "Sounds good" is not a yes. Fold in each correction, and restate.
-5. **Size.** If the restatement holds two goals, or you need more than six ACs, propose a split into separate tickets. On a yes, create them, link each to the parent as a sub-issue, and give each its own spec. Write the build order into the parent.
+5. **Size.** Run `scope` on the restatement. On SPLIT, propose its slices as separate tickets. On CLARIFY, ask its questions and restate. On a yes to a split, create them, link each to the parent as a sub-issue, and give each its own spec. Write the build order into the parent.
 6. **Write.** The spec has Intent, Decisions (each with its reason), lettered ACs, and Out of scope. Write each AC as `- [ ] **A.** <action> → <expected>`. Letters start at A with no gap.
 
 Where it goes: use the first home that the instructions name.
