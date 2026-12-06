@@ -15,7 +15,7 @@ Stop only at these points. Between them, run with no input from the user.
 
 - **Scope.** `scope` gives SPLIT or CLARIFY.
 - **Plan.** A gap question from `plan`, and one yes to the finished plan.
-- **Decision.** A gap that `build` or `refine` records with no option that has a reason to pick it, or an `interrogate` finding with no clear fix.
+- **Decision.** A gap that `build`, `review`, or `refine` records with no option that has a reason to pick it, or an `interrogate` finding with no clear fix.
 - **Pause.** An action that another person reads: mark the PR ready, merge, post a comment, or write a ticket. A push to this branch and a draft PR are not stops.
 
 At each stop, run `checkpoint`, and add the stop and the next step to the plan's Progress. End with one line: `<stop>: <what the user must do>. Continue: /dev:run <plan location>`.
@@ -36,10 +36,10 @@ At each stop, run `checkpoint`, and add the stop and the next step to the plan's
 5. **Move the ticket.** If the ticket is in a to-do state, move it to the in-progress state, with the tracker's own transition. Leave a ticket that is further along. Say in one line what you did.
 6. **Refine the plan.** Run `refine` on the plan.
 7. **Build.** Run `build` on the plan, from its worktree. Each commit uses the commit format, and each check is a check command from the plan. Never run a check that needs a yes.
-8. **Refine the code.** Run `refine` on the branch.
-9. **Interrogate.** Run `interrogate` on the branch. Fix each proven finding with `fix`. If a fix changed behaviour, run `refine` on the branch once more.
+8. **Review.** Run `review` on the branch. It fixes each proven finding with `fix`.
+9. **Refine the code.** Run `refine` on the branch. If Damage scores worst, run `interrogate` on the branch, fix each proven finding with `fix`, and run `refine` once more.
 10. **Ship.** Run `ship` on the plan. On a go, it runs `create-pr`, with the PR title format, the template, and the ticket link from the plan. Stop before step 4 of `ship`.
-11. **Report.** Give the PR link, the QA list from `build`, the scores and safety fact from `refine`, the `interrogate` findings and fixes, and each decision that you took. Name the ticket's review state, and say that the move waits until the user marks the PR ready.
+11. **Report.** Give the PR link, the QA list from `build`, the `review` findings and fixes, the scores and safety fact from `refine`, any `interrogate` findings, and each decision that you took. Name the ticket's review state, and say that the move waits until the user marks the PR ready.
 12. **Offer a retro.** End with one line: `Retro on this run: /dev:retro`. Never run it unasked.
 
 Done when the branch has a draft PR, the ticket is in progress or further along, and the user has the report and the retro offer, or the run is at a stop with its continue line.

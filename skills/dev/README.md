@@ -8,25 +8,25 @@ Ten commands and eleven skills. Type `/dev:<name>`. A command calls a skill, and
 | `plan` | Turn a spec or a ticket into vertical steps, one worktree for each ticket. |
 | `build` | Run the plan test-first, then loop test and review until the branch is ready. |
 | `test` | Prove a change works. A bug gets a failing test first. |
-| `refine` | Loop on a plan or built code until six counted dimensions pass. |
-| `review` | Review a branch or a PR diff. Ranked findings, no praise. |
+| `refine` | Improve a plan or built code in a loop until six counted dimensions pass. |
+| `review` | Find bugs, defects, and breaks from the repo's conventions on six axes: Intent, Correctness, Security, Production, Experience, Conventions. Each finding is proven by a run or a cited rule. |
 | `webperf` | Measure a page, fix one bottleneck, measure again, keep or revert. |
 | `ship` | Check that the branch is ready, then open a draft PR. |
-| `run` | Take a spec through `scope`, `plan`, `refine`, `build`, `refine`, `interrogate`, and `ship` to a draft PR, under the repo's and the tracker's rules. Offers `retro` at the end. |
+| `run` | Take a spec through `scope`, `plan`, `refine`, `build`, `review`, `refine`, and `ship` to a draft PR, under the repo's and the tracker's rules. Offers `retro` at the end. |
 | `retro` | Read a session, find what slowed the agent, and apply the approved fixes to the dev skills or your instructions. |
 
 | Skill | Does |
 | --- | --- |
 | `create-pr` | Push the branch and open a draft PR, or rewrite its body. `ship` calls it. |
 | `qa-screenshots` | Run the manual checklist in a browser and add the screenshots to the PR. `test` calls it. |
-| `review-pr` | Run `refine` on someone else's PR and draft review comments. Posts after a yes. |
+| `review-pr` | Run `review` and `refine` on someone else's PR and draft review comments. Posts after a yes. |
 | `fix` | Fix a bug test-first. `test` calls it. |
 | `diagnose` | Trace a bug to a proven root cause. `fix` calls it. |
 | `loop-until` | Improve one measured number until a predicate holds. For a `refine` dimension, it calls `refine`. |
 | `resolve-feedback` | Judge feedback on your PR, fix it with `refine`, and draft replies. Posts after a yes. |
 | `refine-ticket` | Close the gaps in a ticket, and write a plain summary and lettered ACs back after a yes. `spec` calls it. |
 | `scope` | Give a ticket or spec one verdict, SCOPED, SPLIT, or CLARIFY, and a points estimate. `spec` and `run` call it. |
-| `interrogate` | Send adversaries to break the change, and keep only the findings that a re-run proves. `run` calls it. |
+| `interrogate` | Send adversaries to break the change, and keep only the findings that a re-run proves. `run` calls it when Damage scores worst. |
 | `checkpoint` | Stop at a safe point, write the resume note into the plan, and make one wip commit. `run` calls it at each stop. |
 
-Flow: `spec`, `plan`, `refine` on the plan, `build`, `refine` on the code, `ship`. Run `refine` again when feedback arrives. `run` runs this flow from `scope` to `ship` in one go.
+Flow: `spec`, `plan`, `refine` on the plan, `build`, `review`, `refine` on the code, `ship`. `build` makes it work, `review` finds what is wrong, and `refine` makes it better. Run `refine` again when feedback arrives. `run` runs this flow from `scope` to `ship` in one go.
