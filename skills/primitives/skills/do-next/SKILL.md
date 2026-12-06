@@ -3,7 +3,7 @@ name: do-next
 description: >
   Cold-start from a plan or plan, run its next step, and update the document for the next run.
   Use when the user says "do next" or hands you a plan to continue.
-argument-hint: "plan reference (@path/to/plan.md or a ticket)"
+argument-hint: "@path/to/plan.md"
 ---
 
 Read the @-tagged file as a cold agent, do the next step of work it describes, then leave the
@@ -11,10 +11,8 @@ document ready for the next run.
 
 ## Step 1: Cold Start
 
-Read the file, or the ticket that holds the plan, with `/look-up`. It is the only context you have — treat it as the source of truth for what's done
+Read the file. It is the only context you have — treat it as the source of truth for what's done
 and what's next. Follow any artifacts it references (plans, ADRs, issues, commits) as needed.
-
-For a ticket, make the working copy as `/update-plan` says (Home), and use its path below.
 
 If the file is a plan, run `python3 $SKILL_DIR/../write-to-file/scripts/check_plan.py <absolute plan path>`. `$SKILL_DIR` is this
 skill's base directory. A plan has `doctype: plan` in its YAML header, or a name that starts with `plan_` or `handoff_`.

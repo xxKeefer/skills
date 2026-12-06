@@ -1,7 +1,7 @@
 ---
 name: implement
 description: "Run the next step of a plan with /do-next, test-first, one commit per step. With no plan, implement a spec or tickets with /tdd at agreed seams. /build runs every step, then tests and reviews in a loop."
-argument-hint: "[plan reference | spec or tickets]"
+argument-hint: "[@plan path | spec or tickets]"
 ---
 
 # Implement
@@ -17,7 +17,7 @@ To run every remaining step, then test and review in a loop until the branch is 
 
 ## Step 1: Find the plan
 
-1. If `$ARGUMENTS` holds a plan reference (a file path or a ticket), use it.
+1. If `$ARGUMENTS` holds a plan path, use it.
 2. Else look in the folder that `/write-to-file` uses for doctype `plan`, and in its subfolders,
    for the plan whose YAML header has `branch: <current branch>`. With no match, find it the way
    `/claim` Step 3 does, from the ticket key in the branch name.
