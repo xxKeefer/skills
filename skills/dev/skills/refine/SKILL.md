@@ -26,7 +26,7 @@ Risk is the effort a change needs, and `low` is best. Excellence is how well it 
 3. **Stop.** A plan is tight when no dimension is worst. Code is ready when at least four of six are medium or better and the tests pass. Stop after five rounds, or when a round moves no score, and say what blocks.
 4. **Fix** the action of the worst dimension, Damage first. On a plan, edit the plan: split a step, add a test condition, add a gate, merge a thin module. On code, write the test first, make one change, run the tests, and revert it if one fails. Read the callers and history first, since code that looks needless can hold a bug fix. A Radius action needs the user's choice, so do not apply it. Draft a split into stacked PRs, with the files, lines, and order of each, and a scope cut as the other option. Put both in the report as one decision, and apply the pick. On code that is not the user's, fix nothing: return each action as it stands.
 5. **Loop** to step 2 with fresh subagents.
-6. **Report.** Print the six scores for each round, the changes kept and reverted, the safety fact with its command, each confirmed outside break, and the open decisions. On an open draft PR, put the last table under `## Scorecard` and keep the rest of the description.
+6. **Report.** Print the six scores for each round, the changes kept and reverted, the safety fact with its command, each confirmed outside break, and the open decisions.
 
 Never lower the bar: do not skip, delete, or loosen a test to move a score. Never change, drop, or reword a spec AC to move a score. If one looks wrong, ask the user.
 

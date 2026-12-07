@@ -1,7 +1,7 @@
 {
   "name": "dev",
   "description": "Ten commands from idea to PR: spec, plan, build, test, refine, review, webperf, ship, run, retro. Eleven skills they call: create-pr, qa-screenshots, review-pr, resolve-feedback, fix, diagnose, loop-until, refine-ticket, scope, interrogate, checkpoint. No other plugin needed.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": {
     "name": "xxkeefer"
   }
