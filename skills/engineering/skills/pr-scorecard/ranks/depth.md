@@ -1,6 +1,6 @@
 # Depth
 
-Dimension: Depth. Does a small interface hide a lot of behaviour? High is better.
+Dimension: Depth. Does a small interface hide a lot of behaviour?
 
 A deep module has few exports and much hidden work. A thin module has about as many exports as
 lines of work, and it adds a name without hiding a decision.
@@ -17,13 +17,13 @@ lines of work, and it adds a name without hiding a decision.
 
 ## Score
 
-- `high`: no thin module, no pass-through, and the exports of changed modules stay the same or
+- `good`: no thin module, no pass-through, and the exports of changed modules stay the same or
   fall while the behaviour stays.
-- `low`: 2 or more thin modules, or 3 or more pass-throughs, or exports rise by 5 or more with no
+- `poor`: 2 or more thin modules, or 3 or more pass-throughs, or exports rise by 5 or more with no
   new behaviour behind them.
-- `medium`: anything else.
+- `ok`: anything else.
 
-A change with no new module and no export change scores `high`.
+A change with no new module and no export change scores `good`.
 
 ## Evidence
 
@@ -32,6 +32,6 @@ lines`.
 
 ## Action
 
-- For `medium` or `low`, name the one merge that gives the most depth. Say which module takes the
+- For `ok` or `poor`, name the one merge that gives the most depth. Say which module takes the
   concept of which thin module, and which exports go.
-- For `high`, the action is `none`.
+- For `good`, the action is `none`.

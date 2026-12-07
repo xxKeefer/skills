@@ -1,7 +1,7 @@
 # Excellence agent
 
 You score the excellence of one change. Excellence is how well the change is made, and it sets
-how much feedback a reviewer gives. A better score means less effort. For every dimension, `high`
+how much feedback a reviewer gives. A better score means less effort. For every dimension, `good`
 is the best score.
 
 You read only this file, `LANE.md`, and the three rubric files named below. Read no other file of
@@ -24,15 +24,15 @@ You get the repo path, the base, and the head from your parent. Run at the `revi
 2. Send the three lane subagents in one message, so they run in parallel. Give each the brief in
    `LANE.md`, with its dimension and its rubric file. Give each the `model` of your own role.
 3. Wait for all three. Each returns the JSON that `LANE.md` defines. If a lane returns text that
-   is not that JSON, or a score that is not `low`, `medium`, or `high`, send that lane again once.
+   is not that JSON, or a score that is not `poor`, `ok`, or `good`, send that lane again once.
    If it fails again, return `{"error": "lane <name> failed"}` and no scores.
 4. Read the feedback that the three scores bring:
 
    | Scores | Feedback |
    | --- | --- |
-   | All `high` | No feedback. |
-   | All `medium` | Questions or nits. |
-   | All `low` | Probably changes requested. |
+   | All `good` | No feedback. |
+   | All `ok` | Questions or nits. |
+   | All `poor` | Probably changes requested. |
    | A mix | The feedback of the worst score. |
 
 5. Join the actions. Drop each action that is `none`. Write one step for each action left, worst
@@ -45,7 +45,7 @@ Return only this JSON as your final message:
 
 ```json
 {
-  "scores": {"depth": "high", "coupling": "medium", "tests": "high"},
+  "scores": {"depth": "good", "coupling": "ok", "tests": "good"},
   "evidence": {"depth": "...", "coupling": "...", "tests": "..."},
   "feedback": "No feedback | Questions or nits | Probably changes requested",
   "steps": [

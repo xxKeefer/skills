@@ -1,7 +1,7 @@
 ---
 name: pr-scorecard
 description: >
-  Score a PR or branch low, medium, or high on three risk dimensions and three excellence
+  Score a PR or branch poor, ok, or good on three risk dimensions and three excellence
   dimensions. Write one action plan, a PR description table, and an HTML report with two radar
   charts. Use when the user says "pr scorecard" or "score this PR", or asks how much human effort
   a change needs.

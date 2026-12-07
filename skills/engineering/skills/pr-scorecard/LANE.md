@@ -15,8 +15,8 @@ resolve a relative path.
 >
 > 1. Score from the facts that the rubric names. Count each fact. Do not judge by feel. Two runs on
 >    the same diff must give the same score.
-> 2. The score is `low`, `medium`, or `high`. The rubric says what each word means for this
->    dimension.
+> 2. The score is `poor`, `ok`, or `good`. The rubric says what each word means for this
+>    dimension. `good` is always the best score.
 > 3. When two scores both fit, give the worse one.
 > 4. Give one line of evidence. It names a file, a count, or a command output.
 > 5. Give one action. It is one imperative sentence that makes the score better. With the best
@@ -27,7 +27,7 @@ resolve a relative path.
 > ```json
 > {
 >   "dimension": "<DIMENSION>",
->   "score": "low | medium | high",
+>   "score": "poor | ok | good",
 >   "evidence": "One line.",
 >   "action": "One sentence, or none."
 > }

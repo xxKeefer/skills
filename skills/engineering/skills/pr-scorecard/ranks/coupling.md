@@ -1,7 +1,6 @@
 # Coupling
 
 Dimension: Coupling. Is the graph of dependencies between the changed modules simple to follow?
-High is better.
 
 A tree is simple: each module has one parent, and a change flows one way. A graph with cycles or
 hidden links is not.
@@ -20,11 +19,11 @@ hidden links is not.
 
 ## Score
 
-- `high`: no cycle, no hidden link, no layer break, and the added edges form a tree. A module has
+- `good`: no cycle, no hidden link, no layer break, and the added edges form a tree. A module has
   one importer among the added edges.
-- `low`: any cycle, or 2 or more hidden links, or 2 or more layer breaks, or a fan-in or fan-out
+- `poor`: any cycle, or 2 or more hidden links, or 2 or more layer breaks, or a fan-in or fan-out
   limit passed by a changed module.
-- `medium`: anything else.
+- `ok`: anything else.
 
 ## Evidence
 
@@ -32,6 +31,6 @@ Name the worst edge. Example: `cycle: a.py imports b.py imports a.py`.
 
 ## Action
 
-- For `medium` or `low`, name the one edge to cut or to invert. Say which module moves, or which
+- For `ok` or `poor`, name the one edge to cut or to invert. Say which module moves, or which
   interface sits between the two modules.
-- For `high`, the action is `none`.
+- For `good`, the action is `none`.

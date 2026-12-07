@@ -1,6 +1,6 @@
 # Radius
 
-Dimension: Radius. How much code and how many users does the change touch? Low is better.
+Dimension: Radius. How much code and how many users does the change touch?
 
 ## Count these facts
 
@@ -14,11 +14,11 @@ Dimension: Radius. How much code and how many users does the change touch? Low i
 
 ## Score
 
-- `low`: 5 files or fewer, 200 lines or fewer, no shared file, no public surface, and no
+- `good`: 5 files or fewer, 200 lines or fewer, no shared file, no public surface, and no
   exported name with outside users.
-- `high`: more than 15 files, or more than 600 lines, or a change to a public surface, or 3 or
+- `poor`: more than 15 files, or more than 600 lines, or a change to a public surface, or 3 or
   more shared files, or an exported name with outside users in 10 or more files.
-- `medium`: anything else.
+- `ok`: anything else.
 
 A rename or a move that keeps behaviour counts its files and its reach, not its lines.
 
@@ -28,7 +28,7 @@ Give the counts that decided the score. Example: `9 files, 310 lines, 1 shared f
 
 ## Action
 
-- For `medium` or `high`, name the cut that gives the largest drop in files or reach. Examples:
+- For `ok` or `poor`, name the cut that gives the largest drop in files or reach. Examples:
   split out the public surface change, or move the shared file change to its own change.
-- For `high`, add a second sentence: consider a separate PR for that cut.
-- For `low`, the action is `none`.
+- For `poor`, add a second sentence: consider a separate PR for that cut.
+- For `good`, the action is `none`.

@@ -1,7 +1,6 @@
 # Tests
 
-Dimension: Tests. Do the tests prove the changed behaviour, and do they stay stable? High is
-better.
+Dimension: Tests. Do the tests prove the changed behaviour, and do they stay stable?
 
 ## Count these facts
 
@@ -18,13 +17,13 @@ better.
 
 ## Score
 
-- `high`: every changed behaviour has a covering test, the mix follows the pyramid, no
+- `good`: every changed behaviour has a covering test, the mix follows the pyramid, no
   implementation test, no flaky test, and no test loosened.
-- `low`: any flaky test, or half or more of the changed behaviours with no covering test, or a
+- `poor`: any flaky test, or half or more of the changed behaviours with no covering test, or a
   loosened test with no reason in the change.
-- `medium`: anything else.
+- `ok`: anything else.
 
-A change with no behaviour change, such as docs, scores `high`.
+A change with no behaviour change, such as docs, scores `good`.
 
 ## Evidence
 
@@ -32,7 +31,7 @@ Give the counts. Example: `3 of 5 behaviours covered, 1 implementation test`.
 
 ## Action
 
-- For `medium` or `low`, name the one test to add, or to rewrite at the behaviour level. Name the
+- For `ok` or `poor`, name the one test to add, or to rewrite at the behaviour level. Name the
   behaviour and the level.
 - For a flaky test, the action is to remove its source of flake.
-- For `high`, the action is `none`.
+- For `good`, the action is `none`.
