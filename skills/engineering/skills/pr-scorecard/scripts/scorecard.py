@@ -4,7 +4,7 @@ import json
 import math
 import sys
 
-LEVELS = ("low", "medium", "high")
+LEVELS = ("poor", "ok", "good")
 GREEN = "\U0001F7E9"
 YELLOW = "\U0001F7E8"
 RED = "\U0001F7E5"
@@ -18,14 +18,14 @@ LABEL_OFFSET = 18
 
 def level(value):
     if value not in LEVELS:
-        raise argparse.ArgumentTypeError("score must be low, medium, or high: %r" % value)
+        raise argparse.ArgumentTypeError("score must be poor, ok, or good: %r" % value)
     return value
 
 
-def squares(score, better):
-    if score == better:
+def squares(score):
+    if score == "good":
         return GREEN * 3
-    if score == "medium":
+    if score == "ok":
         return YELLOW * 2 + EMPTY
     return RED + EMPTY * 2
 
@@ -76,16 +76,16 @@ def main(argv=None):
             "| %s %s | %s %s |"
             % (
                 risk_name,
-                squares(args[risk_key], "low"),
+                squares(args[risk_key]),
                 excellence_name,
-                squares(args[excellence_key], "high"),
+                squares(args[excellence_key]),
             )
         )
     result = {
         "table": "\n".join(rows),
         "risk_svg": radar("Risk", RISK, args),
         "excellence_svg": radar("Excellence", EXCELLENCE, args),
-        "split": args["radius"] == "high" or args["complexity"] == "high",
+        "split": args["radius"] == "poor" or args["complexity"] == "poor",
     }
     print(json.dumps(result, ensure_ascii=False))
     return 0

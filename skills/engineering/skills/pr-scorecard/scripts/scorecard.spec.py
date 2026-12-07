@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -15,7 +16,7 @@ R = "\U0001F7E5"
 E = "⬜"
 
 
-def run(radius="low", complexity="low", damage="low", depth="high", coupling="high", tests="high"):
+def run(radius="good", complexity="good", damage="good", depth="good", coupling="good", tests="good"):
     argv = [
         "--radius", radius, "--complexity", complexity, "--damage", damage,
         "--depth", depth, "--coupling", coupling, "--tests", tests,
@@ -32,19 +33,19 @@ def run(radius="low", complexity="low", damage="low", depth="high", coupling="hi
 
 class Squares(unittest.TestCase):
     def test_risk_column(self):
-        for score, squares in (("low", G * 3), ("medium", Y * 2 + E), ("high", R + E * 2)):
+        for score, squares in (("good", G * 3), ("ok", Y * 2 + E), ("poor", R + E * 2)):
             code, out = run(radius=score)
             self.assertEqual(code, 0)
             self.assertIn("Radius " + squares, json.loads(out)["table"])
 
     def test_excellence_column(self):
-        for score, squares in (("high", G * 3), ("medium", Y * 2 + E), ("low", R + E * 2)):
+        for score, squares in (("good", G * 3), ("ok", Y * 2 + E), ("poor", R + E * 2)):
             code, out = run(depth=score)
             self.assertEqual(code, 0)
             self.assertIn("Depth " + squares, json.loads(out)["table"])
 
     def test_mixed_example(self):
-        code, out = run("low", "medium", "high", "medium", "high", "low")
+        code, out = run("good", "ok", "poor", "ok", "good", "poor")
         table = json.loads(out)["table"]
         self.assertIn("Radius " + G * 3, table)
         self.assertIn("Complexity " + Y * 2 + E, table)
@@ -84,16 +85,27 @@ class Charts(unittest.TestCase):
                 self.assertEqual(svg.count(">" + label + "<"), 1)
 
 
+    def test_good_draws_the_largest_shape_on_both_charts(self):
+        def outer_point(svg):
+            return re.search(r'<polygon points="(\S+) [^"]*" fill="rgba', svg).group(1)
+
+        best = json.loads(run()[1])
+        worst = json.loads(run("poor", "poor", "poor", "poor", "poor", "poor")[1])
+        for key in ("risk_svg", "excellence_svg"):
+            self.assertEqual(outer_point(best[key]), "120.0,40.0")
+            self.assertNotEqual(outer_point(worst[key]), "120.0,40.0")
+
+
 class Split(unittest.TestCase):
     def split(self, **kw):
         return json.loads(run(**kw)[1])["split"]
 
     def test_decision_table(self):
-        self.assertTrue(self.split(radius="high"))
-        self.assertTrue(self.split(complexity="high"))
-        self.assertTrue(self.split(radius="high", complexity="high"))
-        self.assertFalse(self.split(radius="medium", complexity="medium"))
-        self.assertFalse(self.split(damage="high"))
+        self.assertTrue(self.split(radius="poor"))
+        self.assertTrue(self.split(complexity="poor"))
+        self.assertTrue(self.split(radius="poor", complexity="poor"))
+        self.assertFalse(self.split(radius="ok", complexity="ok"))
+        self.assertFalse(self.split(damage="poor"))
 
 
 if __name__ == "__main__":

@@ -1,7 +1,6 @@
 # Damage
 
 Dimension: Damage. If the change is wrong, how much harm does it do, and how hard is the repair?
-Low is better.
 
 ## Ask these questions
 
@@ -13,11 +12,11 @@ Low is better.
 
 ## Score
 
-- `low`: yes to question 1, no to questions 2, 3, and 4. The change is docs, tests, comments, or
+- `good`: yes to question 1, no to questions 2, 3, and 4. The change is docs, tests, comments, or
   a refactor with no behaviour change.
-- `high`: yes to question 3 or 4, or no to question 1, or a silent failure on a path that users
+- `poor`: yes to question 3 or 4, or no to question 1, or a silent failure on a path that users
   run often.
-- `medium`: anything else. This includes a user effect with a clean revert and a loud failure.
+- `ok`: anything else. This includes a user effect with a clean revert and a loud failure.
 
 ## Evidence
 
@@ -26,6 +25,6 @@ clean revert`.
 
 ## Action
 
-- For `medium` or `high`, name the one guard that makes the failure loud or the revert clean. The
+- For `ok` or `poor`, name the one guard that makes the failure loud or the revert clean. The
   guard can be a flag, a test of the failure path, a backup step, or a smaller first change.
-- For `low`, the action is `none`.
+- For `good`, the action is `none`.

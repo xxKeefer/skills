@@ -1,6 +1,6 @@
 # Complexity
 
-Dimension: Complexity. How hard is the changed code to read and to run in the head? Low is better.
+Dimension: Complexity. How hard is the changed code to read and to run in the head?
 
 ## Run the tool
 
@@ -35,15 +35,15 @@ Rubric-only facts, with or without lizard:
 
 ## Score
 
-- `low`: worst CCN 10 or less, worst NLOC 60 or less, worst parameters 5 or less, total CCN rise
+- `good`: worst CCN 10 or less, worst NLOC 60 or less, worst parameters 5 or less, total CCN rise
   10 or less, and nesting 3 or less.
-- `high`: worst CCN above 15, or worst NLOC above 100, or worst parameters above 7, or total CCN
+- `poor`: worst CCN above 15, or worst NLOC above 100, or worst parameters above 7, or total CCN
   rise above 30, or nesting above 5.
-- `medium`: anything else.
+- `ok`: anything else.
 
-With `rubric-only`, use facts 5 and 6 and count branches by eye: `low` when nesting is 3 or less
-and no function mixes jobs, `high` when nesting is above 5 or three functions mix jobs, else
-`medium`.
+With `rubric-only`, use facts 5 and 6 and count branches by eye: `good` when nesting is 3 or less
+and no function mixes jobs, `poor` when nesting is above 5 or three functions mix jobs, else
+`ok`.
 
 ## Evidence
 
@@ -54,5 +54,5 @@ install line.
 
 - Name the one function with the worst CCN. Say to split it at the seam of its two jobs, or to
   flatten its deepest block with an early return.
-- For `high`, add a second sentence: consider a separate PR for that cut.
-- For `low`, the action is `none`.
+- For `poor`, add a second sentence: consider a separate PR for that cut.
+- For `good`, the action is `none`.
