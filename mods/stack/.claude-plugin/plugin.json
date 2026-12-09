@@ -1,0 +1,7 @@
+{
+  "name": "stack",
+  "version": "0.1.0",
+  "description": "A /stack command and pane for the gh stack order with each PR's CI and review state, a hold on rebases that shows the real stack order, and a fix for a stale git index.lock.",
+  "author": { "name": "xxkeefer" },
+  "types": "./types/index.d.ts"
+}

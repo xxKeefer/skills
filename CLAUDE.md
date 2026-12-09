@@ -14,7 +14,12 @@ for all others -- it provides foundational skills (like `/grill`) that other dom
 
 Installable assets, such as hooks, the status line, output styles, and rules, live inside their
 `utility` installer skill, so they ship with the plugin. The root owns only the registry, the commit
-hook, and shared documentation. No skills live at root -- they all live under `skills/`.
+hook, shared documentation, and `mods/`. No skills live at root -- they all live under `skills/`.
+
+A mod is a plugin of JavaScript or TypeScript hooks that runs inside Claude Code. Each mod is its
+own plugin in `mods/<name>/`, with one marketplace entry, so the user can turn each one on or off.
+A mod can name a tool, such as `gh`. `/install-mods` installs them, and `claude plugin test
+mods/<name>` runs a mod's tests ([ADR 0020](docs/adr/0020-mods-live-outside-skills.md)).
 
 `.githooks/` holds two checks, each with its tests:
 

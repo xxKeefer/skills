@@ -34,6 +34,12 @@ The Claude Code concept a domain maps to. Each domain directory carries a
 
 A markdown-defined workflow in a domain's `skills/` directory, invoked via `/skill-name`.
 
+### Mod
+
+A plugin of JavaScript or TypeScript hooks that runs inside Claude Code. It can draw a pane, add a
+command that runs with no Claude turn, or hold a tool call. Each mod is its own plugin in
+`mods/<name>/`, outside every domain.
+
 ### Primitive
 
 A foundational skill in the `primitives` domain that other domains compose. Named as a

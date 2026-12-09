@@ -59,6 +59,12 @@
       "description": "Personal skills awaiting a keep/kill decision. Disable freely; delete once confirmed unused.",
       "category": "development",
       "source": "./skills/deprecated"
+    },
+    {
+      "name": "stack",
+      "description": "Mod: a /stack command and pane for the gh stack with CI and review state, a hold on rebases that shows the real stack order, and a fix for a stale git index.lock.",
+      "category": "development",
+      "source": "./mods/stack"
     }
   ]
 }
