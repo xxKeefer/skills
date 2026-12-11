@@ -8,7 +8,7 @@ Ten commands and eleven skills. Type `/dev:<name>`. A command calls a skill, and
 | `plan` | Turn a spec or a ticket into vertical steps, one worktree for each ticket. |
 | `build` | Run the plan test-first, then loop test and review until the branch is ready. |
 | `test` | Prove a change works. A bug gets a failing test first. |
-| `refine` | Improve a plan or built code in a loop until six counted dimensions pass. |
+| `refine` | Improve a plan or built code in a loop until seven counted dimensions pass. |
 | `review` | Find bugs, defects, and breaks from the repo's conventions on six axes: Intent, Correctness, Security, Production, Experience, Conventions. Each finding is proven by a run or a cited rule. |
 | `webperf` | Measure a page, fix one bottleneck, measure again, keep or revert. |
 | `ship` | Check that the branch is ready, then open a draft PR. |

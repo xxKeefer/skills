@@ -1,6 +1,6 @@
 ---
 name: refine
-description: Refine a plan or built code in a loop until six counted dimensions pass.
+description: Refine a plan or built code in a loop until seven counted dimensions pass.
 argument-hint: "[plan location | PR | stack | branch] [dimension [predicate]]"
 ---
 
@@ -18,15 +18,18 @@ Each dimension scores `good`, `poor`, or `ok`. `good` meets the Best column, `po
 | **Depth** | new modules with exports and lines, thin modules (3 or more exports under 30 lines), pass-throughs | no thin module, exports flat or falling | 2 thin modules, or 3 pass-throughs |
 | **Coupling** | imports added, cycles, fan-in of 5 or more, fan-out of 8 or more, hidden links, a lower layer that imports a higher one | added edges form a tree | any cycle, or 2 hidden links or layer breaks |
 | **Tests** | changed behaviours with a test that fails when they break, tests of private details, flaky tests, loosened tests | all covered, none flaky | any flaky test, half uncovered, or one loosened |
+| **Performance** | components or nodes mounted per list row, DOM that CSS hides but leaves mounted, bytes added to what ships, listeners or timers added, work per item inside a loop or on each update | no extra mount per row, nothing hidden but mounted, under 5 KB added, no new listener or timer | a hidden copy of a list or table, over 50 KB added, a listener or timer with no cleanup, or per-item work that grows with the list on each update |
 
 1. **Target.** A plan (a file or a ticket section): score the change that it describes. Count the files and lines that its steps name, the modules and exports they touch, the gates that guard data and auth, and the test conditions for each AC. A stack, a PR, a branch, or no argument: score each PR (else the branch) against its base, and Radius per PR. Actions that the caller passes count as extra actions.
-2. **Score.** Start six fresh subagents in parallel, one for each dimension. With a named dimension, start one, fix only its action, and stop when it meets the caller's predicate, else `good`. Each gets only its row, the target, and read access. Each returns its score, the counts, and one imperative action. Each link or risk it counts cites a `file:line`, and one that the type checker or a test catches does not count. Run the commands. Do not read the diff to guess.
+2. **Score.** Start seven fresh subagents in parallel, one for each dimension. With a named dimension, start one, fix only its action, and stop when it meets the caller's predicate, else `good`. Each gets only its row, the target, and read access. Each returns its score, the counts, and one imperative action. Each link or risk it counts cites a `file:line`, and one that the type checker or a test catches does not count. Run the commands. Do not read the diff to guess.
 
    The Damage subagent also looks past a symbol search: library source and its pinned version, start-up and async order, data that other code reads (an API response, a column, a wire format), feature flags, and code three calls downstream. It cites a `file:line` for each risk, and lists each one as confirmed or cleared, with the reason. It finds the one fact that makes the change safe, and on code, proves it with a script or test that exits non-zero when the fact is false. It returns the command and its output, or says why the fact is unproven. An unproven fact scores no better than `ok`.
-3. **Stop.** A plan is tight when no dimension is `poor`. Code is ready when at least four of six are `ok` or `good` and the tests pass. Stop after five rounds, or when a round moves no score, and say what blocks.
+
+   The Performance subagent reads the code that the target mounts, not only the diff, and counts how many times a row component mounts for one render. On a web UI target it first reads any web-platform performance guidance that the session has. It names a measure for each claim, such as a profile or a mount count, or says it did not measure.
+3. **Stop.** A plan is tight when no dimension is `poor`. Code is ready when at least five of seven are `ok` or `good` and the tests pass. Stop after five rounds, or when a round moves no score, and say what blocks.
 4. **Fix** the action of the worst dimension, Damage first. On a plan, edit the plan: split a step, add a test condition, add a gate, merge a thin module. On code, write the test first, make one change, run the tests, and revert it if one fails. Read the callers and history first, since code that looks needless can hold a bug fix. A Radius action needs the user's choice, so do not apply it. Draft a split into stacked PRs, with the files, lines, and order of each, and a scope cut as the other option. Put both in the report as one decision, and apply the pick. On code that is not the user's, fix nothing: return each action as it stands.
 5. **Loop** to step 2 with fresh subagents.
-6. **Report.** Print the six scores for each round, the changes kept and reverted, the safety fact with its command, each confirmed outside break, and the open decisions.
+6. **Report.** Print the seven scores for each round, the changes kept and reverted, the safety fact with its command, each confirmed outside break, and the open decisions.
 
 Never lower the bar: do not skip, delete, or loosen a test to move a score. Never change, drop, or reword a spec AC to move a score. If one looks wrong, ask the user.
 
