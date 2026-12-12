@@ -19,7 +19,7 @@ Ten commands and eleven skills. Type `/dev:<name>`. A command calls a skill, and
 | --- | --- |
 | `create-pr` | Push the branch and open a draft PR, or rewrite its body. `ship` calls it. |
 | `qa-screenshots` | Run the manual checklist in a browser and add the screenshots to the PR. `test` calls it. |
-| `review-pr` | Run `review` and `refine` on someone else's PR and draft review comments. Posts after a yes. |
+| `review-pr` | Run `review` on someone else's PR, scoped to the ticket's ACs, and draft review comments with a Post, Ask, or Skip advice. `refine` gives scores only. Posts after a yes. |
 | `fix` | Fix a bug test-first. `test` calls it. |
 | `diagnose` | Trace a bug to a proven root cause. `fix` calls it. |
 | `loop-until` | Improve one measured number until a predicate holds. For a `refine` dimension, it calls `refine`. |
