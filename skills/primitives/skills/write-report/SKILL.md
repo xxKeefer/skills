@@ -127,7 +127,9 @@ Follow these rules:
   `[ABC-12](https://…)`, in `meta`, `answer`, cells, and `table` cells. Get a PR URL from the code
   host, such as the `url` field of `gh pr view <n> --json url`. Build an issue URL from the URL
   form in the tracker notes of the `## Tools on this machine` block. When you cannot find a URL,
-  write plain text. A file link in the editor has the form `zed://file/<abs path>:<line>`. The
+  write plain text. A file link in the editor has the form `zed://file/<abs path>:<line>`. A file
+  link on the code host names the run's `head` commit, not a branch, such as
+  `<repo url>/blob/<head sha>/<path>#L12-L14`, so the link stays correct after a new push. The
   page shows a link only for a `https://`, `http://`, or `zed://file/` URL, and
   `check_report.py` fails any other link. A web link opens in a new tab.
 - **Tones.** The first cell of a row and each bar label set a colour when they are one of these
