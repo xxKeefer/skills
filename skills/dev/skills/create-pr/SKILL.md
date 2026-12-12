@@ -30,6 +30,7 @@ A run of this skill is the request to push. Never force-push.
    The hard-to-roll-back list comes from Matt Pocock's `pr` skill.
 3. **Push.** Run `git push -u origin <branch>`. On a failure, show the error and stop.
 4. **Open or update.** With no open PR, run `gh pr create --draft --base <base> --head <branch> --title "<title>" --body-file <file>`. With an open PR, run `gh pr edit <n> --title "<title>" --body-file <file>`, and keep each part of its body that a person added, such as images or links.
-5. **Read back.** Run `gh pr view <n> --json url,isDraft,title,body`. Compare it with what you sent, and show each difference. Show each file in `git status --porcelain`, since a PR holds only commits.
+5. **Link the stack.** When the base is another open PR's head branch, run `gh stack link <PR numbers, bottom to top>` once the PRs exist. Chained bases alone do not make a stack, and this links PRs only: it does not push or rewrite branches.
+6. **Read back.** Run `gh pr view <n> --json url,isDraft,title,body`. Compare it with what you sent, and show each difference. Show each file in `git status --porcelain`, since a PR holds only commits.
 
 Done when the branch is on the remote, and the user has the PR link and whether it is a draft.

@@ -22,7 +22,7 @@ At each stop, run `checkpoint`, and add the stop and the next step to the plan's
 
 ## Steps
 
-1. **Read the input.** A spec file, or a ticket whose description holds lettered ACs: start at step 2. A plan: read its Progress and start at the first step that is not done. A spec with no lettered ACs: stop, and say to run `/dev:spec` first.
+1. **Read the input.** A spec file, or a ticket whose description holds lettered ACs: start at step 2. A ticket whose ACs only point at sub-issues is a parent: run steps 2 to 10 for each sub-issue in order, each with its own plan stop. Rebase each branch onto the branch below it before its build. Then open one stack through `create-pr`, and keep the stops as they are. A plan: read its Progress and start at the first step that is not done. A spec with no lettered ACs: stop, and say to run `/dev:spec` first.
 2. **Read the protocol.** Read the user's instructions, the repo's `CLAUDE.md` and `AGENTS.md`, each convention skill or doc that they name, and the tracker notes that the user's instructions name. Get each of these, and keep the source of each:
    - the ticket key and the tracker, with its to-do, in-progress, and review states
    - the branch name, the worktree folder, and the commit message format

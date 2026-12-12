@@ -12,7 +12,7 @@ Each dimension scores `good`, `poor`, or `ok`. `good` meets the Best column, `po
 
 | Dimension | Count | Best | Worst |
 | --- | --- | --- | --- |
-| **Radius** | changed files and lines, outside users of a changed export, shared files (3 or more importers), public surface (API, schema, config, CLI flag) | 5 files, 200 lines, none shared, no public surface | over 15 files, 600 lines, a public surface, or 3 shared files |
+| **Radius** | changed files and lines (count a line that the diff only deletes apart from added lines, so a pure removal diff does not score poor on lines alone), outside users of a changed export, shared files (3 or more importers), public surface (API, schema, config, CLI flag) | 5 files, 200 lines, none shared, no public surface | over 15 files, 600 lines, a public surface, or 3 shared files |
 | **Complexity** | worst cyclomatic number, function length, parameters, nesting, a function with two jobs | 10, 60 lines, 5, 3, none | over 15, 100 lines, 7, or nesting over 5 |
 | **Damage** | clean revert? change to what a user sees, pays, or stores? data written, migrated, or deleted? secrets, auth, billing, deploy? fails loudly? confirmed breaks outside the diff? the safety fact, proven by a run? | docs, tests, or a refactor, and the safety fact proven by a run | data or trust touched, no clean revert, a silent failure, or a confirmed break outside the diff |
 | **Depth** | new modules with exports and lines, thin modules (3 or more exports under 30 lines), pass-throughs | no thin module, exports flat or falling | 2 thin modules, or 3 pass-throughs |
