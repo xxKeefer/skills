@@ -13,7 +13,7 @@ argument-hint: "<prompt from the broadsheet page>"
 
 Apply the choices that the user made on a `/broadsheet` page, from its vault maintenance prompt.
 The choices are the approval, so this skill asks no question, except before a delete. The page's
-skill suite prompt is not for this skill: it goes to `/engineering:spec`.
+skill suite prompt is not for this skill: it goes to `/dev:spec`.
 
 Write as a secretary: do what each row says, and report it. No coaching. Commit nothing in the
 vault.

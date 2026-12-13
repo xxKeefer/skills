@@ -1,12 +1,12 @@
 ---
 name: set-up-dev-workflow-skills
-description: Configure this repo for the engineering skills — set up its issue tracker and domain doc layout. Run once before first use of the other engineering skills.
+description: Configure this repo for the dev skills — set up its issue tracker and domain doc layout. Run once before first use of the dev skills.
 disable-model-invocation: true
 ---
 
 # Set Up Dev Workflow Skills
 
-Scaffold the per-repo configuration that the engineering skills assume:
+Scaffold the per-repo configuration that the dev skills assume:
 
 - **Issue tracker** — where issues live (GitHub by default; local markdown is also supported out of the box)
 - **Domain docs** — where `CONTEXT.md` and ADRs live, and the consumer rules for reading them
@@ -101,22 +101,11 @@ Then write the two docs files using the seed templates in this skill folder as a
 
 For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
 
-**Review lane addenda.** Write no addendum in this skill. Tell the user that a repo can add its own
-rules to one `/mob-review` lane in `docs/agents/personas/<lane>.md`, with `extends: <lane>` in the
-frontmatter:
-
-```markdown
----
-extends: ui
----
-
-1. Buttons use sentence case.
-```
-
-`/mob-review` adds the addendum to the brief of that lane, and launches no subagent for the
-addendum alone. The addendum's rules add to the lane's rules, and on a conflict the addendum wins.
-Put house style here, such as the case style and the words to use, not in the shipped persona.
+**Review notes.** Write no note in this skill. Tell the user that a repo can add its own review
+rules in `docs/agents/personas/<name>.md`. `/dev:review` reads each note, gives each rule to one
+axis, and lets a repo rule win over an axis default. Put house style here, such as the case style
+and the words to use.
 
 ### 5. Done
 
-Tell the user the setup is complete and which engineering skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later — re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
+Tell the user the setup is complete and which dev skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later — re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.

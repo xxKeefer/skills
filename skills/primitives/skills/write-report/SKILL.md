@@ -21,7 +21,7 @@ The caller gives these:
 - `key`: optional. Without it, Step 1 finds it.
 - `title`: the report title.
 - `skill`: the skill that the prompt runs, with its plugin prefix, such as
-  `/engineering:post-review-comments`. Without it, the report has no ticks and no prompt.
+  `/dev:review-pr`. Without it, the report has no ticks and no prompt.
 - `track`: optional. The ticks that only mark a row, such as `["pass"]`.
 - The run: its title, `head`, `meta`, `answer`, `visuals`, `columns`, and `rows`.
 
@@ -45,7 +45,7 @@ shape:
 ```json
 {
   "title": "Review of PR #456",
-  "skill": "/engineering:post-review-comments",
+  "skill": "/dev:review-pr",
   "run": {
     "title": "Panel run",
     "head": "4f2c9e1",
@@ -189,7 +189,7 @@ A box at the bottom of the page holds the prompt that the ticks build, with a co
 report saves no tick, because the prompt is the output. The prompt has this form:
 
 ```text
-/engineering:post-review-comments @/abs/path/to/review_pr-456.html r2.1 r2.3:fix+reply
+/dev:review-pr @/abs/path/to/review_pr-456.html r2.1 r2.3:fix+reply
 Notes:
 - r2.3: Keep the old name.
 ```

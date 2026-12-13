@@ -16,8 +16,7 @@ Claude Code skills for idiomatic, agnostic workflows. Organized into domains.
 | Domain | Purpose |
 |---|---|
 | [**primitives**](skills/primitives/README.md) | Foundational building blocks |
-| [**engineering**](skills/engineering/README.md) | Idea to PR -- nine lifecycle commands over the plan, build, test, review, and PR skills |
-| [**dev**](skills/dev/README.md) | Idea to PR -- ten commands and eleven skills, no other plugin needed |
+| [**dev**](skills/dev/README.md) | Idea to PR -- ten commands and fourteen skills, no other plugin needed |
 | [**journal**](skills/journal/README.md) | Life admin + personal growth |
 | [**meta**](skills/meta/README.md) | Skills about skills |
 | [**scribe**](skills/scribe/README.md) | Capture vault procedures + edit notes |
@@ -25,18 +24,14 @@ Claude Code skills for idiomatic, agnostic workflows. Organized into domains.
 | [**utility**](skills/utility/README.md) | Dev-environment setup |
 | [**deprecated**](skills/deprecated/README.md) | Holding pen for skills awaiting a keep/kill decision |
 
-## The engineering flow
+## The dev flow
 
 ```
-/spec → /plan → /build → /test → /review → /ship
+/dev:spec → /dev:plan → /dev:build → /dev:review → /dev:refine → /dev:ship
 ```
 
-Each command picks and runs the skills below it, and each description starts with ★. Three commands
-sit outside the line: `/constraints`, `/webperf`, and `/code-simplify`. `/build` runs every step
-of the plan, then loops a test step and a review step until the branch is ready for `/ship`.
-`/implement` runs one step. `/review` and `/plan` share a name with built-in commands.
-When the bare name opens the built-in, type `/engineering:review` or `/engineering:plan`. The
-[engineering README](skills/engineering/README.md) holds the full table of commands and skills.
+`/dev:run` runs this flow from `scope` to `ship` in one go. The [dev README](skills/dev/README.md)
+holds the full table of commands and skills.
 
 ## External dependencies
 
@@ -60,7 +55,7 @@ Add to `~/.claude/settings.json`:
   },
   "enabledPlugins": {
     "primitives@xxkeefer-skills": true,
-    "engineering@xxkeefer-skills": true,
+    "dev@xxkeefer-skills": true,
     "journal@xxkeefer-skills": true,
     "projects@xxkeefer-skills": true,
     "meta@xxkeefer-skills": true,
