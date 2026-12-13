@@ -2,6 +2,7 @@
 name: roleplay
 description: Play a narrative scene in character until `OK_STOP`, then debrief what the play surfaced.
 disable-model-invocation: true
+deprecated: 2026-12-14
 ---
 
 # Roleplay
