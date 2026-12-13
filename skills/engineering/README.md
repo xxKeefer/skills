@@ -52,7 +52,6 @@ yes, and it stops before each action on the pause list, such as a merge or a rea
 | `/domain-modeling` | Anytime | Build and sharpen the project's domain model (glossary, ADRs) |
 | `/pr-news` | Anytime | Table what happened over a time period on your open PRs and your review requests, one table per repo |
 | `/codebase-news` | Anytime | Table the notable changes in the current repo, or in some of its paths, over a time period, from the changelogs first, then the commit history |
-| `/why` | Anytime | Answer why a line, a block, or a file is the way it is, from its commits and PR threads. Cites the author of each source and lists what the record does not answer. Only reads |
 | `/codebase-design` | Anytime | Deep-module vocabulary the architecture skills compose |
 | `/stand-up` | Anytime | Show your day as one table per epic, from your tickets, PRs, review requests, and branches, then write a news bulletin about the day |
 | `/gazette` | Anytime | Print a one-page HTML newspaper for a time window from `/stand-up` and `/codebase-news` across your repos and each part of them, with each board, its sprint goal and sprint progress, a person filter, the CI weather, and an honour roll |
@@ -78,7 +77,6 @@ yes, and it stops before each action on the pause list, such as a merge or a rea
 | `/self-improve` | Maintenance | Mine a repo's fix commits, tracker bugs, review threads, failed CI runs, and the calibration backlog, put each proposal to you, apply the approved persona edits, and write a report and the repo's defect hotspots |
 | `/update-personas` | Maintenance | Refresh the best-practice references of `persona-structure` against installed and current versions, lint any persona's structure, and apply the approved calibration backlog |
 | `/retro` | Maintenance | Read a session, find what in the skills, hooks, rules, and steering slowed or misled the agent, then apply and commit the fixes the user picks |
-| `/tidy-up` | Maintenance | Delete the local working state of finished work in one repo, and fix the lines in open plans that finished work made stale |
 
 ### Personas
 

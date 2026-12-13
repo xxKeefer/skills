@@ -1,6 +1,6 @@
 # dev
 
-Ten commands and eleven skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own.
+Ten commands and fourteen skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own.
 
 | Command | Does |
 | --- | --- |
@@ -28,5 +28,8 @@ Ten commands and eleven skills. Type `/dev:<name>`. A command calls a skill, and
 | `scope` | Give a ticket or spec one verdict, SCOPED, SPLIT, or CLARIFY, and a points estimate. `spec` and `run` call it. |
 | `interrogate` | Send adversaries to break the change, and keep only the findings that a re-run proves. `run` calls it when Damage scores worst. |
 | `checkpoint` | Stop at a safe point, write the resume note into the plan, and make one wip commit. `run` calls it at each stop. |
+| `verify` | Find the verification drivers for a diff, run each against the live app, and return the evidence paths, or `no driver`. |
+| `why` | Answer why a line, a block, or a file is the way it is, from its commits and PR threads. Only reads. |
+| `tidy-up` | Delete the local state of finished work in one repo, and fix the plan lines that it made stale. Deletes after you pick rows. |
 
 Flow: `spec`, `plan`, `refine` on the plan, `build`, `review`, `refine` on the code, `ship`. `build` makes it work, `review` finds what is wrong, and `refine` makes it better. Run `refine` again when feedback arrives. `run` runs this flow from `scope` to `ship` in one go.
