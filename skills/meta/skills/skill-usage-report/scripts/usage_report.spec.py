@@ -373,6 +373,29 @@ class Cli(unittest.TestCase):
         questions = [v["question"] for v in self.data()["run"]["visuals"]]
         self.assertNotIn("Third party", questions)
 
+    def test_domains_keeps_only_the_named_domains(self):
+        self.fixture()
+        self.skill("dev", "fix", "2026-03-01")
+        r = self.run_tool("--json", "-", "--domains", "scribe,dev")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        run = json.loads(r.stdout)["run"]
+        questions = [v["question"] for v in run["visuals"]]
+        self.assertEqual([q for q in questions if q.startswith("Domain:")], ["Domain: dev", "Domain: scribe"])
+        self.assertIn("0 of 2 skills in the last 7 days", run["answer"])
+
+    def test_domains_drops_the_third_party_section(self):
+        self.third_party_fixture()
+        r = self.run_tool("--json", "-", "--domains", "engineering")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        questions = [v["question"] for v in json.loads(r.stdout)["run"]["visuals"]]
+        self.assertNotIn("Third party", questions)
+
+    def test_an_unknown_domain_is_an_error_that_names_it(self):
+        self.fixture()
+        r = self.run_tool("--json", "-", "--domains", "engineering,enginerring")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("enginerring", r.stderr)
+
     def test_html_with_the_third_party_section_passes_the_report_check(self):
         self.third_party_fixture()
         out = os.path.join(self.dir, "out", "usage.html")

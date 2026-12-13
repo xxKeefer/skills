@@ -25,6 +25,10 @@ in 7 days, 🟢 used in 7 days and `REGULAR_USE` calls or more in 30 (set at the
 and the pies need at least two months of history to compare. [`../retire-a-skill/scripts/usage.py`](../retire-a-skill/scripts/usage.py) prints the same counts as a TSV, one
 row for each skill.
 
+When the user names domains, add `--domains <a>,<b>` and put the domains in the file name, such as
+`.ai/usage_<branch>_dev-meta.html`. The report then shows only those domains and has no third party
+table. An unknown domain stops the run and names it.
+
 A `persona-` or `principle-` skill that another skill reads by path leaves no `Skill` call. The
 script counts each `Read` of its `SKILL.md` as a use, so these skills show in the report.
 
