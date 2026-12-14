@@ -2,6 +2,7 @@
 name: simulate
 description: Stand in for a technical system the user cannot run yet, then debrief where the render cheated.
 disable-model-invocation: true
+deprecated: 2026-12-14
 ---
 
 # Simulate

@@ -2,6 +2,7 @@
 name: sharpen
 description: Rewrite a prompt to go deeper, not wider, before you hand it to an agent.
 disable-model-invocation: true
+deprecated: 2026-12-14
 ---
 
 Rewrite the prompt in `$ARGUMENTS`, or the last prompt in the conversation, to go deeper on the
