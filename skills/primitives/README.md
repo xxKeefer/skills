@@ -7,7 +7,7 @@ Foundational skills that other domains compose. Always install this domain.
 | Skill | Purpose |
 |---|---|
 | `/grill` | Relentless questioning until shared understanding is reached |
-| `/write-to-file` | Write output files to `.ai/`, or the user's folder for the doctype, for later `@`-reference |
+| `/write-to-file` | Write output files to the place that the artifact strategy names (local, github, or project), for later `@`-reference |
 | `/write-report` | Write an HTML report that reads like a walkthrough: a timeline of sections on the left, before and after pictures, and controls that build a prompt to copy. A re-run adds a run to the same file |
 | `/look-up` | Fetch and ingest resources (files, web, tracker tickets, wiki pages) |
 | `/explain` | Layered what/how/why explanation of any target |

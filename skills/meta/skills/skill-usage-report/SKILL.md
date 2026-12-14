@@ -11,8 +11,10 @@ description: >
 Show which skills the user calls and which they do not. `$SKILL_DIR` is this skill's base directory.
 
 ```sh
-python3 $SKILL_DIR/scripts/usage_report.py --html .ai/usage_<branch>.html
+python3 $SKILL_DIR/scripts/usage_report.py --html <folder>/usage_<branch>.html
 ```
+
+`<folder>` is the place that the artifact strategy of `/write-to-file` names for a `report`.
 
 [`scripts/usage_report.py`](scripts/usage_report.py) reads each transcript under
 `~/.claude/projects`, subagents included. It writes each skill call to `~/.claude/skill-usage.jsonl`,
@@ -26,7 +28,7 @@ and the pies need at least two months of history to compare. [`../retire-a-skill
 row for each skill.
 
 When the user names domains, add `--domains <a>,<b>` and put the domains in the file name, such as
-`.ai/usage_<branch>_dev-meta.html`. The report then shows only those domains and has no third party
+`<folder>/usage_<branch>_dev-meta.html`. The report then shows only those domains and has no third party
 table. An unknown domain stops the run and names it.
 
 A `persona-` or `principle-` skill that another skill reads by path leaves no `Skill` call. The
