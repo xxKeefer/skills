@@ -1,21 +1,19 @@
-# Issue tracker: Local Markdown (`.ai/`)
+# Issue tracker: Local Markdown (`~/studio/.ai/`)
 
-Issues and specs for this repo live as markdown files in `.ai/` at the repo root — the
-same scratch root the xxkeefer `/write-to-file` primitive uses, so both skill ecosystems write
-to one place.
+Issues and specs for this repo live as markdown files in `~/studio/.ai/<project>/`, outside the
+repo. This is the `local` artifact strategy of `/write-to-file`, so both write to one place.
+`<project>` is the folder name of the main worktree, unless `CLAUDE.md` gives another name.
 
 ## Conventions
 
-- One feature per directory: `.ai/<feature-slug>/`
-- The spec/PRD is `.ai/<feature-slug>/PRD.md`
-- Implementation issues are `.ai/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`
+- One unit of work per folder: `~/studio/.ai/<project>/<KEY>_<slug>/`, or `<slug>/` with no key
+- The spec is `spec_<KEY>.md` in that folder
+- Implementation issues are `issues/<NN>-<slug>.md` in that folder, numbered from `01`
 - Comments and conversation history append under a `## Comments` heading at the bottom
-- Standalone artifacts that predate this convention (`.ai/plan_*.md`, `.ai/spike_*.md`,
-  `.ai/hunt_*.md`) stay flat — don't migrate them
 
 ## When a skill says "publish to the issue tracker"
 
-Create a new file under `.ai/<feature-slug>/`, creating the directory if needed.
+Create a new file in the unit folder. Make the folder only when no `<KEY>_*` match exists.
 
 ## When a skill says "fetch the relevant ticket"
 

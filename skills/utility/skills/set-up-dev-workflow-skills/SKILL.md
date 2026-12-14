@@ -1,6 +1,6 @@
 ---
 name: set-up-dev-workflow-skills
-description: Configure this repo for the dev skills — set up its issue tracker and domain doc layout. Run once before first use of the dev skills.
+description: Configure this repo for the dev skills — set up its issue tracker, domain doc layout, and artifact strategy. Run once before first use of the dev skills.
 disable-model-invocation: true
 ---
 
@@ -10,6 +10,7 @@ Scaffold the per-repo configuration that the dev skills assume:
 
 - **Issue tracker** — where issues live (GitHub by default; local markdown is also supported out of the box)
 - **Domain docs** — where `CONTEXT.md` and ADRs live, and the consumer rules for reading them
+- **Artifacts** — the artifact strategy: where specs, plans, and reports go
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -29,7 +30,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 
 ### 2. Present findings and ask
 
-Summarise what's present and what's missing. Then walk the user through the two decisions **one at a time** — present a section, get the user's answer, then move to the next. Don't dump both at once.
+Summarise what's present and what's missing. Then walk the user through the three decisions **one at a time** — present a section, get the user's answer, then move to the next. Don't dump them all at once.
 
 Assume the user does not know what these terms mean. Each section starts with a short explainer (what it is, why these skills need it, what changes if they pick differently). Then show the choices and the default.
 
@@ -53,6 +54,17 @@ Confirm the layout:
 
 - **Single-context** — one `CONTEXT.md` + `docs/adr/` at the repo root. Most repos are this.
 - **Multi-context** — `CONTEXT-MAP.md` at the root pointing to per-context `CONTEXT.md` files (typically a monorepo).
+
+**Section C — Artifacts.**
+
+> Explainer: Skills write specs, plans, findings, and reports. The artifact strategy says where each one goes. `/write-to-file` reads it. Once it is set, skills write only there. They never fall back to another place.
+
+Offer the four strategies. Propose `github` for a personal repo with a GitHub remote, else `local`:
+
+- **local** — files in `~/studio/.ai/<project>/`, outside the repo. Only this machine sees them.
+- **github** — the spec is the `## Spec` section of the GitHub issue, and the plan is its `## Plan` section. Other doctypes go local.
+- **vault** — files in the `artifacts/` folder of the project in the Obsidian vault. The vault syncs between machines. Ask for the project name if it differs from the folder name.
+- **project** — the user describes the place for each doctype, such as a vault folder or a tracker. Ask whether local files are allowed, for all doctypes or for some.
 
 ### 3. Confirm and edit
 
@@ -87,6 +99,10 @@ The block:
 ### Domain docs
 
 [one-line summary of layout — "single-context" or "multi-context"]. See `docs/agents/domain.md`.
+
+### Artifacts
+
+Strategy: [local | github | vault | project]. [For project: the place for each doctype, and which doctypes may go local.]
 ```
 
 Then write the two docs files using the seed templates in this skill folder as a starting point:
@@ -94,7 +110,7 @@ Then write the two docs files using the seed templates in this skill folder as a
 - [issue-tracker-github.md](./issue-tracker-github.md) — GitHub issue tracker
 - [issue-tracker-gitlab.md](./issue-tracker-gitlab.md) — GitLab issue tracker
 - [issue-tracker-local.md](./issue-tracker-local.md) — local-markdown issue tracker
-- [issue-tracker-ai-local.md](./issue-tracker-ai-local.md) — local-markdown in `.ai/`, aligned with `/write-to-file` (personal repos)
+- [issue-tracker-ai-local.md](./issue-tracker-ai-local.md) — local-markdown in `~/studio/.ai/<project>/`, the `local` strategy of `/write-to-file` (personal repos)
 - [issue-tracker-jira.md](./issue-tracker-jira.md) — Jira via the Atlassian MCP (work repos)
 - [issue-tracker-obsidian-kanban.md](./issue-tracker-obsidian-kanban.md) — Obsidian Kanban issue tracker (per-project board in the user's vault)
 - [domain.md](./domain.md) — domain doc consumer rules + layout

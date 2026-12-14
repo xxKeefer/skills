@@ -16,10 +16,7 @@ Define what to build before anyone plans it. Write the spec, then stop.
 5. **Size.** Run `scope` on the restatement. On SPLIT, propose its slices as separate tickets. On CLARIFY, ask its questions and restate. On a yes to a split, create them, link each to the parent as a sub-issue, and give each its own spec. Write the build order into the parent.
 6. **Write.** The spec has Intent, Decisions (each with its reason), lettered ACs, and Out of scope. Write each AC as `- [ ] **A.** <action> → <expected>`. Letters start at A with no gap.
 
-Where it goes: use the first home that the instructions name.
-1. The repo tracker: `CLAUDE.md` or `AGENTS.md` says each ticket holds a Spec section, such as a GitHub issue. Write it there.
-2. The work protocol: the user's instructions name a tracker such as Jira. Write it where the protocol says.
-3. Else local: write `~/studio/.ai/<project>/spec_<slug>.md`. `<project>` is the folder name of the main worktree.
+Where it goes: run `/write-to-file`, doctype `spec`. It writes the spec to the place that the artifact strategy names. If the strategy names no place, stop and ask.
 
 Read it back.
 

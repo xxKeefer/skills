@@ -1,12 +1,12 @@
 ---
 name: write-to-file
 description: >
-  Write a map, spec, plan, findings, report, or scratch file to `.ai/`, or to the folder that the
-  user's instructions name for its doctype. Use whenever a skill or workflow makes a document to
-  `@`-reference later.
+  Write a map, spec, plan, findings, report, or scratch file to the place that the artifact
+  strategy names for its doctype: local, github, vault, or project. Use whenever a skill or workflow makes
+  a document to `@`-reference later, or needs to find where one is.
 ---
 
-Write the given content to the output folder for its doctype.
+Write the given content to the place that the artifact strategy names for its doctype.
 
 ## Doctypes
 
@@ -32,19 +32,52 @@ A file with a template has the template's layout. After you write a `plan`, run
 ## Behaviour
 
 1. Check the doctype against the set above.
-2. Pick the folder. If the user's instructions (CLAUDE.md, AGENTS.md) name a folder for this
-   doctype, use it, with any layout they give, such as one subfolder per ticket or topic.
-   Otherwise use `.ai/` in the main worktree root, so all linked worktrees of a repo share one
-   folder. The main worktree root is the parent folder of
-   `git rev-parse --path-format=absolute --git-common-dir`. Outside a git repo, use `.ai/` in the
-   current working directory.
-3. Ensure the folder exists
-4. Write the file to `{folder}/{filename}`
-5. For a `plan`, a `spec`, or a `findings` file, run its check
-6. Report the written path so the user can load it with `@{path}`
+2. Find the artifact strategy, and the place that it names for this doctype. See
+   [Artifact strategy](#artifact-strategy).
+3. For a folder, make sure that it exists, and write the file to `{folder}/{filename}`. For an
+   issue or a tracker, write a temporary copy, and run step 4 on it before you publish it.
+4. For a `plan`, a `spec`, or a `findings` file, run its check
+5. Report the written path so the user can load it with `@{path}`. For an issue or a tracker, report
+   its URL.
 
-**Done when:** the file exists at the path you reported, and a `plan`, a `spec`, or a `findings` file passes its check. For a
-doctype outside the set, you wrote no file and named the set.
+**Done when:** the content is at the place that the strategy names, you reported its path or URL,
+and a `plan`, a `spec`, or a `findings` file passes its check. For a doctype outside the set, you
+wrote no file and named the set.
+
+## Artifact strategy
+
+The strategy names the place for each doctype. Use the first one that you find:
+
+1. The `### Artifacts` block under `## Agent skills` in the repo's `CLAUDE.md` or `AGENTS.md`.
+2. The user's instructions, such as an output folder that they name for this kind of repo.
+3. Else `local`.
+
+| Strategy | Place |
+|---|---|
+| `local` | `~/studio/.ai/<project>/<unit>/{filename}`. The path is the same on each machine. |
+| `github` | A `spec` is the `## Spec` section of the GitHub issue for the work. A `plan` is its `## Plan` section. Never change the `## Description` section, which a human writes. Each other doctype goes to the `local` place. |
+| `vault` | `<projects dir>/<project>/artifacts/<unit>/{filename}` in the Obsidian vault. Find `<projects dir>` with `/discover-vault-directory`, glob `*projects`. The vault syncs between machines. |
+| `project` | The place that the declaration names for each doctype, such as a vault folder, a tracker, or a folder. Follow it exactly. |
+
+- `<project>` is the name that the instructions give, else the folder name of the main worktree:
+  the parent of `git rev-parse --path-format=absolute --git-common-dir`. Outside a git repo, it is
+  the name of the current folder. A declaration can set another name.
+- `<unit>` is `<KEY>_<slug>` when the work has a tracker key, else `<slug>`. To find a unit folder,
+  match `<KEY>_*`. Make a new folder only when no match exists.
+- When the strategy is set, write only to the place that it names. If it names no place for the
+  doctype, or the write fails, stop and ask the user. Do not use `local` or `github` in its place.
+  Use `local` only when the declaration says that local files are allowed, for all doctypes or for
+  the doctypes that it lists.
+- Never write to a `.ai/` folder in a repo.
+
+A declaration:
+
+```markdown
+### Artifacts
+
+Strategy: project. Specs and plans go to the task note in the vault folder `<path>/tasks/`.
+Local files are allowed for reports and scratch.
+```
 
 ## Check a plan
 
