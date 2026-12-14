@@ -48,7 +48,7 @@ straight descriptive kebab-case verb, like every skill in this repo.
 | **Vertical slice** | A unit of work that cuts through all layers end-to-end and is demo-able or verifiable on its own. |
 | **Progressive disclosure** | Decomposing complex skills into composable primitives, so users engage at the level of abstraction they need. |
 | **Everything-agnostic** | The north star: skills encode how to think about problems, not how to use specific frameworks, languages, or tools. |
-| **Artifact strategy** | Where a skill puts a spec, a plan, a report, or another doctype: `local` (`~/studio/.ai/<project>/`), `github` (the issue), or `project` (the place that the project names). `/write-to-file` reads it from the repo's `### Artifacts` block. A set strategy never falls back to another one (ADR 0021). |
+| **Artifact strategy** | Where a skill puts a spec, a plan, a report, or another doctype: `local` (`~/studio/.ai/<project>/`), `github` (the issue), `vault` (the Obsidian vault), or `project` (the place that the project names). `/write-to-file` reads it from the repo's `### Artifacts` block. A set strategy never falls back to another one (ADR 0021). |
 | **Tool role** | A kind of tool that a skill needs, such as the tracker, the code host, or the browser. A skill names the role, and the repo's `## Agent skills` block or the machine's `## Tools on this machine` block names the product. |
 | **Durability** | Issue content must survive radical codebase changes -- no file paths, domain language, behavioural criteria. |
 

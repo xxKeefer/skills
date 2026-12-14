@@ -2,7 +2,7 @@
 name: write-to-file
 description: >
   Write a map, spec, plan, findings, report, or scratch file to the place that the artifact
-  strategy names for its doctype: local, github, or project. Use whenever a skill or workflow makes
+  strategy names for its doctype: local, github, vault, or project. Use whenever a skill or workflow makes
   a document to `@`-reference later, or needs to find where one is.
 ---
 
@@ -55,12 +55,13 @@ The strategy names the place for each doctype. Use the first one that you find:
 | Strategy | Place |
 |---|---|
 | `local` | `~/studio/.ai/<project>/<unit>/{filename}`. The path is the same on each machine. |
-| `github` | A `spec` is the body of the GitHub issue for the work. A `plan` is the `## Plan` section of that issue. Each other doctype goes to the `local` place. |
+| `github` | A `spec` is the `## Spec` section of the GitHub issue for the work. A `plan` is its `## Plan` section. Never change the `## Description` section, which a human writes. Each other doctype goes to the `local` place. |
+| `vault` | `<projects dir>/<project>/artifacts/<unit>/{filename}` in the Obsidian vault. Find `<projects dir>` with `/discover-vault-directory`, glob `*projects`. The vault syncs between machines. |
 | `project` | The place that the declaration names for each doctype, such as a vault folder, a tracker, or a folder. Follow it exactly. |
 
 - `<project>` is the name that the instructions give, else the folder name of the main worktree:
   the parent of `git rev-parse --path-format=absolute --git-common-dir`. Outside a git repo, it is
-  the name of the current folder.
+  the name of the current folder. A declaration can set another name.
 - `<unit>` is `<KEY>_<slug>` when the work has a tracker key, else `<slug>`. To find a unit folder,
   match `<KEY>_*`. Make a new folder only when no match exists.
 - When the strategy is set, write only to the place that it names. If it names no place for the

@@ -59,10 +59,11 @@ Confirm the layout:
 
 > Explainer: Skills write specs, plans, findings, and reports. The artifact strategy says where each one goes. `/write-to-file` reads it. Once it is set, skills write only there. They never fall back to another place.
 
-Offer the three strategies. Propose `github` for a personal repo with a GitHub remote, else `local`:
+Offer the four strategies. Propose `github` for a personal repo with a GitHub remote, else `local`:
 
 - **local** — files in `~/studio/.ai/<project>/`, outside the repo. Only this machine sees them.
-- **github** — the spec is the GitHub issue, and the plan is its `## Plan` section. Other doctypes go local.
+- **github** — the spec is the `## Spec` section of the GitHub issue, and the plan is its `## Plan` section. Other doctypes go local.
+- **vault** — files in the `artifacts/` folder of the project in the Obsidian vault. The vault syncs between machines. Ask for the project name if it differs from the folder name.
 - **project** — the user describes the place for each doctype, such as a vault folder or a tracker. Ask whether local files are allowed, for all doctypes or for some.
 
 ### 3. Confirm and edit
@@ -101,7 +102,7 @@ The block:
 
 ### Artifacts
 
-Strategy: [local | github | project]. [For project: the place for each doctype, and which doctypes may go local.]
+Strategy: [local | github | vault | project]. [For project: the place for each doctype, and which doctypes may go local.]
 ```
 
 Then write the two docs files using the seed templates in this skill folder as a starting point:

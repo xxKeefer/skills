@@ -70,5 +70,5 @@ Single-context: one `CONTEXT.md` at the repo root; ADRs go in `docs/adr/`. See
 
 ### Artifacts
 
-Strategy: local. Write every `/write-to-file` doctype to `~/studio/.ai/xxkeefer-skills/`. The repo
-has no `.ai/` folder. See [ADR 0021](docs/adr/0021-artifact-strategies.md).
+Strategy: vault. Project name: `agentic-skills`. Write every `/write-to-file` doctype to the
+`artifacts/` folder of that project in the vault. The repo has no `.ai/` folder. See [ADR 0021](docs/adr/0021-artifact-strategies.md).
