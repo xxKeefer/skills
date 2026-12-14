@@ -32,6 +32,7 @@ Run `/check-dependencies` to see which of these tools this machine lacks. It rea
 | `python3` | Hard | The skill scripts and their checks | A script step fails. An import scan found only the standard library and local modules |
 | `gh` | Hard | `/dev:create-pr`, `/dev:review-pr`, `/dev:resolve-feedback` | No PR is opened or read |
 | `gh stack` | Soft | `/dev:create-pr`, `/dev:tidy-up` | The skill treats the branch as a plain branch |
+| `jq` | Hard where used | `/setup-statusline`, `/install-agent-voice`, `/setup-tool-policy` | The step that reads or writes JSON fails |
 | `wt` (worktrunk) | Soft | `/install-agents-md` | The skill skips the worktree view |
 | `defuddle` | Soft | `/look-up`, through the Web reader role | `/look-up` uses the agent's own fetch tool |
 
