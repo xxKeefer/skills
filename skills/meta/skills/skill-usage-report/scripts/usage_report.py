@@ -216,8 +216,8 @@ def third_masthead(names, calls, today):
     )
 
 
-def build(root, events, today, plugins_file, user_dir):
-    domains_of = dict(usage.repo_skills(root))
+def build(root, events, today, plugins_file, user_dir, domains=None):
+    domains_of = {n: d for n, d in usage.repo_skills(root).items() if domains is None or d in domains}
     third, loose = installed_skills(plugins_file, user_dir, own_marketplace(root))
     third_names = loose + [f"{plugin}:{name}" for plugin, name in third]
     third_calls = collections.defaultdict(list)
@@ -311,7 +311,7 @@ def build(root, events, today, plugins_file, user_dir):
         if stale:
             visuals.append(fold("Stale Skills", columns, stale, {2}))
 
-    if third_names:
+    if third_names and domains is None:
         visuals.append({"question": "Third party", "html": third_masthead(third_names, third_calls, today)})
         ranked = sorted(
             third_names,
@@ -355,11 +355,19 @@ def main():
     parser.add_argument("--json", help="write the run JSON to this file, or - for stdout")
     parser.add_argument("--html", help="write the HTML report to this file")
     parser.add_argument("--writer", type=Path, default=DEFAULT_WRITER)
+    parser.add_argument("--domains", help="keep only these domains, as a comma list. Drops the third party section.")
     args = parser.parse_args()
     if not args.json and not args.html:
         parser.error("give --json or --html")
+    domains = None
+    if args.domains:
+        domains = set(args.domains.split(","))
+        unknown = domains - set(usage.repo_skills(args.root).values())
+        if unknown:
+            parser.error(f"unknown domain: {', '.join(sorted(unknown))}")
 
-    doc = build(args.root, usage.ingest(args.projects, args.store, args.today), args.today, args.plugins, args.user_skills)
+    events = usage.ingest(args.projects, args.store, args.today)
+    doc = build(args.root, events, args.today, args.plugins, args.user_skills, domains)
     text = json.dumps(doc, indent=1)
     if args.json == "-":
         print(text)
