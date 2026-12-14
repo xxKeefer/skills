@@ -41,7 +41,7 @@ class WriteReport(unittest.TestCase):
         self.path = os.path.join(self.dir, "review_x.html")
         self.payload = {
             "title": "Review of x",
-            "skill": "/engineering:post-review-comments",
+            "skill": "/dev:provide-feedback",
             "run": {
                 "title": "Panel run",
                 "head": "abc1234",
@@ -50,8 +50,8 @@ class WriteReport(unittest.TestCase):
                 "visuals": [{"question": "How many rows are open?", "bars": [["open", 2]]}],
                 "columns": [{"key": "issue", "label": "Issue"}],
                 "rows": [
-                    {"ticks": ["reply"], "cells": {"issue": "one"}},
-                    {"ticks": ["reply"], "cells": {"issue": "two"}},
+                    {"controls": [{"key": "reply", "label": "Your reply", "kind": "ticks", "options": ["reply"]}], "cells": {"issue": "one"}},
+                    {"controls": [{"key": "reply", "label": "Your reply", "kind": "ticks", "options": ["reply"]}], "cells": {"issue": "two"}},
                 ],
             },
         }
@@ -66,7 +66,7 @@ class WriteReport(unittest.TestCase):
         self.assertEqual([r["run"] for r in data["runs"]], [1])
         self.assertEqual(data["path"], os.path.abspath(self.path))
         self.assertEqual(data["title"], "Review of x")
-        self.assertEqual(data["skill"], "/engineering:post-review-comments")
+        self.assertEqual(data["skill"], "/dev:provide-feedback")
 
     def test_relative_report_path_is_stored_as_absolute(self):
         result = run("review_x.html", self.payload, cwd=self.dir)
@@ -80,10 +80,15 @@ class WriteReport(unittest.TestCase):
         with open(self.path, encoding="utf-8") as f:
             self.assertEqual(BLOCK.sub("", f.read()), template)
 
-    def test_track_is_copied_to_the_top_when_given(self):
-        self.payload["track"] = ["pass"]
+    def test_each_solution_of_a_row_gets_a_letter(self):
+        after = {"question": "After", "html": "<svg></svg>"}
+        self.payload["run"]["rows"][0]["solutions"] = [
+            {"title": "Split", "how": "Split it.", "after": after},
+            {"title": "Cut", "how": "Cut it.", "after": after},
+        ]
         run(self.path, self.payload)
-        self.assertEqual(runs_of(self.path)["track"], ["pass"])
+        letters = [s["id"] for s in runs_of(self.path)["runs"][0]["rows"][0]["solutions"]]
+        self.assertEqual(letters, ["A", "B"])
 
     def test_date_defaults_to_today(self):
         run(self.path, self.payload)

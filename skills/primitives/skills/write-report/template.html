@@ -6,95 +6,212 @@
     <title>Report</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Noto+Serif:ital,wght@0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       const palette = { danger: "#b91c1c", warning: "#b45309", info: "#1d4ed8", success: "#15803d" };
       tailwind.config = {
         theme: {
           extend: {
-            colors: { ink: "#121212", paper: "#ffffff", muted: "#727272", rule: "#dfdfdf", code: "#f3f3f3", accent: "#6d28d9", ...palette },
+            colors: { ink: "#17151c", paper: "#fdfcfa", muted: "#6b6775", rule: "#e4e1ea", code: "#f4f2f7", accent: "#6d28d9", ...palette },
             fontFamily: {
               sans: ['"Atkinson Hyperlegible Next"', "system-ui", "sans-serif"],
-              serif: ['"Noto Serif"', "Georgia", "serif"],
+              serif: ['"Newsreader"', "Georgia", "serif"],
               mono: ['"JetBrains Mono"', "Menlo", "monospace"],
             },
           },
         },
       };
     </script>
-    <script type="module">
-      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-      mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "loose" });
-      await mermaid.run({ querySelector: ".mermaid" });
-    </script>
     <style>
+      :root { --ink: #17151c; --muted: #6b6775; --rule: #e4e1ea; --paper: #fdfcfa; --panel: #f4f2f7; --accent: #6d28d9; }
+      html { scroll-behavior: smooth; }
+      body { background: var(--paper); color: var(--ink); font: 400 19px/1.65 "Newsreader", Georgia, serif; }
+      ::selection { background: var(--accent); color: #fff; }
+      .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); }
+      .rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 36px 18px 40px 28px; border-right: 1px solid var(--rule); font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; }
+      .rail .title { font: 600 1.1rem/1.3 "Newsreader", serif; margin: 0 0 4px; }
+      .rail .path { font: 400 0.62rem/1.4 "JetBrains Mono", monospace; color: var(--muted); word-break: break-all; margin-bottom: 22px; }
+      .rail .run-label { font: 700 0.62rem/1.4 "JetBrains Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 18px 0 10px; }
+      .stop { position: relative; padding: 0 0 13px 26px; }
+      .stop::before { content: ""; position: absolute; left: 6px; top: 14px; bottom: -2px; width: 2px; background: var(--rule); }
+      .stop:last-child::before { display: none; }
+      .stop > button { all: unset; cursor: pointer; display: flex; gap: 8px; align-items: baseline; font-weight: 700; font-size: 0.9rem; line-height: 1.3; }
+      .stop > button::before { content: ""; position: absolute; left: 0; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--paper); border: 2px solid var(--tone, var(--muted)); transition: transform 0.15s; }
+      .stop.active > button::before { background: var(--tone, var(--accent)); transform: scale(1.25); }
+      .stop.active > button { color: var(--accent); }
+      .stop .badge-s { font: 700 0.6rem/1 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tone, var(--muted)); }
+      .stop ul { margin: 6px 0 0; }
+      .stop li button { all: unset; cursor: pointer; display: block; font-size: 0.8rem; line-height: 1.35; color: var(--muted); padding: 3px 0 3px 10px; border-left: 2px solid transparent; }
+      .stop li button:hover, .stop > button:hover { color: var(--accent); }
+      .stop li.active button { color: var(--ink); border-left-color: var(--accent); }
+      .stop .picked { color: var(--accent); font-family: "JetBrains Mono", monospace; font-size: 0.68rem; margin-left: 4px; }
+      main { padding: 56px 64px 120px; max-width: 1120px; min-width: 0; }
+      .kicker { font: 700 0.72rem/1.4 "JetBrains Mono", monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+      .label { font: 700 0.66rem/1.4 "JetBrains Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+      .tag { display: inline-block; font: 700 0.66rem/1.6 "JetBrains Mono", monospace; color: #fff; background: var(--accent); padding: 0 6px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.08em; }
+      .hero { border-bottom: 1px solid var(--rule); padding-bottom: 40px; }
+      .hero.has-radar { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 40px; align-items: center; min-height: min(78vh, 680px); }
+      .hero h2 { font: 600 2.6rem/1.1 "Newsreader", serif; margin: 10px 0 14px; letter-spacing: -0.01em; }
+      .lede { font-size: 1.2rem; font-style: italic; color: #3a3644; max-width: 680px; }
+      .radar text { font: 700 11px "Atkinson Hyperlegible Next", sans-serif; fill: var(--ink); cursor: pointer; }
+      .radar text:hover { fill: var(--accent); }
+      .radar .ring { fill: none; stroke: var(--rule); }
+      .radar .ring-label { font: 400 9px "JetBrains Mono", monospace; fill: var(--muted); cursor: default; }
+      section.part { padding-top: 64px; }
+      section.part > header { display: flex; align-items: baseline; gap: 14px; border-bottom: 3px solid var(--tone, var(--ink)); padding-bottom: 8px; }
+      section.part h2 { font: 600 2rem/1.2 "Newsreader", serif; }
+      .badge { font: 700 0.7rem/1 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.1em; color: #fff; background: var(--tone, var(--ink)); padding: 4px 8px; border-radius: 3px; }
+      .summary { color: #3a3644; margin: 14px 0 0; max-width: 680px; }
+      article.card { margin-top: 44px; }
+      article.card h3 { font: 600 1.45rem/1.25 "Newsreader", serif; margin: 6px 0 12px; }
+      .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 24px; max-width: 900px; }
       .cell { white-space: pre-wrap; }
-      .kicker { font: 700 0.72rem/1.3 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.08em; }
-      .tag { display: inline-block; font: 700 0.68rem/1.6 "JetBrains Mono", monospace; color: #fff; background: #6d28d9; padding: 0 6px; text-transform: uppercase; letter-spacing: 0.08em; }
-      input[type="checkbox"] { accent-color: #6d28d9; width: 1rem; height: 1rem; }
-      ::selection { background: #6d28d9; color: #fff; }
-      summary::marker { color: #6d28d9; }
+      .vgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 28px 40px; margin-top: 28px; }
+      .vgrid > .wide { grid-column: 1 / -1; }
+      figure.v, details.v { margin: 0; background: var(--panel); border-radius: 6px; padding: 14px 16px 16px; overflow-x: auto; }
+      figure.after { background: #f1f8f3; }
+      .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 20px; }
+      .how { font-family: "Atkinson Hyperlegible Next", sans-serif; font-size: 0.9rem; margin-top: 10px; }
+      .rec { font: 700 0.6rem/1 "JetBrains Mono", monospace; text-transform: uppercase; color: #15803d; letter-spacing: 0.08em; }
+      pre.code { font: 400 0.8rem/1.55 "JetBrains Mono", monospace; white-space: pre; }
+      code { font: 400 0.82em "JetBrains Mono", monospace; background: var(--panel); padding: 1px 5px; border-radius: 3px; }
+      .control { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-family: "Atkinson Hyperlegible Next", sans-serif; font-size: 0.9rem; border-top: 1px dashed var(--rule); padding-top: 12px; }
+      .control label { cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+      .control input[type="radio"], .control input[type="checkbox"] { accent-color: var(--accent); width: 1rem; height: 1rem; }
+      .control input[type="text"] { flex: 1 1 260px; font: inherit; border: 1px solid var(--rule); border-radius: 4px; padding: 6px 10px; background: #fff; }
+      section.prompt { margin-top: 90px; border-top: 3px double var(--accent); padding-top: 24px; }
+      section.prompt h2 { font: 600 2rem/1.2 "Newsreader", serif; margin-bottom: 14px; }
+      #prompt { width: 100%; min-height: 170px; font: 400 0.82rem/1.5 "JetBrains Mono", monospace; padding: 14px; border: 1px solid var(--ink); background: var(--panel); border-radius: 4px; }
+      .copy { margin-top: 10px; font: 700 0.75rem/1 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.1em; color: #fff; background: var(--accent); padding: 11px 18px; border-radius: 4px; }
+      summary::marker { color: var(--accent); }
+      @media (max-width: 960px) {
+        .layout { grid-template-columns: 1fr; } .rail { display: none; }
+        main { padding: 32px 20px 80px; } .hero.has-radar { grid-template-columns: 1fr; }
+      }
     </style>
   </head>
-  <body class="bg-paper text-ink font-sans text-[17px] leading-relaxed">
-    <main class="mx-auto max-w-[1240px] px-6 pt-10 md:px-14">
-      <header id="report-head" class="mb-10 text-center"></header>
-      <details id="other-reports" hidden class="mb-10 text-sm">
-        <summary class="kicker cursor-pointer text-accent"></summary>
-        <ul class="mt-3 columns-1 gap-10 font-mono text-xs md:columns-3"></ul>
-      </details>
-      <div id="report-runs" class="space-y-24"></div>
-      <section id="prompt-box" hidden class="sticky bottom-0 mt-16 border-t-[3px] border-double border-accent bg-paper pb-5 pt-4">
-        <textarea id="prompt" readonly class="h-32 w-full border border-ink bg-code p-3 font-mono text-sm text-ink focus:border-accent focus:outline-none"></textarea>
-        <div class="mt-3 flex items-center gap-4">
-          <button id="copy" type="button" class="kicker bg-accent px-5 py-2 text-paper hover:bg-ink">Copy prompt</button>
-          <span id="copied" class="kicker text-accent"></span>
-        </div>
-      </section>
-    </main>
-
+  <body>
+    <div class="layout">
+      <nav class="rail" aria-label="Contents">
+        <p class="title" id="rail-title"></p>
+        <p class="path" id="rail-path"></p>
+        <div id="timeline"></div>
+        <details id="other-reports" hidden class="mt-8 text-sm">
+          <summary class="label cursor-pointer"></summary>
+          <ul class="mt-3 font-mono text-xs"></ul>
+        </details>
+      </nav>
+      <main id="page"></main>
+    </div>
+    <!-- The runs block is the only part that write_report.py changes. -->
     <script type="application/json" id="runs">
 {"title": "Report", "path": "", "skill": "", "runs": []}
-    </script>
-
+</script>
     <!-- reports.js lists the reports in this folder. Each write of a report writes it again. -->
     <script src="reports.js"></script>
+    <script id="logic">
+      window.Report = {
+        radius(level, levels, size) {
+          return (size * (levels.indexOf(level) + 1)) / (levels.length + 1);
+        },
+        point(i, n, r) {
+          const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+          return [r * Math.cos(a), r * Math.sin(a)];
+        },
+        sections(run) {
+          const order = (run.sections || []).map((s) => s.name);
+          for (const x of [...(run.visuals || []), ...(run.rows || [])]) if (x.section && !order.includes(x.section)) order.push(x.section);
+          const rows = run.rows || [];
+          if (rows.some((r) => !r.section)) order.push("Findings");
+          return order.map((name) => ({
+            name,
+            meta: (run.sections || []).find((s) => s.name === name) || { name },
+            visuals: (run.visuals || []).filter((v) => v.section === name),
+            rows: rows.filter((r) => (r.section || "Findings") === name),
+          }));
+        },
+        prompt(data, state) {
+          const blocks = new Map();
+          for (const run of data.runs) {
+            for (const row of run.rows || []) {
+              for (const c of row.controls || []) {
+                const skill = c.skill || data.skill;
+                if (!blocks.has(skill)) blocks.set(skill, []);
+                const s = (state[row.id] || {})[c.key];
+                const value = (s && s.value) || [];
+                if (!value.length || value[0] === "skip") continue;
+                const lines = blocks.get(skill);
+                if (c.kind === "choice") {
+                  const sol = (row.solutions || []).find((x) => x.id === value[0]);
+                  lines.push(`- ${row.id} ${c.key}: ${sol ? `${sol.id}. ${sol.title}. ${sol.how}` : value[0]}`);
+                } else {
+                  lines.push(`- ${row.id} ${c.key}: ${value.join("+")}`);
+                }
+                if (s.note && s.note.trim()) lines.push(`  Note: ${s.note.trim()}`);
+              }
+            }
+          }
+          const used = [...blocks].filter(([, lines]) => lines.length);
+          if (!used.length) return "Pick or tick a row to build the prompt.";
+          return used.map(([skill, lines]) => [`${skill} @${data.path}`, ...lines].join("\n")).join("\n\n");
+        },
+      };
+    </script>
     <script>
       // The page builds itself from the runs block. Change the data, not this script.
       const data = JSON.parse(document.getElementById("runs").textContent);
-      const tickCount = new Map();
+      const R = window.Report;
+      const state = {};
+      let hasControls = false;
 
       const linkPattern = /\[([^\]]+)\]\(((?:https?:\/\/|zed:\/\/file\/)[^)\s]+)\)/g;
-      const linked = (node, text) => {
-        let last = 0;
-        for (const found of text.matchAll(linkPattern)) {
-          node.append(text.slice(last, found.index));
-          const link = node.appendChild(document.createElement("a"));
-          link.className = "underline decoration-accent underline-offset-4 hover:text-accent";
-          link.href = found[2];
-          if (found[2].startsWith("http")) {
-            link.target = "_blank";
-            link.rel = "noopener";
+      const inline = (node, text) => {
+        String(text).split("`").forEach((part, i) => {
+          if (i % 2) return node.append(Object.assign(document.createElement("code"), { textContent: part }));
+          let last = 0;
+          for (const found of part.matchAll(linkPattern)) {
+            node.append(part.slice(last, found.index));
+            const link = node.appendChild(document.createElement("a"));
+            link.className = "underline decoration-accent underline-offset-4 hover:text-accent";
+            link.href = found[2];
+            if (found[2].startsWith("http")) Object.assign(link, { target: "_blank", rel: "noopener" });
+            link.textContent = found[1];
+            last = found.index + found[0].length;
           }
-          link.textContent = found[1];
-          last = found.index + found[0].length;
-        }
-        node.append(text.slice(last));
+          node.append(part.slice(last));
+        });
         return node;
       };
-
-      const plain = (text) => String(text ?? "").replace(linkPattern, "$1");
-
+      const plain = (text) => String(text ?? "").replace(linkPattern, "$1").replace(/`/g, "");
       const make = (tag, cls, text) => {
         const node = document.createElement(tag);
         if (cls) node.className = cls;
-        if (text !== undefined) linked(node, String(text));
+        if (text !== undefined && text !== null) inline(node, String(text));
         return node;
       };
+      const svg = (tag, attrs = {}) => {
+        const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        return n;
+      };
+      const slug = (text) => plain(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      const toneWords = {
+        danger: ["blocker", "critical", "change requested", "bug", "fail", "failed", "broken", "high", "valid", "not done", "review miss", "worse", "poor"],
+        warning: ["major", "medium", "partially valid", "warn", "warning", "risk", "skill gap", "mixed"],
+        info: ["nit", "minor", "low", "info", "future", "question", "suggestion", "unknown"],
+        success: ["pass", "passed", "ok", "done", "fixed", "applied", "resolved", "replied", "clear", "invalid", "better", "good"],
+      };
+      const tone = (text) => {
+        const word = plain(text).toLowerCase().split(",")[0].trim();
+        return Object.keys(toneWords).find((name) => toneWords[name].includes(word));
+      };
+      const toned = (node, name) => { if (name && palette[name]) node.style.setProperty("--tone", palette[name]); return node; };
 
       const table = (labels, bodyRows) => {
-        const t = make("table", "w-full border-collapse text-sm");
+        const t = make("table", "w-full border-collapse text-sm font-sans");
         const headRow = t.appendChild(make("thead")).appendChild(make("tr", "text-left"));
         for (const label of labels) headRow.append(make("th", "kicker border-b border-ink py-2 pr-3 text-muted", label));
         const body = t.appendChild(make("tbody"));
@@ -105,182 +222,278 @@
         return t;
       };
 
-      const toneWords = {
-        danger: ["blocker", "critical", "change requested", "bug", "fail", "failed", "broken", "high", "valid", "not done", "review miss", "worse"],
-        warning: ["major", "medium", "partially valid", "warn", "warning", "risk", "skill gap", "mixed"],
-        info: ["nit", "minor", "low", "info", "future", "question", "suggestion", "unknown"],
-        success: ["pass", "passed", "ok", "done", "fixed", "applied", "resolved", "replied", "clear", "invalid", "better"],
-      };
-      const tone = (text) => {
-        const word = plain(text).toLowerCase().split(",")[0].trim();
-        return Object.keys(toneWords).find((name) => toneWords[name].includes(word));
+      const radar = (r, sectionIds) => {
+        const size = 150, n = r.axes.length, levels = r.levels;
+        const root = svg("svg", { viewBox: "-210 -195 420 390", class: "radar", role: "img" });
+        const levelTone = (l) => { const i = levels.indexOf(l); return i === 0 ? "danger" : i === levels.length - 1 ? "success" : "warning"; };
+        for (const level of levels) {
+          const rad = R.radius(level, levels, size);
+          root.append(svg("polygon", { class: "ring", points: r.axes.map((_, i) => R.point(i, n, rad).join(",")).join(" ") }));
+          const [tx, ty] = R.point(0.5, n, rad);
+          const t = root.appendChild(svg("text", { class: "ring-label", x: tx + 3, y: ty }));
+          t.textContent = level;
+        }
+        const top = R.radius(levels[levels.length - 1], levels, size);
+        r.axes.forEach(([name], i) => {
+          const [x, y] = R.point(i, n, top);
+          root.append(svg("line", { x1: 0, y1: 0, x2: x, y2: y, stroke: "#d6d2de" }));
+          for (const level of levels) {
+            const [nx, ny] = R.point(i, n, R.radius(level, levels, size));
+            root.append(svg("circle", { cx: nx, cy: ny, r: 2.5, fill: "#c9c4d3" }));
+          }
+          const [lx, ly] = R.point(i, n, top + 30);
+          const t = root.appendChild(svg("text", { x: lx, y: ly + 4, "text-anchor": Math.abs(lx) < 5 ? "middle" : lx > 0 ? "start" : "end" }));
+          t.textContent = name;
+          if (sectionIds[name]) t.addEventListener("click", () => go(sectionIds[name]));
+        });
+        const pts = r.axes.map(([, level], i) => R.point(i, n, R.radius(level, levels, size)));
+        root.append(svg("polygon", { points: pts.map((p) => p.join(",")).join(" "), fill: "rgba(109,40,217,0.14)", stroke: "#6d28d9", "stroke-width": 2 }));
+        r.axes.forEach(([, level], i) => root.append(svg("circle", { cx: pts[i][0], cy: pts[i][1], r: 6, fill: palette[levelTone(level)], stroke: "#fff", "stroke-width": 2 })));
+        root.append(svg("circle", { cx: 0, cy: 0, r: 3, fill: "#6b6775" }));
+        return root;
       };
 
-      const visual = (v) => {
-        const wide = Boolean(v.mermaid || v.html);
-        const fig = make(v.fold ? "details" : "figure", `border-t-2 border-accent pt-3 ${wide ? "md:col-span-2" : ""}`);
-        fig.append(make(v.fold ? "summary" : "figcaption", `kicker mb-4 text-accent${v.fold ? " cursor-pointer" : ""}`, v.question));
-        if (v.mermaid) fig.appendChild(make("pre", "mermaid bg-paper")).textContent = v.mermaid;
+      const visual = (v, extra = "") => {
+        const wide = !extra && Boolean(v.mermaid || v.html || v.table);
+        const fig = make(v.fold ? "details" : "figure", `v ${extra} ${wide ? "wide" : ""}`);
+        fig.append(make(v.fold ? "summary" : "figcaption", `label mb-3 ${v.fold ? "cursor-pointer" : ""}`, v.question));
+        if (v.mermaid) fig.appendChild(make("div", "mermaid text-center")).textContent = v.mermaid;
+        if (v.code !== undefined) {
+          const pre = fig.appendChild(make("pre", "code"));
+          for (const line of v.code.split("\n")) {
+            const cls = line.startsWith("+") ? "block bg-green-100" : line.startsWith("-") ? "block bg-red-100" : "";
+            if (cls) pre.appendChild(document.createElement("span")).className = cls;
+            (cls ? pre.lastChild : pre).append(cls ? line : line + "\n");
+          }
+        }
         if (v.bars) {
           const max = Math.max(1, ...v.bars.map(([, count]) => count));
-          const list = fig.appendChild(make("div", "space-y-2"));
+          const list = fig.appendChild(make("div", "space-y-2 font-sans"));
           for (const [label, count] of v.bars) {
             const line = list.appendChild(make("div", "grid grid-cols-[10rem_1fr] items-center gap-3 text-sm"));
             line.append(make("span", "truncate", label));
-            const bar = line.appendChild(make("span", "block h-6 bg-ink px-2 font-mono text-xs font-bold leading-6 text-paper", String(count)));
+            const bar = line.appendChild(make("span", "block h-6 rounded-sm bg-ink px-2 font-mono text-xs font-bold leading-6 text-paper", String(count)));
             bar.style.width = `max(2rem, ${(count / max) * 100}%)`;
             if (tone(label)) bar.style.background = palette[tone(label)];
             else if (count === max) bar.classList.replace("bg-ink", "bg-accent");
           }
         }
         if (v.table) fig.append(table(v.table.columns, v.table.rows));
-        if (v.html) {
-          const box = fig.appendChild(make("div"));
-          box.innerHTML = v.html;
-        }
+        if (v.html) fig.appendChild(make("div")).innerHTML = v.html;
         return fig;
       };
 
-      // A tick named in data.track only marks the row. It adds nothing to the prompt.
-      const track = new Set(data.track || []);
-      const tickBar = (row) => {
-        const ticks = row.ticks || [];
-        tickCount.set(row.id, ticks.filter((kind) => !track.has(kind)).length);
-        const bar = make("div", "mt-auto flex flex-wrap items-center gap-4 border-t border-rule pt-3");
-        for (const kind of ticks) {
-          const label = bar.appendChild(make("label", "kicker flex cursor-pointer items-center gap-2"));
-          const box = make("input");
-          box.type = "checkbox";
-          box.dataset.id = row.id;
-          if (track.has(kind)) box.dataset.track = kind;
-          else box.dataset.tick = kind;
-          label.append(box, kind);
+      const controlLine = (row, c) => {
+        hasControls = true;
+        const line = make("div", "control");
+        line.append(make("span", "label", c.label));
+        const set = (patch) => {
+          state[row.id] = state[row.id] || {};
+          state[row.id][c.key] = { value: [], note: c.draft || "", ...state[row.id][c.key], ...patch };
+          refresh();
+        };
+        const option = (input, text) => {
+          const label = line.appendChild(make("label"));
+          label.append(input, text);
+        };
+        if (c.kind === "choice") {
+          for (const value of [...(c.options || (row.solutions || []).map((s) => s.id)), "skip"]) {
+            const input = Object.assign(document.createElement("input"), { type: "radio", name: `${row.id}:${c.key}`, value, checked: value === "skip" });
+            input.addEventListener("change", () => set({ value: [value] }));
+            option(input, value === "skip" ? "Skip" : value);
+          }
+        } else {
+          for (const value of c.options) {
+            const input = Object.assign(document.createElement("input"), { type: "checkbox", value });
+            input.addEventListener("change", () => set({ value: [...line.querySelectorAll("input[type=checkbox]:checked")].map((b) => b.value) }));
+            option(input, value);
+          }
         }
-        const note = bar.appendChild(make("input", "min-w-[8rem] flex-1 border-b border-rule bg-transparent px-1 py-1 text-sm placeholder:text-muted focus:border-accent focus:outline-none"));
-        note.type = "text";
-        note.placeholder = "Note";
-        note.dataset.note = row.id;
-        return bar;
+        const note = Object.assign(document.createElement("input"), { type: "text", placeholder: c.note || "Note", value: c.draft || "" });
+        note.addEventListener("input", () => set({ note: note.value }));
+        line.append(note);
+        return line;
       };
 
-      const card = (run, row, withTicks) => {
-        const art = make("article", "flex flex-col gap-3 border-t border-ink pt-4");
-        const [first, ...rest] = run.columns;
-        const short = (col) => !col.mono && !col.fold && plain(row.cells[col.key]).length < 40 && !(row.cells[col.key] ?? "").includes("\n");
-        const kickers = [first, ...rest.filter(short)].filter(Boolean).map((col) => row.cells[col.key]).filter(Boolean);
-        const top = art.appendChild(make("div", "flex items-baseline gap-3"));
+      const headline = (run, row) => {
+        if (row.title) return row.title;
+        const cells = row.cells || {};
+        const long = (run.columns || []).slice(1).find((c) => !c.mono && !c.fold && cells[c.key] && (plain(cells[c.key]).length >= 40 || cells[c.key].includes("\n")));
+        return long ? cells[long.key].split("\n\n")[0] : row.id;
+      };
+
+      const card = (run, row) => {
+        const art = make("article", "card");
+        art.id = `row-${row.id}`;
+        const cells = row.cells || {};
+        const [first, ...rest] = run.columns || [];
+        const short = (col) => !row.title && !col.mono && !col.fold && plain(cells[col.key]).length < 40 && !(cells[col.key] ?? "").includes("\n");
+        const kickers = [first, ...rest.filter(short), ...rest.filter((c) => c.mono)].filter(Boolean).map((col) => cells[col.key]).filter(Boolean);
+        const top = art.appendChild(make("div", "flex flex-wrap items-baseline gap-3"));
         const tag = top.appendChild(make("span", "tag", row.id));
-        top.append(make("span", "kicker text-accent", kickers.join(" · ")));
-        const rowTone = tone(row.cells[first.key]);
-        if (rowTone) {
-          tag.style.background = palette[rowTone];
-          art.style.borderTop = `3px solid ${palette[rowTone]}`;
-        }
-        const byline = rest.filter((col) => col.mono).map((col) => row.cells[col.key]).filter(Boolean);
-        if (byline.length) art.append(make("p", "font-mono text-xs text-muted break-all", byline.join(" · ")));
-        let headline = false;
-        for (const col of rest.filter((c) => !c.mono && !short(c))) {
-          const text = row.cells[col.key] ?? "";
+        const rowTone = first && tone(cells[first.key]);
+        if (rowTone) tag.style.background = palette[rowTone];
+        top.append(make("span", "kicker text-muted", kickers.join(" · ")));
+        const title = headline(run, row);
+        art.append(make("h3", "", title));
+        const fields = make("div", "fields");
+        for (const col of rest.filter((c) => !c.mono && !c.fold && !short(c))) {
+          let text = cells[col.key] ?? "";
+          if (!row.title && text.startsWith(title)) text = text.slice(title.length).trim();
           if (!text) continue;
-          if (col.fold) {
-            const fold = art.appendChild(make("details", "text-sm"));
-            fold.append(make("summary", "kicker cursor-pointer text-muted", col.label), make("div", "cell mt-2 border-l-2 border-accent pl-3", text));
-            continue;
-          }
-          if (!headline) {
-            headline = true;
-            const cut = text.indexOf("\n\n");
-            art.append(make("h3", "font-serif text-xl font-bold leading-snug", cut < 0 ? text : text.slice(0, cut)));
-            if (cut >= 0) art.append(make("p", "cell text-[15px] text-ink/80", text.slice(cut + 2)));
-            for (const v of row.visuals || []) art.append(visual(v));
-            continue;
-          }
-          const para = art.appendChild(make("div", "text-[15px]"));
-          para.append(make("p", "kicker mb-1 text-muted", col.label), make("p", "cell", text));
+          fields.appendChild(make("div")).append(make("p", "label", col.label), make("p", "cell", text));
         }
-        if (!headline) for (const v of row.visuals || []) art.append(visual(v));
-        if (withTicks && (row.ticks || []).length) art.append(tickBar(row));
+        if (fields.children.length) art.append(fields);
+        if ((row.visuals || []).length) {
+          const grid = art.appendChild(make("div", "vgrid"));
+          for (const v of row.visuals) grid.append(visual(v));
+        }
+        if (row.before) {
+          const one = row.solutions.length === 1;
+          const pair = art.appendChild(make("div", "pair"));
+          pair.append(visual({ ...row.before, question: row.before.question || "Before" }, "before"));
+          const afters = one ? pair : art.appendChild(make("div", "pair"));
+          row.solutions.forEach((s, i) => {
+            const fig = visual({ ...s.after, question: `After · ${s.id}. ${s.title}` }, "after");
+            if (i === 0) fig.querySelector("figcaption").append(" ", make("span", "rec", "Recommended"));
+            fig.append(make("p", "how", s.how));
+            afters.append(fig);
+          });
+        }
+        for (const col of rest.filter((c) => c.fold && cells[c.key])) {
+          const fold = art.appendChild(make("details", "mt-4 text-[16px]"));
+          fold.append(make("summary", "label cursor-pointer", col.label), make("div", "cell mt-2 border-l-2 border-accent pl-3", cells[col.key]));
+        }
+        if (data.skill) for (const c of row.controls || []) art.append(controlLine(row, c));
         return art;
       };
 
-      document.title = data.title;
-      const head = document.getElementById("report-head");
-      const ears = head.appendChild(make("div", "flex justify-between gap-6 font-mono text-[11px] uppercase tracking-widest text-muted"));
-      ears.append(make("span", "truncate text-left", data.path), make("span", "", data.skill || ""));
-      head.append(
-        make("h1", "my-6 font-serif text-5xl font-bold leading-tight md:text-6xl", data.title),
-        make("div", "kicker border-b-[3px] border-t border-double border-b-accent border-t-ink py-2", `${data.runs.length} ${data.runs.length === 1 ? "run" : "runs"} · latest ${data.runs[0]?.date || ""}`),
-      );
-
-      const here = decodeURIComponent(location.pathname.split("/").pop());
-      const others = (window.REPORTS || []).filter((name) => name !== here);
-      if (others.length) {
-        const fold = document.getElementById("other-reports");
-        fold.hidden = false;
-        fold.querySelector("summary").textContent = `Other reports in this folder (${others.length})`;
-        const list = fold.querySelector("ul");
-        for (const name of others) {
-          const link = list.appendChild(make("li", "mb-1")).appendChild(make("a", "underline decoration-rule underline-offset-4 hover:text-accent hover:decoration-accent", name));
-          link.href = encodeURIComponent(name);
+      const stop = (parent, id, name, badge, toneName, children = []) => {
+        const li = toned(parent.appendChild(make("li", "stop")), toneName);
+        li.dataset.target = id;
+        const btn = li.appendChild(make("button", "", name));
+        btn.type = "button";
+        if (badge) btn.append(make("span", "badge-s", badge));
+        btn.addEventListener("click", () => go(id));
+        if (!children.length) return;
+        const ul = li.appendChild(make("ul"));
+        for (const [cid, cname, pid] of children) {
+          const item = ul.appendChild(make("li"));
+          item.dataset.target = cid;
+          const b = item.appendChild(make("button", "", cname));
+          b.type = "button";
+          if (pid) b.appendChild(make("span", "picked")).dataset.picked = pid;
+          b.addEventListener("click", () => go(cid));
         }
-      }
-
-      const view = document.getElementById("report-runs");
-      for (const run of data.runs) {
-        const section = view.appendChild(make("section", ""));
-        section.append(make("p", "kicker border-t-2 border-accent pt-3 text-accent", `Run ${run.run} · ${run.head || "no commit"} · ${run.date}`));
-        section.append(make("h2", "mt-3 font-serif text-4xl font-bold leading-tight", run.title));
-        const meta = Object.entries(run.meta || {}).map(([label, value]) => `${label}: ${value}`).join(" · ");
-        if (meta) section.append(make("p", "mt-2 font-mono text-xs text-muted break-all", meta));
-        section.append(make("p", "my-8 border-l-[3px] border-accent pl-4 font-serif text-xl italic leading-normal", run.answer));
-        const visuals = run.visuals || [];
-        if (visuals.length) {
-          const grid = section.appendChild(make("div", "mb-12 grid grid-cols-1 gap-x-14 gap-y-10 md:grid-cols-2"));
-          for (const v of visuals) grid.append(visual(v));
-        }
-        const rows = run.rows || [];
-        if (rows.length) {
-          const withTicks = Boolean(data.skill) && rows.some((row) => (row.ticks || []).length);
-          const grid = section.appendChild(make("div", "grid grid-cols-1 gap-y-14"));
-          for (const row of rows) grid.append(card(run, row, withTicks));
-        }
-      }
-
-      const promptBox = document.getElementById("prompt");
-      const buildPrompt = () => {
-        const picked = new Map();
-        for (const box of document.querySelectorAll("input[data-tick]:checked")) {
-          picked.set(box.dataset.id, [...(picked.get(box.dataset.id) || []), box.dataset.tick]);
-        }
-        if (!picked.size) {
-          promptBox.value = "Tick a row to build the prompt.";
-          return;
-        }
-        const ids = [...picked].map(([id, kinds]) => (tickCount.get(id) > 1 ? `${id}:${kinds.join("+")}` : id));
-        const notes = [...picked.keys()]
-          .map((id) => [id, document.querySelector(`input[data-note="${id}"]`).value.trim()])
-          .filter(([, note]) => note);
-        const lines = [`${data.skill} @${data.path} ${ids.join(" ")}`];
-        if (notes.length) lines.push("Notes:", ...notes.map(([id, note]) => `- ${id}: ${note}`));
-        promptBox.value = lines.join("\n");
       };
 
-      if (data.skill && tickCount.size) {
-        document.getElementById("prompt-box").hidden = false;
-        document.addEventListener("change", buildPrompt);
-        document.addEventListener("input", buildPrompt);
-        document.getElementById("copy").onclick = async () => {
-          try {
-            await navigator.clipboard.writeText(promptBox.value);
-          } catch {
-            promptBox.select();
-            document.execCommand("copy");
+      function build() {
+        document.title = data.title;
+        document.getElementById("rail-title").textContent = data.title;
+        document.getElementById("rail-path").textContent = data.path;
+        const page = document.getElementById("page");
+        const timeline = document.getElementById("timeline");
+        for (const run of data.runs) {
+          const base = `run-${run.run}`;
+          if (data.runs.length > 1) timeline.append(make("p", "run-label", `Run ${run.run} · ${run.date || ""}`));
+          const ol = timeline.appendChild(make("ol"));
+          const parts = R.sections(run);
+          const sectionIds = Object.fromEntries(parts.map((p) => [p.name, `${base}-${slug(p.name)}`]));
+          const overview = (run.visuals || []).filter((v) => !v.section);
+          const radarVisual = overview.find((v) => v.radar);
+          const hero = page.appendChild(make("section", `hero ${radarVisual ? "has-radar" : ""}`));
+          hero.id = base;
+          const text = hero.appendChild(make("div"));
+          text.append(make("p", "kicker text-accent", [`Run ${run.run}`, run.head || "no commit", run.date].filter(Boolean).join(" · ")));
+          text.append(make("h2", "", run.title));
+          const meta = Object.entries(run.meta || {}).map(([label, value]) => `${label}: ${value}`).join(" · ");
+          if (meta) text.append(make("p", "font-mono text-xs text-muted break-all", meta));
+          text.append(make("p", "lede mt-5", run.answer));
+          if (radarVisual) hero.append(radar(radarVisual.radar, sectionIds));
+          const rest = overview.filter((v) => v !== radarVisual);
+          if (rest.length) {
+            const grid = (radarVisual ? page : hero).appendChild(make("div", "vgrid"));
+            for (const v of rest) grid.append(visual(v));
           }
-          const copied = document.getElementById("copied");
-          copied.textContent = "Copied.";
-          setTimeout(() => (copied.textContent = ""), 2000);
-        };
-        buildPrompt();
+          stop(ol, base, "Overview", "", "");
+          for (const part of parts) {
+            const toneName = part.meta.tone || tone(part.meta.badge);
+            const sec = page.appendChild(toned(make("section", "part"), toneName));
+            sec.id = sectionIds[part.name];
+            const header = sec.appendChild(make("header"));
+            header.append(make("h2", "", part.name));
+            if (part.meta.badge) header.append(make("span", "badge", part.meta.badge));
+            if (part.meta.summary) sec.append(make("p", "summary", part.meta.summary));
+            if (part.visuals.length) {
+              const grid = sec.appendChild(make("div", "vgrid"));
+              for (const v of part.visuals) grid.append(visual(v));
+            }
+            if (!part.rows.length && !part.visuals.length) sec.append(make("p", "mt-3 font-sans text-sm text-success", "Nothing to act on here."));
+            for (const row of part.rows) sec.append(card(run, row));
+            const children = part.rows.map((row) => [`row-${row.id}`, plain(headline(run, row)).slice(0, 70), (row.controls || []).length ? row.id : ""]);
+            stop(ol, sec.id, part.name, part.meta.badge, toneName, children);
+          }
+        }
+        if (data.skill && hasControls) {
+          const box = Object.assign(document.createElement("textarea"), { id: "prompt", readOnly: true });
+          const copy = Object.assign(make("button", "copy", "Copy prompt"), { type: "button" });
+          copy.addEventListener("click", async () => {
+            try { await navigator.clipboard.writeText(box.value); } catch { box.select(); document.execCommand("copy"); }
+            copy.textContent = "Copied";
+            setTimeout(() => (copy.textContent = "Copy prompt"), 1500);
+          });
+          const sec = page.appendChild(make("section", "prompt"));
+          sec.id = "prompt-section";
+          sec.append(make("h2", "", "Your prompt"), box, copy);
+          stop(timeline.appendChild(make("ol", "mt-4")), "prompt-section", "Your prompt", "", "");
+        }
+        const here = decodeURIComponent(location.pathname.split("/").pop());
+        const others = (window.REPORTS || []).filter((name) => name !== here);
+        if (others.length) {
+          const fold = document.getElementById("other-reports");
+          fold.hidden = false;
+          fold.querySelector("summary").textContent = `Other reports (${others.length})`;
+          for (const name of others) {
+            const link = fold.querySelector("ul").appendChild(make("li", "mb-1")).appendChild(make("a", "underline decoration-rule underline-offset-4 hover:text-accent", name));
+            link.href = encodeURIComponent(name);
+          }
+        }
+      }
+
+      function refresh() {
+        const box = document.getElementById("prompt");
+        if (box) box.value = R.prompt(data, state);
+        for (const tag of document.querySelectorAll("[data-picked]")) {
+          const picked = Object.values(state[tag.dataset.picked] || {}).flatMap((s) => s.value || []).filter((v) => v !== "skip");
+          tag.textContent = picked.length ? `→ ${picked.join("+")}` : "";
+        }
+      }
+
+      function watch() {
+        const items = [...document.querySelectorAll("#timeline [data-target]")];
+        const order = items.map((i) => i.dataset.target);
+        const seen = new Set();
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id);
+          const current = [...seen].sort((a, b) => order.indexOf(b) - order.indexOf(a))[0];
+          for (const item of items) item.classList.toggle("active", item.dataset.target === current);
+          items.find((i) => i.dataset.target === current)?.parentElement?.closest(".stop")?.classList.add("active");
+        }, { rootMargin: "-35% 0px -60% 0px" });
+        for (const id of order) {
+          const node = document.getElementById(id);
+          if (node) io.observe(node);
+        }
+      }
+
+      build();
+      refresh();
+      watch();
+      if (document.querySelector(".mermaid")) {
+        import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs").then(async ({ default: mermaid }) => {
+          mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "loose" });
+          let n = 0;
+          for (const box of document.querySelectorAll(".mermaid")) box.innerHTML = (await mermaid.render(`diagram-${n++}`, box.textContent)).svg;
+        });
       }
     </script>
   </body>

@@ -14,7 +14,7 @@
     },
     {
       "name": "dev",
-      "description": "Ten commands from idea to PR and fourteen skills they call: create-pr, qa-screenshots, review-pr, resolve-feedback, fix, diagnose, loop-until, refine-ticket, scope, interrogate, checkpoint, verify, why, tidy-up.",
+      "description": "Ten commands from idea to PR and fifteen skills they call: create-pr, qa-screenshots, review-pr, resolve-feedback, provide-feedback, fix, diagnose, loop-until, refine-ticket, scope, interrogate, checkpoint, verify, why, tidy-up. Requires primitives.",
       "category": "development",
       "source": "./skills/dev"
     },

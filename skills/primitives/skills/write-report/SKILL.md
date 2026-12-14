@@ -1,8 +1,9 @@
 ---
 name: write-report
 description: >
-  Write an HTML report: the answer first, then visuals, then rows whose ticks build a prompt. A
-  re-run adds a run to the same file. Use when a skill or the user needs an HTML report.
+  Write an HTML report that reads like a walkthrough: a timeline on the left, the answer first,
+  then one section for each topic, with rows whose controls build a prompt. A re-run adds a run to
+  the same file. Use when a skill or the user needs an HTML report.
 ---
 
 # Write Report
@@ -21,9 +22,8 @@ The caller gives these:
 - `key`: optional. Without it, Step 1 finds it.
 - `title`: the report title.
 - `skill`: the skill that the prompt runs, with its plugin prefix, such as
-  `/dev:review-pr`. Without it, the report has no ticks and no prompt.
-- `track`: optional. The ticks that only mark a row, such as `["pass"]`.
-- The run: its title, `head`, `meta`, `answer`, `visuals`, `columns`, and `rows`.
+  `/dev:resolve-feedback`. Without it, the report has no controls and no prompt.
+- The run: its title, `head`, `meta`, `answer`, `sections`, `visuals`, `columns`, and `rows`.
 
 ## Step 1: Find the path
 
@@ -45,12 +45,13 @@ shape:
 ```json
 {
   "title": "Review of PR #456",
-  "skill": "/dev:review-pr",
+  "skill": "/dev:provide-feedback",
   "run": {
     "title": "Panel run",
     "head": "4f2c9e1",
     "meta": { "PR": "#456", "Base": "main" },
     "answer": "Two issues block the merge. Tick the replies to post, then copy the prompt.",
+    "sections": [{ "name": "Correctness", "badge": "poor", "tone": "danger", "summary": "One silent failure." }],
     "visuals": [
       {
         "question": "How many findings does each tier hold?",
@@ -74,8 +75,17 @@ shape:
     ],
     "rows": [
       {
-        "ticks": ["reply"],
+        "section": "Correctness",
+        "title": "A failed fetch shows a stale total",
         "cells": { "tier": "Blocker", "where": "src/cart.ts:42", "issue": "...", "draft": "..." },
+        "before": { "question": "Before", "code": "  total = clientSum(cart)" },
+        "solutions": [
+          { "title": "Fail loudly", "how": "Show an error.", "after": { "question": "After", "code": "- total = clientSum(cart)\n+ showError()" } }
+        ],
+        "controls": [
+          { "key": "pick", "label": "Your pick", "kind": "choice", "note": "Note for this pick" },
+          { "key": "reply", "label": "Your reply", "kind": "ticks", "options": ["reply", "resolve"], "note": "Reply", "draft": "Fixed in 4f2c9e1." }
+        ],
         "visuals": [
           {
             "question": "How does the total go wrong?",
@@ -106,8 +116,13 @@ Follow these rules:
   - `mermaid` for graphs and flows.
   - `bars` for counts, as `[label, count]` pairs.
   - `table` for a small table of plain text.
+  - `code` for a short excerpt. A line that starts with `+` or `-` shows as a diff line.
+  - `radar` for scores on a few axes, as `{"levels": ["poor", "ok", "good"], "axes": [["Radius", "ok"]]}`.
+    The levels go low to high: the lowest is one notch from the centre, and the highest is outside.
+    A radar visual with no `section` goes in the hero beside the answer, and a click on an axis
+    name opens the section of the same name.
   - `html` for inline SVG or hand-made CSS, when no other type fits. Tailwind classes work. The
-    page is a white newspaper sheet: use `text-ink` for text, `bg-code` for a panel, `border-rule`
+    page is an off-white sheet: use `text-ink` for text, `bg-code` for a panel, `border-rule`
     for a hairline, and `accent` for the purple accent. Use `danger` (red), `warning` (yellow),
     `info` (blue), and `success` (green) only for the meanings in **Tones**.
 - **Row visuals.** A row can have its own `visuals` list, with the same types and rules. The card
@@ -115,6 +130,13 @@ Follow these rules:
   item helps the user decide, such as how a defect happens or what a fix changes. Put the visuals
   for the whole run, such as counts by tier, in the run `visuals`. Do not put a row visual in the
   run `visuals`.
+- **Sections.** A section is one topic, such as a review axis, a domain, or a tier. The timeline on
+  the left lists each section with its rows, scrolls to one on a click, and marks the one in view.
+  Give `sections` in the run, in reading order, each with a `name`, and optional `badge`, `tone`
+  (`danger`, `warning`, `info`, `success`), and one-sentence `summary`. Set `section` on each row
+  and on each visual that belongs to one. A visual with no `section` goes in the overview at the
+  top. When the caller gives no sections, choose them yourself from the content, with no question.
+  A row with no `section` goes in a last section named Findings.
 - **Fold.** Set `fold` on a visual that the user checks only sometimes, such as a long table.
   The page then shows only its question, and a click opens it. Do not fold a `mermaid` visual,
   because Mermaid can draw a closed graph at the wrong size.
@@ -141,15 +163,19 @@ Follow these rules:
   action": `pass`, `passed`, `ok`, `done`, `fixed`, `applied`, `resolved`, `replied`, `clear`,
   `invalid`, and `better`. Any other word, such as `no change`, gets no tone. So put the tier or
   the status in the first column.
-- **Cards.** The page shows each row as a card, one card to a line. The first column and each
-  short one-line cell form the kicker. The `mono` cells form a byline. The first long cell is the
-  headline up to its first blank line, and the body after it. So put the summary first in that
-  cell, then a blank line, then the detail. The row visuals come after the detail. The other long
-  cells come next, in column order, and the ticks come last.
-- **Ticks.** `ticks` lists the actions that the user can tick for the row, such as `["reply"]`
-  or `["fix", "reply", "resolve"]`. A row with no ticks gets no checkbox and no note field.
-- **Track.** The top-level `track` lists the ticks that only mark a row for the user, such as
-  `["pass"]`. A tick in `track` shows a checkbox, but it adds nothing to the prompt.
+- **Cards.** The page shows each row as a card in its section. The first column, each short
+  one-line cell, and the `mono` cells form the kicker. `title` is the headline. With no `title`,
+  the first long cell is the headline up to its first blank line. Each other long cell shows with
+  its label, side by side. The row visuals, the before and after, the folded cells, and the
+  controls come next, in that order.
+- **Before and after.** A row can have a `before` visual and a `solutions` list. Each solution has
+  a `title`, a one-sentence `how`, and an `after` visual of the same view as `before`. The first
+  solution is marked Recommended. The script gives each solution a letter, `A` first.
+- **Controls.** `controls` lists the lines that the user acts on, one under the other. Each has a
+  `key`, a `label`, and a `kind`. A `choice` shows one radio for each of its `options`, or for each
+  solution when it has none, and Skip. A `ticks` control shows one checkbox for each of its
+  `options`, such as `["reply", "resolve"]`. Each line has its own note field. Set `note` for its
+  placeholder, and `draft` to fill it with a draft, such as a reply that the user can edit. Set `skill` on a control to send its lines to another skill than the top `skill`.
 
 **Done when:** the temp file holds the top fields and the new run.
 
@@ -184,19 +210,22 @@ write `reports.js`. Then run `check_report.py` on the file.
 
 ## The prompt
 
-The page shows the answer first, then the visuals, then the rows, for each run, newest run first.
-A box at the bottom of the page holds the prompt that the ticks build, with a copy button. The
-report saves no tick, because the prompt is the output. The prompt has this form:
+For each run, newest first, the page shows a hero with the answer and the overview visuals, then each section with its visuals and rows.
+A section at the bottom of the page holds the prompt that the controls build, with a copy button.
+The report saves no pick, because the prompt is the output. The prompt has this form:
 
 ```text
-/dev:review-pr @/abs/path/to/review_pr-456.html r2.1 r2.3:fix+reply
-Notes:
-- r2.3: Keep the old name.
+/dev:resolve-feedback @/abs/path/to/walkthrough_pr-456.html
+- r2.1 pick: A. Fail loudly. Show an error.
+  Note: Keep the old name.
+- r2.1 reply: reply+resolve
+  Note: Fixed in 4f2c9e1.
 ```
 
-- An ID stands alone when its row has one tick that is not in `track`. Else a colon follows the ID, then the ticked
-  actions joined with `+`.
-- The Notes list holds each ticked row that has a note.
+- Each control with a value gives one line: the row ID, the control `key`, and the value. A pick
+  of a solution names its letter, title, and `how`. Ticks join with `+`. Skip gives no line.
+- The note of that control goes on the next line, when it has text.
+- A control with its own `skill` puts its lines in a block for that skill. The blocks follow the order of the controls, with a blank line between them.
 
-The skill that the prompt runs reads each ticked row, and the run that holds it, from the JSON
+The skill that the prompt runs reads each named row, and the run that holds it, from the JSON
 block.

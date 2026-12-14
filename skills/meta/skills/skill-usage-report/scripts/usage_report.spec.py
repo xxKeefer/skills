@@ -229,10 +229,14 @@ class Cli(unittest.TestCase):
         self.assertIn("persona-a11y", text)
         self.assertIn("3 of 5 skills in the last 7 days", self.data()["run"]["answer"])
 
-    def test_each_domain_gets_a_masthead_largest_domain_first(self):
+    def test_each_domain_gets_a_section_largest_domain_first(self):
         self.fixture()
-        questions = [v["question"] for v in self.data()["run"]["visuals"]]
-        self.assertEqual([q for q in questions if q.startswith("Domain:")], ["Domain: engineering", "Domain: scribe"])
+        run = self.data()["run"]
+        self.assertEqual([s["name"] for s in run["sections"]], ["engineering", "scribe"])
+        self.assertIn("You called 2 of 4 engineering skills in the last 7 days", run["sections"][0]["summary"])
+        used = next(v for v in run["visuals"] if v["question"] == "Used Skills")
+        self.assertEqual(used["section"], "engineering")
+        self.assertFalse(any(v["question"].startswith("Domain:") for v in run["visuals"]))
 
     def test_called_skills_go_to_used_and_the_rest_to_stale(self):
         self.fixture()
@@ -287,13 +291,12 @@ class Cli(unittest.TestCase):
         r = self.run_tool()
         self.assertEqual(r.returncode, 2)
 
-    def test_third_party_section_follows_the_last_domain_with_its_masthead(self):
+    def test_third_party_section_follows_the_last_domain(self):
         self.third_party_fixture()
-        visuals = self.data()["run"]["visuals"]
-        questions = [v["question"] for v in visuals]
-        self.assertEqual(questions[-2:], ["Third party", "Which third party skills did you use?"])
-        self.assertIn("Third Party Skills", visuals[-2]["html"])
-        self.assertLess(questions.index("Domain: scribe"), questions.index("Third party"))
+        run = self.data()["run"]
+        self.assertEqual([s["name"] for s in run["sections"]][-2:], ["scribe", "Third party"])
+        self.assertIn("Skills: ", run["sections"][-1]["summary"])
+        self.assertEqual(run["visuals"][-1]["section"], "Third party")
 
     def test_third_party_table_lists_installed_skills_with_7_and_30_day_counts(self):
         self.third_party_fixture()
@@ -370,8 +373,7 @@ class Cli(unittest.TestCase):
 
     def test_no_third_party_skills_gives_no_third_party_section(self):
         self.fixture()
-        questions = [v["question"] for v in self.data()["run"]["visuals"]]
-        self.assertNotIn("Third party", questions)
+        self.assertNotIn("Third party", [s["name"] for s in self.data()["run"]["sections"]])
 
     def test_domains_keeps_only_the_named_domains(self):
         self.fixture()
@@ -379,16 +381,14 @@ class Cli(unittest.TestCase):
         r = self.run_tool("--json", "-", "--domains", "scribe,dev")
         self.assertEqual(r.returncode, 0, r.stderr)
         run = json.loads(r.stdout)["run"]
-        questions = [v["question"] for v in run["visuals"]]
-        self.assertEqual([q for q in questions if q.startswith("Domain:")], ["Domain: dev", "Domain: scribe"])
+        self.assertEqual([s["name"] for s in run["sections"]], ["dev", "scribe"])
         self.assertIn("0 of 2 skills in the last 7 days", run["answer"])
 
     def test_domains_drops_the_third_party_section(self):
         self.third_party_fixture()
         r = self.run_tool("--json", "-", "--domains", "engineering")
         self.assertEqual(r.returncode, 0, r.stderr)
-        questions = [v["question"] for v in json.loads(r.stdout)["run"]["visuals"]]
-        self.assertNotIn("Third party", questions)
+        self.assertNotIn("Third party", [s["name"] for s in json.loads(r.stdout)["run"]["sections"]])
 
     def test_an_unknown_domain_is_an_error_that_names_it(self):
         self.fixture()

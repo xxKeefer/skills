@@ -139,18 +139,13 @@ def count_in(dates, start, end):
     return sum(1 for d in dates if start <= d <= end)
 
 
-def masthead(domain, names, calls, today):
+def domain_summary(domain, names, calls, today):
     last7 = sum(1 for n in names if count_in(calls[n], *period(today, 7, 0)))
     last30 = sum(1 for n in names if count_in(calls[n], *period(today, 30, 0)))
     never = sum(1 for n in names if not calls[n])
-    title = domain[:1].upper() + domain[1:]
-    meta = f"Skills: {len(names)} · Called in 7 days: {last7} · Called in 30 days: {last30} · Never called: {never}"
-    answer = f"You called {last7} of {len(names)} {domain} skills in the last 7 days, and {last30} in the last 30."
     return (
-        f'<h2 class="font-serif text-4xl font-bold leading-tight">{htmllib.escape(title)}</h2>'
-        f'<p class="mt-2 font-mono text-xs text-muted">{htmllib.escape(meta)}</p>'
-        f'<p class="my-8 border-l-[3px] border-accent pl-4 font-serif text-xl italic leading-normal">'
-        f"{htmllib.escape(answer)}</p>"
+        f"You called {last7} of {len(names)} {domain} skills in the last 7 days, and {last30} in the last 30. "
+        f"{never} never called."
     )
 
 
@@ -204,16 +199,11 @@ def use_dot(last7, last30):
     return "🟢" if last30 >= REGULAR_USE else "🔵"
 
 
-def third_masthead(names, calls, today):
+def third_summary(names, calls, today):
     last7 = sum(1 for n in names if count_in(calls[n], *period(today, 7, 0)))
     last30 = sum(1 for n in names if count_in(calls[n], *period(today, 30, 0)))
     never = sum(1 for n in names if not calls[n])
-    meta = f"Skills: {len(names)} · Called in 7 days: {last7} · Called in 30 days: {last30} · Never called: {never}"
-    return (
-        '<h2 class="text-center font-serif text-5xl font-bold leading-tight md:text-6xl">Third Party Skills</h2>'
-        '<hr class="mt-4 border-ink">'
-        f'<p class="mt-2 text-center font-mono text-xs text-muted">{htmllib.escape(meta)}</p>'
-    )
+    return f"Skills: {len(names)} · Called in 7 days: {last7} · Called in 30 days: {last30} · Never called: {never}"
 
 
 def build(root, events, today, plugins_file, user_dir, domains=None):
@@ -286,12 +276,14 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
     for n in names:
         by_domain[domains_of[n]].append(n)
     columns = ["", "Times used", "Skill name", "Skill description", "Added", "Modified"]
+    sections = []
     for domain in sorted(by_domain, key=lambda d: (-len(by_domain[d]), d)):
         members = by_domain[domain]
-        visuals.append({"question": f"Domain: {domain}", "html": masthead(domain, members, calls, today)})
+        sections.append({"name": domain, "summary": domain_summary(domain, members, calls, today)})
         for days in (7, 30):
             visuals.append(
                 {
+                    "section": domain,
                     "question": f"Last {days} days against the {days} days before: which skills were used?",
                     "html": pair(members, born, calls, today, days),
                 }
@@ -307,12 +299,12 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
         used.sort(key=lambda r: (-r[1], r[2]))
         stale.sort(key=lambda r: (DOT_ORDER[r[0]], r[2]))
         if used:
-            visuals.append(fold("Used Skills", columns, used, {2}))
+            visuals.append({"section": domain, **fold("Used Skills", columns, used, {2})})
         if stale:
-            visuals.append(fold("Stale Skills", columns, stale, {2}))
+            visuals.append({"section": domain, **fold("Stale Skills", columns, stale, {2})})
 
     if third_names and domains is None:
-        visuals.append({"question": "Third party", "html": third_masthead(third_names, third_calls, today)})
+        sections.append({"name": "Third party", "summary": third_summary(third_names, third_calls, today)})
         ranked = sorted(
             third_names,
             key=lambda n: (-count_in(third_calls[n], *w30), n),
@@ -323,6 +315,7 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
             rows.append([use_dot(last7, last30), n, last7, last30])
         visuals.append(
             {
+                "section": "Third party",
                 "question": "Which third party skills did you use?",
                 "html": table(["", "Skill", "Last 7 days", "Last 30 days"], rows, {1}),
             }
@@ -337,6 +330,7 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
         "head": head,
         "meta": meta,
         "answer": f"You called {used7} of {len(names)} skills in the last 7 days, and {used30} in the last 30.",
+        "sections": sections,
         "visuals": visuals,
     }
     return {"title": "Skill use report", "run": run}

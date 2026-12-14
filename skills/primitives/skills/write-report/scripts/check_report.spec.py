@@ -36,7 +36,7 @@ def payload(title="Run"):
             "visuals": [{"question": "How many rows are open?", "bars": [["open", 2]]}],
             "columns": [{"key": "issue", "label": "Issue"}],
             "rows": [
-                {"ticks": ["reply"], "cells": {"issue": "one"}},
+                {"controls": [{"key": "reply", "label": "Your reply", "kind": "ticks", "options": ["reply"]}], "cells": {"issue": "one"}},
                 {"cells": {"issue": "two"}},
             ],
         },
@@ -111,9 +111,9 @@ class CheckReport(unittest.TestCase):
         self.fails("cells")
 
         data = self.data()
-        data["runs"][0]["rows"][0]["ticks"] = "reply"
+        data["runs"][0]["rows"][0]["controls"] = "reply"
         self.save(data)
-        self.fails("bad `ticks`")
+        self.fails("bad `controls`")
 
         data = self.data()
         del data["runs"][0]["visuals"]
@@ -156,6 +156,66 @@ class CheckReport(unittest.TestCase):
         data["runs"][0]["rows"][0]["visuals"] = [{"question": "q", "mermaid": "a", "html": "b"}]
         self.save(data)
         self.fails("one of `mermaid`, `bars`, `table`, `html`")
+
+    def test_control_errors(self):
+        cases = [
+            ({"key": "x", "label": "X", "kind": "slider"}, "kind is `choice` or `ticks`"),
+            ({"label": "X", "kind": "ticks", "options": ["a"]}, "no string `key`"),
+            ({"key": "x", "label": "X", "kind": "ticks"}, "`ticks` needs `options`"),
+            ({"key": "x", "label": "X", "kind": "choice"}, "`choice` needs `options` or row `solutions`"),
+            ({"key": "x", "label": "X", "kind": "ticks", "options": ["a"], "skill": "dev:x"}, "control `skill` starts with `/`"),
+        ]
+        for control, fragment in cases:
+            data = self.data()
+            data["runs"][0]["rows"][0]["controls"] = [control]
+            self.save(data)
+            self.fails(fragment)
+
+    def test_solution_errors(self):
+        after = {"question": "After", "html": "<svg></svg>"}
+        data = self.data()
+        data["runs"][0]["rows"][0]["solutions"] = [{"id": "A", "title": "t", "how": "h", "after": after}]
+        self.save(data)
+        self.fails("has `solutions` but no `before` visual")
+
+        data = self.data()
+        data["runs"][0]["rows"][0]["before"] = {"question": "Before", "html": "<svg></svg>"}
+        data["runs"][0]["rows"][0]["solutions"] = [{"id": "A", "title": "t", "after": after}]
+        self.save(data)
+        self.fails("solution `A` needs `how`")
+
+    def test_radar_errors(self):
+        data = self.data()
+        data["runs"][0]["visuals"] = [{"question": "q", "radar": {"levels": ["poor", "ok", "good"], "axes": [["Radius", "great"]]}}]
+        self.save(data)
+        self.fails("radar axis `Radius` has a level that is not in `levels`")
+
+    def test_section_errors(self):
+        data = self.data()
+        data["runs"][0]["sections"] = [{"name": "Damage"}]
+        data["runs"][0]["rows"][0]["section"] = "Tests"
+        self.save(data)
+        self.fails("section `Tests` is not in the run `sections`")
+
+    def test_good_sections_controls_solutions_and_radar_pass(self):
+        data = self.data()
+        run = data["runs"][0]
+        run["sections"] = [{"name": "Damage", "badge": "poor", "tone": "danger", "summary": "s"}]
+        run["visuals"] = [{"question": "q", "radar": {"levels": ["poor", "ok", "good"], "axes": [["Damage", "poor"]]}}]
+        row = run["rows"][0]
+        row.update({
+            "section": "Damage",
+            "title": "A failed fetch shows a stale total",
+            "before": {"question": "Before", "code": "  total = clientSum(cart)"},
+            "solutions": [{"id": "A", "title": "t", "how": "h", "after": {"question": "After", "code": "- total = clientSum(cart)"}}],
+            "controls": [
+                {"key": "pick", "label": "Your pick", "kind": "choice"},
+                {"key": "reply", "label": "Your reply", "kind": "ticks", "options": ["reply", "resolve"], "draft": "Fixed."},
+            ],
+        })
+        self.save(data)
+        result = check(self.path)
+        self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_link_without_web_url_fails(self):
         data = self.data()
