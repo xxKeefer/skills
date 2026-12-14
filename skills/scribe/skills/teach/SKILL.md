@@ -42,7 +42,7 @@ Some topics may require more skills than knowledge. Learning more about theoreti
 
 A lesson is the main thing you produce — the unit in which knowledge and skills reach the user. Each lesson is one self-contained HTML file, saved to `./lessons/` and titled `0001-<dash-case-name>.html` where the number increments each time.
 
-A lesson should be **beautiful** — clean, readable typography and layout — since the user will return to these later to review.
+A lesson should be **beautiful** — clean, readable typography and layout — since the user will return to these later to review. Style each lesson and reference page with the HTML brand in `brand.md` in the `write-report` skill folder of the `primitives` domain: its palette, fonts, and Phosphor icons, in light and dark mode.
 
 The lesson should teach ONE THING only. It should be completable very quickly - but give the user a tangible win that they can build on. It should be directly tied to the mission, and should be in the user's zone of proximal development.
 

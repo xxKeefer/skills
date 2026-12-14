@@ -49,7 +49,7 @@ note.
    [`config.example.md`](config.example.md). An `accent=<colour>` argument overrides its line. A `place=<label or name>` argument replaces
    the places for this run: a label of the config picks that place, and any other value is one
    place name. The skill takes no time period: the lead always covers the last 7 days.
-4. Defaults: the paper name is "The Obsidian Oracle". The accent is oxblood, `#8b1e3f`. Stale is
+4. Defaults: the paper name is "The Obsidian Oracle". The accent is `var(--omen)`. Stale is
    90 days. Archive is 180 days. No places.
 5. The vault root is the parent of the journal folder. Find the inbox with
    `/discover-vault-directory *notes`, and the projects folder with

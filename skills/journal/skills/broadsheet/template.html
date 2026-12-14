@@ -4,28 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{paper_name}} · {{date}}</title>
+<meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Serif:ital,wght@0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <style>
   :root {
-    --accent: {{accent}};
-    --paper: #fbf8f1;
-    --ink: #121212;
-    --muted: #6f6a60;
-    --rule: #ddd6c8;
-    --code: #f0ebe0;
+    color-scheme: light dark;
+    --canvas: light-dark(#ffffff, #000000);
+    --surface-1: light-dark(#f5f5f5, #121212);
+    --surface-2: light-dark(#ebebeb, #1e1e1e);
+    --fg: light-dark(#121212, #f2f2f2);
+    --muted: light-dark(#5f5f5f, #a3a3a3);
+    --rule: light-dark(#dfdfdf, #2a2a2a);
+    --omen: light-dark(#6641c1, #ff00ff);
+    --on-omen: light-dark(#ffffff, #000000);
+    --success: light-dark(#1a6b30, #4ade80);
+    --info: light-dark(#0b5cad, #60a5fa);
+    --warning: light-dark(#8a5a00, #fbbf24);
+    --danger: light-dark(#b3261e, #f87171);
+    --radius: 4px;
     --heading: "Noto Serif", Georgia, serif;
     --body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
     --mono: "JetBrains Mono", Menlo, Consolas, monospace;
+    --accent: {{accent}};
     --nameplate: Chomsky, "UnifrakturCook", "Old English Text MT", "Times New Roman", serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.65 var(--body); }
+  body { margin: 0; background: var(--canvas); color: var(--fg); font: 18px/1.65 var(--body); }
   .sheet { max-width: 1240px; margin: 0 auto; padding: 40px 56px 80px; }
   a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
   a:hover { color: var(--accent); text-decoration-color: var(--accent); }
-  code { font: 0.82em/1.3 var(--mono); background: var(--code); padding: 1px 4px; }
+  code { font: 0.82em/1.3 var(--mono); background: var(--surface-1); padding: 1px 4px; }
   h1, h2, h3, h4 { font-family: var(--heading); font-weight: 700; margin: 0 0 8px; line-height: 1.15; }
   h2 {
     font: 700 0.78rem/1.3 var(--mono);
@@ -59,8 +70,8 @@
   #masthead .dateline {
     position: sticky;
     top: 0;
-    background: var(--paper);
-    border-top: 1px solid var(--ink);
+    background: var(--canvas);
+    border-top: 1px solid var(--fg);
     border-bottom: 3px double var(--accent);
     padding: 10px 0;
     font: 500 0.72rem/1.4 var(--mono);
@@ -71,7 +82,7 @@
   .grid { display: grid; grid-template-columns: repeat(12, 1fr); }
   .grid > .main { grid-column: span 8; padding-right: 44px; border-right: 1px solid var(--rule); }
   .grid > aside { grid-column: span 4; padding-left: 32px; }
-  #lead h2 { font: 700 2.5em/1.1 var(--heading); color: var(--ink); text-transform: none; letter-spacing: 0; border: 0; padding: 0; }
+  #lead h2 { font: 700 2.5em/1.1 var(--heading); color: var(--fg); text-transform: none; letter-spacing: 0; border: 0; padding: 0; }
   #lead .standfirst { font: italic 1.15em/1.45 var(--heading); color: var(--muted); margin: 20px 0 32px; padding-left: 14px; border-left: 3px solid var(--accent); }
   #lead .body { column-count: 2; column-gap: 44px; column-rule: 1px solid var(--rule); }
 
@@ -91,14 +102,14 @@
   .action:has(.choice option:checked:not([value=""])) { border-left-color: var(--accent); }
   .done { inline-size: 1.1em; block-size: 1.1em; margin: 0 8px 0 0; vertical-align: middle; accent-color: var(--accent); cursor: pointer; }
   .action:has(.done:checked) { opacity: 0.45; }
-  .choice { font: 500 0.72rem/1.2 var(--mono); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); padding: 2px 4px; margin-left: 4px; vertical-align: baseline; }
+  .choice { font: 500 0.72rem/1.2 var(--mono); color: var(--fg); background: var(--canvas); border: 1px solid var(--rule); padding: 2px 4px; margin-left: 4px; vertical-align: baseline; }
   .action details { display: inline-block; margin-left: 4px; }
   .action details[open] { display: block; margin: 6px 0 0; }
   .action summary { display: inline; cursor: pointer; font: 0.72rem var(--mono); color: var(--muted); list-style: none; }
   .action summary::-webkit-details-marker { display: none; }
   .action summary::before { content: "+ "; }
   .action details[open] summary::before { content: "- "; }
-  .comment { display: block; width: 100%; min-height: 3.2em; margin-top: 4px; font: 0.85rem/1.4 var(--body); border: 1px solid var(--rule); background: var(--paper); color: var(--ink); field-sizing: content; }
+  .comment { display: block; width: 100%; min-height: 3.2em; margin-top: 4px; font: 0.85rem/1.4 var(--body); border: 1px solid var(--rule); background: var(--canvas); color: var(--fg); field-sizing: content; }
 
   .legend { font: 0.72rem/1.5 var(--mono); color: var(--muted); margin: 0 0 14px; }
   .legend dt { display: inline; color: var(--accent); font-weight: 700; }
@@ -109,9 +120,9 @@
   .row3 > section + section { border-left: 1px solid var(--rule); padding-left: 24px; }
   .prompts { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
   .prompts h3 { font: 700 0.78rem/1.3 var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
-  .prompt-box { display: block; width: 100%; min-height: 10em; font: 0.75rem/1.5 var(--mono); border: 1px solid var(--rule); background: var(--code); color: var(--ink); padding: 8px; field-sizing: content; }
+  .prompt-box { display: block; width: 100%; min-height: 10em; font: 0.75rem/1.5 var(--mono); border: 1px solid var(--rule); background: var(--surface-1); color: var(--fg); padding: 8px; field-sizing: content; }
   .buttons { margin-top: 8px; }
-  .buttons button { font: 500 0.72rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--paper); background: var(--accent); border: 0; padding: 6px 12px; min-block-size: 24px; cursor: pointer; }
+  .buttons button { font: 500 0.72rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--on-omen); background: var(--accent); border: 0; padding: 6px 12px; min-block-size: 24px; cursor: pointer; }
   .buttons button[data-reset] { background: var(--muted); }
 
   .prompt-bar {
@@ -121,14 +132,14 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-    background: var(--paper);
+    background: var(--canvas);
     border-top: 3px double var(--accent);
     padding: 8px 0;
     font: 500 0.72rem/1.4 var(--mono);
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
-  .prompt-bar button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--paper); background: var(--accent); border: 0; padding: 6px 12px; min-block-size: 24px; cursor: pointer; }
+  .prompt-bar button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--on-omen); background: var(--accent); border: 0; padding: 6px 12px; min-block-size: 24px; cursor: pointer; }
   .prompt-bar .tip { color: var(--accent); }
   .prompt-bar .quiet { margin-left: auto; background: var(--muted); }
 
@@ -155,7 +166,7 @@
   .tag {
     display: inline-block;
     font: 700 0.68rem/1.6 var(--mono);
-    color: var(--paper);
+    color: var(--on-omen);
     background: var(--accent);
     padding: 0 5px;
     text-transform: uppercase;

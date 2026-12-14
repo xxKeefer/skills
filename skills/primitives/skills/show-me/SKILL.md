@@ -145,7 +145,8 @@ function expandSkill(command: string): string {
 
 - For a visual UI, a layout, a state comparison, or a concept too dense for Mermaid, write one
   focused HTML file with `/write-to-file`: a diagram, an infographic, or a short slide deck,
-  whichever fits the point. Match the product's colours, type, spacing, and components. Use real
+  whichever fits the point. Show a product's own UI in the product's colours, type, and spacing.
+  Style every other page with the brand in [`brand.md`](../write-report/brand.md). Use real
   labels and data. Support desktop and mobile. Then open it in the user's browser. A calling
   skill that writes to a text-only place, such as a PR body, takes no HTML file.
 

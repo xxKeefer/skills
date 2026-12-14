@@ -22,10 +22,10 @@ NAME = re.compile(r"^name:\s*(\S+)", re.M)
 DESCRIPTION = re.compile(r"^description:\s*(>[-+]?|\|[-+]?)?\s*(.*?)(?=^\S|\Z)", re.S | re.M)
 
 SLICES = [
-    ("Existing, used", ("Existing", True), "#15803d"),
-    ("Added, used", ("Added", True), "#1d4ed8"),
-    ("Existing, not used", ("Existing", False), "#b91c1c"),
-    ("Added, not used", ("Added", False), "#b45309"),
+    ("Existing, used", ("Existing", True), "var(--success)"),
+    ("Added, used", ("Added", True), "var(--info)"),
+    ("Existing, not used", ("Existing", False), "var(--danger)"),
+    ("Added, not used", ("Added", False), "var(--warning)"),
 ]
 DOT = {("Existing", True): "🟢", ("Added", True): "🔵", ("Existing", False): "🔴", ("Added", False): "🟠"}
 DOT_ORDER = {dot: i for i, dot in enumerate(DOT.values())}
@@ -86,7 +86,7 @@ def pie(counts):
             large = 1 if sweep > math.pi else 0
             parts.append(
                 f'<path d="M0 0 L{x1:.4f} {y1:.4f} A1 1 0 {large} 1 {x2:.4f} {y2:.4f} Z" '
-                f'fill="{color}" stroke="#ffffff" stroke-width="0.02"/>'
+                f'fill="{color}" stroke="var(--canvas)" stroke-width="0.02"/>'
             )
             angle += sweep
     return f'<svg viewBox="-1.05 -1.05 2.1 2.1" class="mx-auto w-44">{"".join(parts)}</svg>'

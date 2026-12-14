@@ -4,19 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Report</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <meta name="color-scheme" content="light dark">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Serif:ital,wght@0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-      const palette = { danger: "#b91c1c", warning: "#b45309", info: "#1d4ed8", success: "#15803d" };
+      const palette = { danger: "var(--danger)", warning: "var(--warning)", info: "var(--info)", success: "var(--success)" };
       tailwind.config = {
         theme: {
           extend: {
-            colors: { ink: "#17151c", paper: "#fdfcfa", muted: "#6b6775", rule: "#e4e1ea", code: "#f4f2f7", accent: "#6d28d9", ...palette },
+            colors: { ink: "var(--fg)", paper: "var(--canvas)", muted: "var(--muted)", rule: "var(--rule)", code: "var(--surface-1)", accent: "var(--omen)", ...palette },
             fontFamily: {
               sans: ['"Atkinson Hyperlegible Next"', "system-ui", "sans-serif"],
-              serif: ['"Newsreader"', "Georgia", "serif"],
+              serif: ['"Noto Serif"', "Georgia", "serif"],
               mono: ['"JetBrains Mono"', "Menlo", "monospace"],
             },
           },
@@ -24,67 +26,85 @@
       };
     </script>
     <style>
-      :root { --ink: #17151c; --muted: #6b6775; --rule: #e4e1ea; --paper: #fdfcfa; --panel: #f4f2f7; --accent: #6d28d9; }
+      :root {
+        color-scheme: light dark;
+        --canvas: light-dark(#ffffff, #000000);
+        --surface-1: light-dark(#f5f5f5, #121212);
+        --surface-2: light-dark(#ebebeb, #1e1e1e);
+        --fg: light-dark(#121212, #f2f2f2);
+        --muted: light-dark(#5f5f5f, #a3a3a3);
+        --rule: light-dark(#dfdfdf, #2a2a2a);
+        --omen: light-dark(#6641c1, #ff00ff);
+        --on-omen: light-dark(#ffffff, #000000);
+        --success: light-dark(#1a6b30, #4ade80);
+        --info: light-dark(#0b5cad, #60a5fa);
+        --warning: light-dark(#8a5a00, #fbbf24);
+        --danger: light-dark(#b3261e, #f87171);
+        --radius: 4px;
+        --heading: "Noto Serif", Georgia, serif;
+        --body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+        --mono: "JetBrains Mono", Menlo, Consolas, monospace;
+      }
       html { scroll-behavior: smooth; }
-      body { background: var(--paper); color: var(--ink); font: 400 19px/1.65 "Newsreader", Georgia, serif; }
-      ::selection { background: var(--accent); color: #fff; }
+      body { background: var(--canvas); color: var(--fg); font: 400 18px/1.6 var(--body); }
+      ::selection { background: var(--omen); color: var(--on-omen); }
       .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); }
-      .rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 36px 18px 40px 28px; border-right: 1px solid var(--rule); font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif; }
-      .rail .title { font: 600 1.1rem/1.3 "Newsreader", serif; margin: 0 0 4px; }
-      .rail .path { font: 400 0.62rem/1.4 "JetBrains Mono", monospace; color: var(--muted); word-break: break-all; margin-bottom: 22px; }
-      .rail .run-label { font: 700 0.62rem/1.4 "JetBrains Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 18px 0 10px; }
+      .rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 36px 18px 40px 28px; border-right: 1px solid var(--rule); font-family: var(--body); }
+      .rail .title { font: 700 1.1rem/1.3 var(--heading); margin: 0 0 4px; }
+      .rail .path { font: 400 0.62rem/1.4 var(--mono); color: var(--muted); word-break: break-all; margin-bottom: 22px; }
+      .rail .run-label { font: 700 0.62rem/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 18px 0 10px; }
       .stop { position: relative; padding: 0 0 13px 26px; }
       .stop::before { content: ""; position: absolute; left: 6px; top: 14px; bottom: -2px; width: 2px; background: var(--rule); }
       .stop:last-child::before { display: none; }
       .stop > button { all: unset; cursor: pointer; display: flex; gap: 8px; align-items: baseline; font-weight: 700; font-size: 0.9rem; line-height: 1.3; }
-      .stop > button::before { content: ""; position: absolute; left: 0; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--paper); border: 2px solid var(--tone, var(--muted)); transition: transform 0.15s; }
-      .stop.active > button::before { background: var(--tone, var(--accent)); transform: scale(1.25); }
-      .stop.active > button { color: var(--accent); }
-      .stop .badge-s { font: 700 0.6rem/1 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tone, var(--muted)); }
+      .stop > button::before { content: ""; position: absolute; left: 0; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--canvas); border: 2px solid var(--tone, var(--muted)); transition: transform 0.15s; }
+      .stop.active > button::before { background: var(--tone, var(--omen)); transform: scale(1.25); }
+      .stop.active > button { color: var(--omen); }
+      .stop .badge-s { font: 700 0.6rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--tone, var(--muted)); }
       .stop ul { margin: 6px 0 0; }
       .stop li button { all: unset; cursor: pointer; display: block; font-size: 0.8rem; line-height: 1.35; color: var(--muted); padding: 3px 0 3px 10px; border-left: 2px solid transparent; }
-      .stop li button:hover, .stop > button:hover { color: var(--accent); }
-      .stop li.active button { color: var(--ink); border-left-color: var(--accent); }
-      .stop .picked { color: var(--accent); font-family: "JetBrains Mono", monospace; font-size: 0.68rem; margin-left: 4px; }
+      .stop li button:hover, .stop > button:hover { color: var(--omen); }
+      .stop li.active button { color: var(--fg); border-left-color: var(--omen); }
+      .stop .picked { color: var(--omen); font-family: var(--mono); font-size: 0.68rem; margin-left: 4px; }
       main { padding: 56px 64px 120px; max-width: 1120px; min-width: 0; }
-      .kicker { font: 700 0.72rem/1.4 "JetBrains Mono", monospace; letter-spacing: 0.1em; text-transform: uppercase; }
-      .label { font: 700 0.66rem/1.4 "JetBrains Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
-      .tag { display: inline-block; font: 700 0.66rem/1.6 "JetBrains Mono", monospace; color: #fff; background: var(--accent); padding: 0 6px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.08em; }
+      .kicker { font: 700 0.72rem/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+      .label { font: 700 0.66rem/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--omen); }
+      .tag { display: inline-block; font: 700 0.66rem/1.6 var(--mono); color: var(--on-omen); background: var(--omen); padding: 0 6px; border-radius: var(--radius); text-transform: uppercase; letter-spacing: 0.08em; }
       .hero { border-bottom: 1px solid var(--rule); padding-bottom: 40px; }
       .hero.has-radar { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 40px; align-items: center; min-height: min(78vh, 680px); }
-      .hero h2 { font: 600 2.6rem/1.1 "Newsreader", serif; margin: 10px 0 14px; letter-spacing: -0.01em; }
-      .lede { font-size: 1.2rem; font-style: italic; color: #3a3644; max-width: 680px; }
-      .radar text { font: 700 11px "Atkinson Hyperlegible Next", sans-serif; fill: var(--ink); cursor: pointer; }
-      .radar text:hover { fill: var(--accent); }
+      .hero h2 { font: 700 2.6rem/1.1 var(--heading); margin: 10px 0 14px; letter-spacing: -0.01em; }
+      .lede { font-size: 1.2rem; font-style: italic; color: var(--muted); max-width: 680px; }
+      .radar text { font: 700 11px var(--body); fill: var(--fg); cursor: pointer; }
+      .radar text:hover { fill: var(--omen); }
       .radar .ring { fill: none; stroke: var(--rule); }
-      .radar .ring-label { font: 400 9px "JetBrains Mono", monospace; fill: var(--muted); cursor: default; }
+      .radar .ring-label { font: 400 9px var(--mono); fill: var(--muted); cursor: default; }
       section.part { padding-top: 64px; }
-      section.part > header { display: flex; align-items: baseline; gap: 14px; border-bottom: 3px solid var(--tone, var(--ink)); padding-bottom: 8px; }
-      section.part h2 { font: 600 2rem/1.2 "Newsreader", serif; }
-      .badge { font: 700 0.7rem/1 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.1em; color: #fff; background: var(--tone, var(--ink)); padding: 4px 8px; border-radius: 3px; }
-      .summary { color: #3a3644; margin: 14px 0 0; max-width: 680px; }
+      section.part > header { display: flex; align-items: baseline; gap: 14px; border-bottom: 3px solid var(--tone, var(--fg)); padding-bottom: 8px; }
+      section.part h2 { font: 700 2rem/1.2 var(--heading); }
+      .badge { font: 700 0.7rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--on-omen); background: var(--tone, var(--fg)); padding: 4px 8px; border-radius: var(--radius); }
+      .summary { color: var(--muted); margin: 14px 0 0; max-width: 680px; }
       article.card { margin-top: 44px; }
-      article.card h3 { font: 600 1.45rem/1.25 "Newsreader", serif; margin: 6px 0 12px; }
+      article.card h3 { font: 700 1.45rem/1.25 var(--heading); margin: 6px 0 12px; }
       .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 24px; max-width: 900px; }
       .cell { white-space: pre-wrap; }
       .vgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 28px 40px; margin-top: 28px; }
       .vgrid > .wide { grid-column: 1 / -1; }
-      figure.v, details.v { margin: 0; background: var(--panel); border-radius: 6px; padding: 14px 16px 16px; overflow-x: auto; }
-      figure.after { background: #f1f8f3; }
+      figure.v, details.v { margin: 0; background: var(--surface-1); border-radius: var(--radius); padding: 14px 16px 16px; overflow-x: auto; }
+      figure.after { background: var(--surface-2); }
       .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 20px; }
-      .how { font-family: "Atkinson Hyperlegible Next", sans-serif; font-size: 0.9rem; margin-top: 10px; }
-      .rec { font: 700 0.6rem/1 "JetBrains Mono", monospace; text-transform: uppercase; color: #15803d; letter-spacing: 0.08em; }
-      pre.code { font: 400 0.8rem/1.55 "JetBrains Mono", monospace; white-space: pre; }
-      code { font: 400 0.82em "JetBrains Mono", monospace; background: var(--panel); padding: 1px 5px; border-radius: 3px; }
-      .control { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-family: "Atkinson Hyperlegible Next", sans-serif; font-size: 0.9rem; border-top: 1px dashed var(--rule); padding-top: 12px; }
+      .how { font-family: var(--body); font-size: 0.9rem; margin-top: 10px; }
+      .rec { font: 700 0.6rem/1 var(--mono); text-transform: uppercase; color: var(--success); letter-spacing: 0.08em; }
+      pre.code { font: 400 0.8rem/1.55 var(--mono); white-space: pre; }
+      code { font: 400 0.82em var(--mono); background: var(--surface-1); padding: 1px 5px; border-radius: var(--radius); }
+      .control { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-family: var(--body); font-size: 0.9rem; border-top: 1px dashed var(--rule); padding-top: 12px; }
       .control label { cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
-      .control input[type="radio"], .control input[type="checkbox"] { accent-color: var(--accent); width: 1rem; height: 1rem; }
-      .control input[type="text"] { flex: 1 1 260px; font: inherit; border: 1px solid var(--rule); border-radius: 4px; padding: 6px 10px; background: #fff; }
-      section.prompt { margin-top: 90px; border-top: 3px double var(--accent); padding-top: 24px; }
-      section.prompt h2 { font: 600 2rem/1.2 "Newsreader", serif; margin-bottom: 14px; }
-      #prompt { width: 100%; min-height: 170px; font: 400 0.82rem/1.5 "JetBrains Mono", monospace; padding: 14px; border: 1px solid var(--ink); background: var(--panel); border-radius: 4px; }
-      .copy { margin-top: 10px; font: 700 0.75rem/1 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.1em; color: #fff; background: var(--accent); padding: 11px 18px; border-radius: 4px; }
-      summary::marker { color: var(--accent); }
+      .control input[type="radio"], .control input[type="checkbox"] { accent-color: var(--omen); width: 1rem; height: 1rem; }
+      .control input[type="text"] { flex: 1 1 260px; font: inherit; border: 1px solid var(--rule); border-radius: 4px; padding: 6px 10px; background: var(--surface-2); }
+      section.prompt { margin-top: 90px; border-top: 3px double var(--omen); padding-top: 24px; }
+      section.prompt h2 { font: 700 2rem/1.2 var(--heading); margin-bottom: 14px; }
+      #prompt { width: 100%; min-height: 170px; font: 400 0.82rem/1.5 var(--mono); padding: 14px; border: 1px solid var(--fg); background: var(--surface-1); border-radius: 4px; }
+      .copy { margin-top: 10px; font: 700 0.75rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--on-omen); background: var(--omen); padding: 11px 18px; border-radius: 4px; }
+      summary::marker { color: var(--omen); }
       @media (max-width: 960px) {
         .layout { grid-template-columns: 1fr; } .rail { display: none; }
         main { padding: 32px 20px 80px; } .hero.has-radar { grid-template-columns: 1fr; }
@@ -190,6 +210,8 @@
         if (text !== undefined && text !== null) inline(node, String(text));
         return node;
       };
+      const toneIcons = { danger: "warning-diamond", warning: "warning", info: "info", success: "check-square" };
+      const icon = (name) => Object.assign(document.createElement("i"), { className: `ph ph-${name} mr-1`, ariaHidden: "true" });
       const svg = (tag, attrs = {}) => {
         const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
         for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
@@ -236,10 +258,10 @@
         const top = R.radius(levels[levels.length - 1], levels, size);
         r.axes.forEach(([name], i) => {
           const [x, y] = R.point(i, n, top);
-          root.append(svg("line", { x1: 0, y1: 0, x2: x, y2: y, stroke: "#d6d2de" }));
+          root.append(svg("line", { x1: 0, y1: 0, x2: x, y2: y, stroke: "var(--rule)" }));
           for (const level of levels) {
             const [nx, ny] = R.point(i, n, R.radius(level, levels, size));
-            root.append(svg("circle", { cx: nx, cy: ny, r: 2.5, fill: "#c9c4d3" }));
+            root.append(svg("circle", { cx: nx, cy: ny, r: 2.5, fill: "var(--rule)" }));
           }
           const [lx, ly] = R.point(i, n, top + 30);
           const t = root.appendChild(svg("text", { x: lx, y: ly + 4, "text-anchor": Math.abs(lx) < 5 ? "middle" : lx > 0 ? "start" : "end" }));
@@ -247,9 +269,9 @@
           if (sectionIds[name]) t.addEventListener("click", () => go(sectionIds[name]));
         });
         const pts = r.axes.map(([, level], i) => R.point(i, n, R.radius(level, levels, size)));
-        root.append(svg("polygon", { points: pts.map((p) => p.join(",")).join(" "), fill: "rgba(109,40,217,0.14)", stroke: "#6d28d9", "stroke-width": 2 }));
-        r.axes.forEach(([, level], i) => root.append(svg("circle", { cx: pts[i][0], cy: pts[i][1], r: 6, fill: palette[levelTone(level)], stroke: "#fff", "stroke-width": 2 })));
-        root.append(svg("circle", { cx: 0, cy: 0, r: 3, fill: "#6b6775" }));
+        root.append(svg("polygon", { points: pts.map((p) => p.join(",")).join(" "), fill: "var(--omen)", "fill-opacity": 0.14, stroke: "var(--omen)", "stroke-width": 2 }));
+        r.axes.forEach(([, level], i) => root.append(svg("circle", { cx: pts[i][0], cy: pts[i][1], r: 6, fill: palette[levelTone(level)], stroke: "var(--canvas)", "stroke-width": 2 })));
+        root.append(svg("circle", { cx: 0, cy: 0, r: 3, fill: "var(--muted)" }));
         return root;
       };
 
@@ -332,7 +354,7 @@
         const top = art.appendChild(make("div", "flex flex-wrap items-baseline gap-3"));
         const tag = top.appendChild(make("span", "tag", row.id));
         const rowTone = first && tone(cells[first.key]);
-        if (rowTone) tag.style.background = palette[rowTone];
+        if (rowTone) { tag.style.background = palette[rowTone]; tag.prepend(icon(toneIcons[rowTone])); }
         top.append(make("span", "kicker text-muted", kickers.join(" · ")));
         const title = headline(run, row);
         art.append(make("h3", "", title));
@@ -373,7 +395,7 @@
         li.dataset.target = id;
         const btn = li.appendChild(make("button", "", name));
         btn.type = "button";
-        if (badge) btn.append(make("span", "badge-s", badge));
+        if (badge) { const b = btn.appendChild(make("span", "badge-s", badge)); if (tone(badge)) b.prepend(icon(toneIcons[tone(badge)])); }
         btn.addEventListener("click", () => go(id));
         if (!children.length) return;
         const ul = li.appendChild(make("ul"));
@@ -422,7 +444,10 @@
             sec.id = sectionIds[part.name];
             const header = sec.appendChild(make("header"));
             header.append(make("h2", "", part.name));
-            if (part.meta.badge) header.append(make("span", "badge", part.meta.badge));
+            if (part.meta.badge) {
+              const badge = header.appendChild(make("span", "badge", part.meta.badge));
+              if (toneIcons[toneName]) badge.prepend(icon(toneIcons[toneName]));
+            }
             if (part.meta.summary) sec.append(make("p", "summary", part.meta.summary));
             if (part.visuals.length) {
               const grid = sec.appendChild(make("div", "vgrid"));
@@ -437,9 +462,10 @@
         if (data.skill && hasControls) {
           const box = Object.assign(document.createElement("textarea"), { id: "prompt", readOnly: true });
           const copy = Object.assign(make("button", "copy", "Copy prompt"), { type: "button" });
+          copy.prepend(icon("copy"));
           copy.addEventListener("click", async () => {
             try { await navigator.clipboard.writeText(box.value); } catch { box.select(); document.execCommand("copy"); }
-            copy.textContent = "Copied";
+            copy.replaceChildren(icon("check-square"), "Copied");
             setTimeout(() => (copy.textContent = "Copy prompt"), 1500);
           });
           const sec = page.appendChild(make("section", "prompt"));

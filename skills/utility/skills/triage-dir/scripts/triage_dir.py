@@ -15,19 +15,49 @@ import sys
 import time
 
 ACTIONS = ["delete", "archive", "keep"]
+ICONS = {"delete": "backspace", "archive": "archive", "keep": "check-square"}
 PARTIAL = (".crdownload", ".part", ".download")
 REPORT = "triage.html"
 FILE_BATCH = 200
 
 STYLE = """
-body { font: 15px/1.5 -apple-system, system-ui, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-h1 { margin-bottom: 0; } .sub { color: #666; margin-top: .25rem; }
-h2 { margin-top: 2.5rem; }
-table { border-collapse: collapse; width: 100%; margin: .5rem 0 1.5rem; }
-th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #ddd; vertical-align: top; }
-th { background: #f5f5f5; }
-.action { font-size: 13px; font-weight: normal; padding: .1rem .5rem; border-radius: 1rem; color: #fff; }
-.delete { background: #c0392b; } .archive { background: #d68910; } .keep { background: #1e8449; }
+:root {
+  color-scheme: light dark;
+  --canvas: light-dark(#ffffff, #000000);
+  --surface-1: light-dark(#f5f5f5, #121212);
+  --surface-2: light-dark(#ebebeb, #1e1e1e);
+  --fg: light-dark(#121212, #f2f2f2);
+  --muted: light-dark(#5f5f5f, #a3a3a3);
+  --rule: light-dark(#dfdfdf, #2a2a2a);
+  --omen: light-dark(#6641c1, #ff00ff);
+  --on-omen: light-dark(#ffffff, #000000);
+  --success: light-dark(#1a6b30, #4ade80);
+  --info: light-dark(#0b5cad, #60a5fa);
+  --warning: light-dark(#8a5a00, #fbbf24);
+  --danger: light-dark(#b3261e, #f87171);
+  --radius: 4px;
+  --heading: "Noto Serif", Georgia, serif;
+  --body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { accent-color: var(--omen); }
+body { font: 1rem/1.55 var(--body); max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; background: var(--canvas); color: var(--fg); }
+a { color: inherit; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+a:hover { color: var(--omen); }
+h1, h2, h3 { font-family: var(--heading); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0; }
+h2 { font: 700 0.707rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--omen); border-top: 2px solid var(--rule); padding-top: 12px; margin: 40px 0 12px; }
+h3 { font-size: 1.414rem; margin: 24px 0 8px; }
+.sub { color: var(--muted); margin: 4px 0 0; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 24px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 700 0.707rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+code, pre { font-family: var(--mono); }
+.ph { vertical-align: -0.125em; margin-right: 4px; }
+h2 .action { vertical-align: middle; margin-left: 8px; }
+.action { display: inline-block; font: 500 0.707rem/1.4 var(--mono); background: var(--surface-2); padding: 2px 8px; border-radius: var(--radius); text-transform: uppercase; letter-spacing: 0.08em; }
+.delete { color: var(--danger); } .archive { color: var(--warning); } .keep { color: var(--success); }
 """
 
 
@@ -165,7 +195,7 @@ def cell(value):
 
 def badge(action):
     action = html.escape(action)
-    return f"<span class='action {action}'>{action}</span>"
+    return f"<span class='action {action}'><i class='ph ph-{ICONS[action]}'></i>{action}</span>"
 
 
 def table(headers, rows):
@@ -190,6 +220,7 @@ def render(scan, plan):
                      f"<p class='sub'>{plural(len(c['items']), 'item')}, {human(c['size'])}, modified {dates(c)}.</p>"
                      + table(["Name", "Type", "Size", "Modified"], rows))
     return (f"<!doctype html><html><head><meta charset='utf-8'><title>Triage</title>"
+            f"<meta name='color-scheme' content='light dark'><link rel='preconnect' href='https://fonts.googleapis.com'><link rel='preconnect' href='https://fonts.gstatic.com' crossorigin><link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Serif:ital,wght@0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap'><link rel='stylesheet' href='https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css'>"
             f"<style>{STYLE}</style></head><body>{''.join(parts)}</body></html>")
 
 
