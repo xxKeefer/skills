@@ -103,7 +103,7 @@ Follow these rules:
 
 - **Runs.** The script gives a new file one run, number 1. On a re-run, it gives the new run the
   highest earlier `run` plus 1, puts it first, and keeps each earlier run exactly as it is. It
-  never drops a run.
+  never drops a run. The page shows the latest run open, and each earlier run in a closed fold.
 - **Head.** `head` is the commit that the run looked at. The caller gives it, else use
   `git rev-parse --short HEAD`. Two runs can have the same head.
 - **Top fields.** Set `title` and `skill` from this call. The script sets `path` to the absolute
@@ -167,7 +167,7 @@ Follow these rules:
 - **Cards.** The page shows each row as a card in its section. The first column, each short
   one-line cell, and the `mono` cells form the kicker. `title` is the headline. With no `title`,
   the first long cell is the headline up to its first blank line. Each other long cell shows with
-  its label, side by side. The row visuals, the before and after, the folded cells, and the
+  its label, one under the other. The row visuals, the before and after, the folded cells, and the
   controls come next, in that order.
 - **Before and after.** A row can have a `before` visual and a `solutions` list. Each solution has
   a `title`, a one-sentence `how`, and an `after` visual of the same view as `before`. The first
@@ -211,8 +211,10 @@ write `reports.js`. Then run `check_report.py` on the file.
 
 ## The prompt
 
-For each run, newest first, the page shows a hero with the answer and the overview visuals, then each section with its visuals and rows.
-A section at the bottom of the page holds the prompt that the controls build, with a copy button.
+The page shows the latest run first: a hero with the answer and the overview visuals, then each section with its visuals and rows.
+A section after the latest run holds the prompt that the controls build, with a copy button. Each earlier run comes after the prompt, in a closed fold.
+
+The page is one column. It fits a 1440px screen, grows up to 2560px, and never scrolls sideways: long code and long paths wrap.
 The report saves no pick, because the prompt is the output. The prompt has this form:
 
 ```text

@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Render a two-run report in headless Chrome and check the layout. Run: python3 layout.spec.py"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+LONG = "expect(wrapper.find('[data-testid=\"request-public-ip-address\"]').exists()).toBe(false) " * 3
+
+PROBE = """
+<script>
+setTimeout(() => {
+  const main = document.querySelector("main");
+  const wide = [...document.querySelectorAll("main *")].filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX !== "visible");
+  const lefts = (sel) => [...document.querySelectorAll(sel)].map((n) => Math.round(n.getBoundingClientRect().left));
+  const contrast = (scheme) => {
+    document.documentElement.style.colorScheme = scheme;
+    const span = document.querySelector("pre.code .add");
+    if (!span) return 0;
+    const lum = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const [a, b] = [lum(getComputedStyle(span).backgroundColor), lum(getComputedStyle(span).color)].sort((x, y) => y - x);
+    return (a + 0.05) / (b + 0.05);
+  };
+  const order = [...document.querySelectorAll("main > *")].map((n) => n.id || n.tagName.toLowerCase() + "." + n.className.split(" ")[0]);
+  const earlier = document.querySelector("main details.earlier");
+  const stop = document.querySelector(".stop");
+  const mid = (n, pseudo) => { const c = getComputedStyle(n, pseudo); return parseFloat(c.left) + parseFloat(c.width) / 2; };
+  document.body.dataset.probe = JSON.stringify({
+    dot: mid(stop.querySelector("button"), "::before"),
+    line: mid(stop, "::before"),
+    pageScroll: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    innerScroll: wide.map((n) => n.tagName + "." + n.className),
+    main: Math.round(main.getBoundingClientRect().width),
+    afterLefts: lefts("figure.after"),
+    fieldLefts: lefts(".fields > div"),
+    light: contrast("light"),
+    dark: contrast("dark"),
+    order,
+    earlierOpen: earlier ? earlier.open : null,
+    earlierHolds: earlier ? Boolean(earlier.querySelector("#run-1")) : false,
+  });
+}, 2500);
+</script>
+"""
+
+
+def payload(run_title):
+    return {
+        "title": "PR #1: layout",
+        "skill": "/dev:provide-feedback",
+        "run": {
+            "title": run_title,
+            "head": "abc1234",
+            "answer": "Look at the tests first.",
+            "visuals": [{"question": "How many rows?", "bars": [["valid", 1]]}],
+            "columns": [
+                {"key": "status", "label": "Status"},
+                {"key": "where", "label": "Where", "mono": True},
+                {"key": "what", "label": "What"},
+                {"key": "why", "label": "Why"},
+            ],
+            "rows": [{
+                "section": "Tests",
+                "title": "Two checks test nothing",
+                "cells": {"status": "valid", "where": "libs/" + "very-long-folder-name/" * 8 + "file.ts:96", "what": "The PR changes 37 files, and 7 of them have 3 or more importers.", "why": "A reviewer must read every change together, and a revert removes all of them."},
+                "before": {"code": "  " + LONG},
+                "solutions": [
+                    {"title": "Drop both checks", "how": "Delete them.", "after": {"code": "- " + LONG + "\n+ " + LONG}},
+                    {"title": "Keep one", "how": "Delete one.", "after": {"code": "- " + LONG}},
+                    {"title": "Move them", "how": "Move them.", "after": {"code": "+ " + LONG}},
+                ],
+                "controls": [{"key": "pick", "label": "Your pick", "kind": "choice", "note": "Note"}],
+            }],
+        },
+    }
+
+
+def write(path, title):
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        json.dump(payload(title), f)
+    subprocess.run(["python3", str(HERE / "write_report.py"), path, f.name], check=True, capture_output=True)
+    os.remove(f.name)
+
+
+def probe(path, width):
+    html = Path(path).read_text().replace("</body>", PROBE + "</body>")
+    page = Path(path).with_name(f"probe_{width}.html")
+    page.write_text(html)
+    out = subprocess.run(
+        [CHROME, "--headless=new", "--disable-gpu", f"--window-size={width},1000", "--virtual-time-budget=6000", "--dump-dom", page.as_uri()],
+        capture_output=True, text=True, timeout=60,
+    ).stdout
+    found = re.search(r'data-probe="([^"]*)"', out)
+    if not found:
+        raise AssertionError("the probe did not run")
+    return json.loads(found.group(1).replace("&quot;", '"').replace("&amp;", "&"))
+
+
+@unittest.skipUnless(os.path.exists(CHROME), "needs Google Chrome")
+class Layout(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = tempfile.mkdtemp()
+        path = os.path.join(cls.dir, "walkthrough_x.html")
+        write(path, "First run")
+        write(path, "Second run")
+        cls.at = {w: probe(path, w) for w in (1440, 2560)}
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.dir)
+
+    def test_nothing_scrolls_sideways(self):
+        for width, p in self.at.items():
+            self.assertFalse(p["pageScroll"], width)
+            self.assertEqual(p["innerScroll"], [], width)
+
+    def test_the_main_column_grows_past_1440_and_stops_at_2560(self):
+        self.assertGreater(self.at[2560]["main"], self.at[1440]["main"] + 400)
+        self.assertLessEqual(self.at[2560]["main"], 2560)
+
+    def test_each_option_and_field_takes_the_full_width(self):
+        for width, p in self.at.items():
+            self.assertEqual(len(set(p["afterLefts"])), 1, width)
+            self.assertEqual(len(set(p["fieldLefts"])), 1, width)
+
+    def test_a_diff_line_is_readable_in_both_schemes(self):
+        p = self.at[1440]
+        self.assertGreaterEqual(p["light"], 4.5)
+        self.assertGreaterEqual(p["dark"], 4.5)
+
+    def test_the_timeline_line_runs_through_the_centre_of_each_dot(self):
+        p = self.at[1440]
+        self.assertEqual(p["dot"], p["line"])
+
+    def test_the_prompt_follows_the_latest_run_and_earlier_runs_fold(self):
+        p = self.at[1440]
+        order = p["order"]
+        self.assertEqual(order[0], "run-2")
+        self.assertLess(order.index("prompt-section"), order.index("details.earlier"))
+        self.assertFalse(p["earlierOpen"])
+        self.assertTrue(p["earlierHolds"])
+
+
+if __name__ == "__main__":
+    unittest.main()
