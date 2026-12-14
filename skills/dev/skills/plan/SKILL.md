@@ -2,7 +2,6 @@
 name: plan
 description: Turn a spec or a ticket into a plan of vertical steps, in its own worktree.
 argument-hint: "<ticket key(s) | parent | spec path>"
-disable-model-invocation: true
 ---
 
 # Plan
