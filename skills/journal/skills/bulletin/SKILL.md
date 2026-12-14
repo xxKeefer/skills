@@ -47,7 +47,7 @@ page has no suggestion row, no choice control, no prompt, and no script.
    its line. A `place=<label or name>` argument replaces the places for this run: a label of the
    config picks that place, and any other value is one place name.
 4. Defaults: the paper name is "The Obsidian Oracle", so the bulletin is "The Obsidian Oracle
-   Bulletin". The accent is oxblood, `#8b1e3f`. No places.
+   Bulletin". The accent is `var(--omen)`. No places.
 5. The vault root is the parent of the journal folder. Find the inbox with
    `/discover-vault-directory *notes`, and the projects folder with
    `/discover-vault-directory *projects`.

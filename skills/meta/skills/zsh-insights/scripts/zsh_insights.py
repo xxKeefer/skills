@@ -210,16 +210,47 @@ def analyse(entries, aliases, window, now):
 
 
 STYLE = """
-body { font: 15px/1.5 -apple-system, system-ui, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-h1 { margin-bottom: 0; } .sub { color: #666; margin-top: .25rem; }
-table { border-collapse: collapse; width: 100%; margin: .5rem 0 1.5rem; }
-th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #ddd; vertical-align: top; }
-th { background: #f5f5f5; } td.n { font-weight: bold; }
-pre { margin: 0; white-space: pre-wrap; font-size: 13px; }
-.bar { background: #4a7bd0; height: .8rem; display: inline-block; }
+:root {
+  color-scheme: light dark;
+  --canvas: light-dark(#ffffff, #000000);
+  --surface-1: light-dark(#f5f5f5, #121212);
+  --surface-2: light-dark(#ebebeb, #1e1e1e);
+  --fg: light-dark(#121212, #f2f2f2);
+  --muted: light-dark(#5f5f5f, #a3a3a3);
+  --rule: light-dark(#dfdfdf, #2a2a2a);
+  --omen: light-dark(#6641c1, #ff00ff);
+  --on-omen: light-dark(#ffffff, #000000);
+  --success: light-dark(#1a6b30, #4ade80);
+  --info: light-dark(#0b5cad, #60a5fa);
+  --warning: light-dark(#8a5a00, #fbbf24);
+  --danger: light-dark(#b3261e, #f87171);
+  --radius: 4px;
+  --heading: "Noto Serif", Georgia, serif;
+  --body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { accent-color: var(--omen); }
+body { font: 1rem/1.55 var(--body); max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; background: var(--canvas); color: var(--fg); }
+a { color: inherit; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+a:hover { color: var(--omen); }
+h1, h2, h3 { font-family: var(--heading); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0; }
+h2 { font: 700 0.707rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--omen); border-top: 2px solid var(--rule); padding-top: 12px; margin: 40px 0 12px; }
+h3 { font-size: 1.414rem; margin: 24px 0 8px; }
+.sub { color: var(--muted); margin: 4px 0 0; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 24px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 700 0.707rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+code, pre { font-family: var(--mono); }
+.ph { vertical-align: -0.125em; margin-right: 4px; }
+td.n { font-weight: 700; font-family: var(--mono); }
+pre { margin: 0; white-space: pre-wrap; font-size: 0.85rem; }
+.bar { background: var(--omen); height: 0.8rem; display: inline-block; border-radius: var(--radius); }
 .hours { display: flex; align-items: flex-end; gap: 2px; height: 80px; }
-.hours div { flex: 1; background: #4a7bd0; }
-.reply { background: #fff8dc; padding: .75rem 1rem; border-left: 4px solid #e0b400; }
+.hours div { flex: 1; background: var(--omen); border-radius: var(--radius) var(--radius) 0 0; }
+.reply { background: var(--surface-1); padding: 12px 16px; border-radius: var(--radius); }
+code { background: var(--surface-2); padding: 1px 4px; border-radius: var(--radius); }
 """
 
 
@@ -242,7 +273,7 @@ def render(analysis, suggestions):
 
     if suggestions.get("observations"):
         items = "".join(f"<li>{html.escape(o)}</li>" for o in suggestions["observations"])
-        parts.append(f"<h2>At a glance</h2><ul>{items}</ul>")
+        parts.append(f"<h2><i class='ph ph-info'></i>At a glance</h2><ul>{items}</ul>")
 
     rows = [f"<tr><td class='n'>{i}</td>{cell(s['kind'])}{cell(s['name'])}{cell(s['definition'], code=True)}"
             f"{cell(s['module'])}{cell(s['uses'])}{cell(s['all_time'])}{cell(s['saved'])}{cell(s['why'])}</tr>"
@@ -253,7 +284,7 @@ def render(analysis, suggestions):
     rows = [f"<tr>{cell(a['alias'])}{cell(a['expansion'], code=True)}{cell(a['long_form_uses'])}"
             f"{cell(a['alias_uses'])}</tr>" for a in analysis["unused_aliases"]]
     if rows:
-        parts.append("<h2>Shortcuts you have but do not use</h2>" + table(
+        parts.append("<h2><i class='ph ph-warning'></i>Shortcuts you have but do not use</h2>" + table(
             ["Alias", "Expands to", "Long form typed", "Alias typed"], rows))
 
     peak = max([p["uses"] for p in analysis["programs"]] or [1])
@@ -270,9 +301,10 @@ def render(analysis, suggestions):
     if rows:
         parts.append("<h3>By month</h3>" + table(["Month", "Uses", "Top programs"], rows))
 
-    parts.append("<p class='reply'>Reply in the chat with the numbers to apply, such as <code>1 3 5</code>. "
+    parts.append("<p class='reply'><i class='ph ph-chat-text'></i>Reply in the chat with the numbers to apply, such as <code>1 3 5</code>. "
                  "To rename one, write <code>2 as gpl</code>.</p>")
     return (f"<!doctype html><html><head><meta charset='utf-8'><title>zsh insights</title>"
+            f"<meta name='color-scheme' content='light dark'><link rel='preconnect' href='https://fonts.googleapis.com'><link rel='preconnect' href='https://fonts.gstatic.com' crossorigin><link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Serif:ital,wght@0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap'><link rel='stylesheet' href='https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css'>"
             f"<style>{STYLE}</style></head><body>{''.join(parts)}</body></html>")
 
 

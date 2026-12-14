@@ -9,7 +9,8 @@ description: >
 # Write Report
 
 A report is one HTML file: [`template.html`](template.html) plus one JSON block that holds every
-run. The page builds itself from the JSON, so a re-run changes only the JSON.
+run. The page builds itself from the JSON, so a re-run changes only the JSON. The page follows the
+brand in [`brand.md`](brand.md): its palette in light and dark mode, its fonts, and Phosphor icons.
 
 Write every sentence in the report in Simplified Technical English. Read [`STE.md`](../../STE.md)
 before you write, and follow every rule in it.
