@@ -1,27 +1,34 @@
 ---
 name: review-pr
-description: Review someone else's PR with review and refine, and draft the review comments and a verdict. Posts nothing until you say so.
-argument-hint: "<PR number | URL | branch>"
+description: Review a PR, yours or someone else's, as a walkthrough report of its refine scores, with a before and after picture for each problem, and prompts that your picks and replies build.
+argument-hint: "[PR | branch]"
 ---
 
 # Review PR
 
-`$SKILL_DIR` is this skill's base directory.
+A walkthrough report is a `/write-report` report in one set layout. The user decides from the pictures, so draw each point, and keep the words short.
 
-A comment on someone else's PR names a defect inside the scope of the ticket. An improvement, a wider scope, or a preference of the user is not a comment.
+1. **Resolve.** Run `gh pr view <n> --json number,title,url,state,author,headRefOid,baseRefName`, else use the branch and its base. If the PR is not open, stop. The PR is the user's own when its author is the login from `gh api user`, or when there is no PR.
+2. **Check out.** On someone else's PR, run `git fetch origin pull/<n>/head` and `git worktree add --detach <repo>.pr-<n> FETCH_HEAD`, and run the repo's install command there. Work only in that worktree. On the user's own PR, work in their branch.
+3. **Read what was said.** Read the PR body, the commits, `gh pr checks <n>`, and every review and thread. Each earlier comment is a candidate problem, not a fact, the user's own included. On the user's own PR, keep each open thread (`gh api graphql` on `reviewThreads`, unresolved only).
+4. **Scores.** Use the `refine` scores from this session for the same head. Else run `/dev:refine` on the PR or branch for its seven scores and actions only, with the candidates as extra actions, and fix nothing.
+5. **Problems.** For each dimension that is not `good`, write one row for each action, count, or proven candidate that moves the score:
+   - `section`: the dimension. `title`: the fault in under ten words.
+   - `cells`: `where` (`file:line`, mono, linked to the head commit), `what` (one sentence with the count), `why` (one sentence on what breaks for a user or a reader), and `thread` (mono) when an open thread is about it.
+   - `before`: one visual of the code as it is. `solutions`: one or more, the recommended one first, each with a `title`, a one-sentence `how`, and an `after` visual of the same view.
+   - Each visual is the smallest of `code` (a line that starts with `+` or `-` is a diff line), `mermaid` (imports, calls, a PR stack), or `html` (inline SVG for counts or coverage). Keep it under 15 lines or 8 nodes. Draw the same nodes before and after, so that only the change moves.
+   - A thread with no problem becomes its own row, in the dimension that fits it.
+6. **Controls.** Give each row two lines:
+   - On the user's own PR: `{"key": "pick", "label": "Your pick", "kind": "choice", "note": "Note for this pick", "skill": "/dev:resolve-feedback"}`, and `{"key": "reply", "label": "Your reply", "kind": "ticks", "options": ["reply", "resolve"], "note": "Reply", "skill": "/dev:provide-feedback"}`, with a `draft` reply when the row has a thread.
+   - On someone else's PR: `{"key": "pick", "label": "Your pick", "kind": "choice", "note": "Note for this pick"}`, and `{"key": "feedback", "label": "Your feedback", "kind": "choice", "options": ["post", "ask"], "note": "Comment"}`, with a `draft` comment: the defect, why it matters, and the fix, with no praise. Both go to `/dev:provide-feedback`.
+7. **Write.** Run `/write-report` with:
+   - kind `walkthrough`, the title `PR #<n>: <PR title>`, `head` the short head SHA, and `skill` `/dev:provide-feedback`.
+   - `meta`: `PR` as a link, and `Base`. `answer`: the verdict, and what to look at first, in two sentences.
+   - `sections`: the seven dimensions in `refine`'s order, Radius to Performance. Each has `badge` its score, `tone` (`danger` for poor, `warning` for ok, `success` for good), and a one-sentence `summary` with the counts.
+   - `visuals`: one radar with no `section`: `{"question": "How does the PR score?", "radar": {"levels": ["poor", "ok", "good"], "axes": [["Radius", "<score>"], ...]}}`.
+   - `columns`: `where` (mono), `what`, `why`, and `thread` (mono). `rows`: the problems.
+8. **Clean up.** Run `git worktree remove --force <repo>.pr-<n>` when you made one.
 
-1. **Resolve.** Run `gh pr view <n> --json number,title,url,state,author,headRefName,headRefOid,baseRefName`. If the state is not `OPEN`, stop. If the author is the user, say to use `/dev:refine` and stop.
-2. **Check out.** Run `git fetch origin pull/<n>/head`. Make a detached worktree beside the repo: `git worktree add --detach <repo>.pr-<n> FETCH_HEAD`. Run the repo's install command there. If it fails, say that no test can run, and prove each finding by a read. Work only in the worktree, and tell each subagent to write only there. The user's folder, branch, and caches do not change.
-3. **Read what was said.** Read the PR body, each commit message, the checks (`gh pr checks <n>`), and every review and thread (`gh api repos/{owner}/{repo}/pulls/<n>/reviews` and `.../comments`). Each earlier comment is a candidate finding, not a fact. This includes a comment from an AI review and a comment that the user posted.
-4. **Review and refine.** In the worktree, read `$SKILL_DIR/../review/SKILL.md` in full and follow it on the PR, with the candidates from step 3. Then run `/dev:refine` on the PR for its seven scores only. The code is not the user's, so neither fixes anything. List each earlier comment by the user that the code now proves wrong.
-5. **Draft.** Turn each `review` finding into one review comment: `file:line`, the AC or the defect, what is wrong, and the change that fixes it, as a suggestion block when the fix is a few lines. Link each `file:line` to the head commit: `<url of the repo>/blob/<headRefOid>/<path>#L<a>-L<b>`. Rank the comments as `review` ranks the findings. A `refine` action is not a comment. Add no praise.
-6. **Decide.** Write a decision block:
-   - **Verdict.** `APPROVE`, `COMMENT`, or `REQUEST_CHANGES`, with one sentence of reason.
-   - **Before merging.** Each item that must be done before the merge, such as a blocking finding, a failed check, or a PR that must merge first.
-   - **Fine for a ticket.** Each finding that can wait for a later ticket, with the reason.
-   - **Review body.** A draft summary for the review. Label each claim in it `Verified` (a line shows it), `Ran` (a command output shows it), `Inferred` (name the assumption), or `Not checked`.
-7. **Show.** Give each comment an advice: Post for a defect inside an AC, Ask for a question to the author, Skip for the rest, each with a one-line reason. Show the seven `refine` scores, the user's comments that the code proves wrong, the numbered comments with their "Wrong if" lines, and the decision block, through the report tool that the user's instructions name, else as one table in chat with the drafts in a file. Post nothing. Wait for a yes, for all the comments or for the numbers that the user names, and for a verdict.
-8. **Post.** Post the chosen comments and the review body, edited as the user says, as one review through `gh api repos/{owner}/{repo}/pulls/<n>/reviews`. Use the event of the verdict that the user picks.
-9. **Clean up.** Run `git worktree remove --force <repo>.pr-<n>`. Do this also when the user declines or the review finds nothing.
+On the user's own PR, the page builds two prompts: the picks go to `resolve-feedback`, which fixes them, and the replies go to `provide-feedback`, which posts them. Run the first one first, so a reply can name the fix commit. A re-run after fixes adds a new run to the same file.
 
-Done when the user has the scores, the comments, and the decision block, the chosen ones are posted, and the worktree is gone.
+Done when `/write-report` returns the `file://` URL, and the user has it.

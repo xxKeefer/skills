@@ -163,6 +163,7 @@ class CheckReport(unittest.TestCase):
             ({"label": "X", "kind": "ticks", "options": ["a"]}, "no string `key`"),
             ({"key": "x", "label": "X", "kind": "ticks"}, "`ticks` needs `options`"),
             ({"key": "x", "label": "X", "kind": "choice"}, "`choice` needs `options` or row `solutions`"),
+            ({"key": "x", "label": "X", "kind": "ticks", "options": ["a"], "skill": "dev:x"}, "control `skill` starts with `/`"),
         ]
         for control, fragment in cases:
             data = self.data()

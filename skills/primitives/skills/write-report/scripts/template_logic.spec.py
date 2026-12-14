@@ -63,6 +63,21 @@ class Logic(unittest.TestCase):
             "  Note: Fixed in abc.",
         )
 
+    def test_a_control_with_its_own_skill_gets_its_own_block_in_control_order(self):
+        data = report()
+        data["runs"][0]["rows"][0]["controls"][1] = {**data["runs"][0]["rows"][0]["controls"][1], "skill": "/dev:provide-feedback"}
+        state = {"r2.1": {"pick": {"value": ["A"], "note": ""}, "reply": {"value": ["reply"], "note": "Done."}}}
+        text = logic(f"window.Report.prompt({json.dumps(data)}, {json.dumps(state)})")
+        self.assertEqual(
+            text,
+            "/dev:resolve-feedback @/abs/walkthrough_pr-7.html\n"
+            "- r2.1 pick: A. Fail loudly. Show an error.\n"
+            "\n"
+            "/dev:provide-feedback @/abs/walkthrough_pr-7.html\n"
+            "- r2.1 reply: reply\n"
+            "  Note: Done.",
+        )
+
     def test_skip_and_empty_ticks_give_a_hint(self):
         state = {"r2.1": {"pick": {"value": ["skip"], "note": "x"}}}
         self.assertEqual(logic(f"window.Report.prompt({json.dumps(report())}, {json.dumps(state)})"), "Pick or tick a row to build the prompt.")

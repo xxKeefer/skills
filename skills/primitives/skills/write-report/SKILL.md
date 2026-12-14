@@ -45,7 +45,7 @@ shape:
 ```json
 {
   "title": "Review of PR #456",
-  "skill": "/dev:review-pr",
+  "skill": "/dev:provide-feedback",
   "run": {
     "title": "Panel run",
     "head": "4f2c9e1",
@@ -175,7 +175,7 @@ Follow these rules:
   `key`, a `label`, and a `kind`. A `choice` shows one radio for each of its `options`, or for each
   solution when it has none, and Skip. A `ticks` control shows one checkbox for each of its
   `options`, such as `["reply", "resolve"]`. Each line has its own note field. Set `note` for its
-  placeholder, and `draft` to fill it with a draft, such as a reply that the user can edit.
+  placeholder, and `draft` to fill it with a draft, such as a reply that the user can edit. Set `skill` on a control to send its lines to another skill than the top `skill`.
 
 **Done when:** the temp file holds the top fields and the new run.
 
@@ -225,6 +225,7 @@ The report saves no pick, because the prompt is the output. The prompt has this 
 - Each control with a value gives one line: the row ID, the control `key`, and the value. A pick
   of a solution names its letter, title, and `how`. Ticks join with `+`. Skip gives no line.
 - The note of that control goes on the next line, when it has text.
+- A control with its own `skill` puts its lines in a block for that skill. The blocks follow the order of the controls, with a blank line between them.
 
 The skill that the prompt runs reads each named row, and the run that holds it, from the JSON
 block.

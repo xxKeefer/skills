@@ -79,6 +79,8 @@ def check_controls(row, label):
         for key in ("key", "label"):
             if not isinstance(c.get(key), str):
                 found.append((f"{label} has a control with no string `{key}`", f"set `{key}` to a string"))
+        if "skill" in c and not (isinstance(c["skill"], str) and c["skill"].startswith("/")):
+            found.append((f"{label}: control `skill` starts with `/`", "name the skill with its plugin prefix, such as `/dev:fix`"))
         kind = c.get("kind")
         if kind not in ("choice", "ticks"):
             found.append((f"{label}: control kind is `choice` or `ticks`", "set `kind` to `choice` or `ticks`"))

@@ -132,13 +132,16 @@
           }));
         },
         prompt(data, state) {
-          const lines = [];
+          const blocks = new Map();
           for (const run of data.runs) {
             for (const row of run.rows || []) {
               for (const c of row.controls || []) {
+                const skill = c.skill || data.skill;
+                if (!blocks.has(skill)) blocks.set(skill, []);
                 const s = (state[row.id] || {})[c.key];
                 const value = (s && s.value) || [];
                 if (!value.length || value[0] === "skip") continue;
+                const lines = blocks.get(skill);
                 if (c.kind === "choice") {
                   const sol = (row.solutions || []).find((x) => x.id === value[0]);
                   lines.push(`- ${row.id} ${c.key}: ${sol ? `${sol.id}. ${sol.title}. ${sol.how}` : value[0]}`);
@@ -149,8 +152,9 @@
               }
             }
           }
-          if (!lines.length) return "Pick or tick a row to build the prompt.";
-          return [`${data.skill} @${data.path}`, ...lines].join("\n");
+          const used = [...blocks].filter(([, lines]) => lines.length);
+          if (!used.length) return "Pick or tick a row to build the prompt.";
+          return used.map(([skill, lines]) => [`${skill} @${data.path}`, ...lines].join("\n")).join("\n\n");
         },
       };
     </script>
