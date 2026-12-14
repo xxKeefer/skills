@@ -14,7 +14,7 @@ A walkthrough report is a `/write-report` report in one set layout. The user dec
 4. **Scores.** Use the `refine` scores from this session for the same head. Else run `/dev:refine` on the PR or branch for its seven scores and actions only, with the candidates as extra actions, and fix nothing.
 5. **Problems.** For each dimension that is not `good`, write one row for each action, count, or proven candidate that moves the score:
    - `section`: the dimension. `title`: the fault in under ten words.
-   - `cells`: `where` (`file:line`, mono, linked to the head commit), `what` (one sentence with the count), `why` (one sentence on what breaks for a user or a reader), and `thread` (mono) when an open thread is about it.
+   - `cells`: `where` (`file:line`, mono). On the user's own PR, link it to the line in the editor that the user's instructions name, else to the head commit, `what` (one sentence with the count), `why` (one sentence on what breaks for a user or a reader), and `thread` (mono) when an open thread is about it.
    - `before`: one visual of the code as it is. `solutions`: one or more, the recommended one first, each with a `title`, a one-sentence `how`, and an `after` visual of the same view.
    - Each visual is the smallest of `code` (a line that starts with `+` or `-` is a diff line), `mermaid` (imports, calls, a PR stack), or `html` (inline SVG for counts or coverage). Keep it under 15 lines or 8 nodes. Draw the same nodes before and after, so that only the change moves.
    - A thread with no problem becomes its own row, in the dimension that fits it.
