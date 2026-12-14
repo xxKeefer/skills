@@ -8,7 +8,7 @@ goal: <one-sentence goal>
 # Optional. Remove each key that does not apply.
 spec: <path or URL of the spec>
 builds_on: <KEY of the ticket below this one in the stack>
-merge: <how the PR merges, from /split-ticket>
+merge: <how the PR merges, from the plan>
 ---
 
 # Plan: <KEY> <title>

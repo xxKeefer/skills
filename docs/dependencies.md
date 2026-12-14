@@ -14,13 +14,10 @@ block in `~/.claude/AGENTS.md` maps each role to a tool. `/install-agents-md` wr
 
 | Role | Read by | Example tool |
 |---|---|---|
-| Tracker | `/gazette`, `/pick-next-task`, `/stand-up`, `/diagnose` | An issue tracker MCP server |
-| Code host | `/why`, the PR skills | `gh` |
+| Tracker | `/dev:spec`, `/dev:refine-ticket`, `/dev:run`, `/dev:tidy-up` | An issue tracker MCP server |
+| Code host | `/dev:why`, the PR skills | `gh` |
 | Browser | `/qa-screenshots` | A browser that the agent drives |
-| Notifier | `/babysit` | `notify-send` |
 | Web reader | `/look-up` | `defuddle parse <url> --md` |
-| Editor | `/visualise-pr` | Zed, `zed://file/<abs path>:<line>` |
-| Complexity | `/visualise-pr` | `lizard --csv` |
 
 A role that says `none` makes the skill skip the step and say so. [ADR 0018](adr/0018-named-cli-tools-through-tool-roles.md) sets this rule: a skill depends on a named CLI tool only through a role.
 
@@ -31,15 +28,12 @@ Run `/check-dependencies` to see which of these tools this machine lacks. It rea
 
 | Tool | Kind | Needed by | Without it |
 |---|---|---|---|
-| `git` | Hard | Every engineering skill | The skill stops |
+| `git` | Hard | Every dev skill | The skill stops |
 | `python3` | Hard | The skill scripts and their checks | A script step fails. An import scan found only the standard library and local modules |
-| `gh` | Hard | `/create-pr`, `/post-review-comments`, `/apply-review`, `/review-pr` | No PR is opened or read |
-| `gh stack` | Soft | `/create-pr`, `/apply-review`, `/claim`, `/happy-path` | The skill treats the branch as a plain branch |
-| `jq` | Hard where used | `/create-pr`, `/post-review-comments`, `/apply-review`, `/mob-review` | The step that builds JSON for the code host fails |
-| `wt` (worktrunk) | Hard for `/claim`, soft elsewhere | `/claim`, `/squash-bugs`, `/stand-up`, `/install-agents-md` | `/claim` stops. The others skip the worktree view |
-| `lizard` | Soft | `/visualise-pr`, through the Complexity role | The report labels each complexity value as an estimate and gives the install command |
+| `gh` | Hard | `/dev:create-pr`, `/dev:review-pr`, `/dev:resolve-feedback` | No PR is opened or read |
+| `gh stack` | Soft | `/dev:create-pr`, `/dev:tidy-up` | The skill treats the branch as a plain branch |
+| `wt` (worktrunk) | Soft | `/install-agents-md` | The skill skips the worktree view |
 | `defuddle` | Soft | `/look-up`, through the Web reader role | `/look-up` uses the agent's own fetch tool |
-| `notify-send` or a like tool | Soft | `/babysit`, through the Notifier role | No alert shows |
 
 ## Obsidian
 

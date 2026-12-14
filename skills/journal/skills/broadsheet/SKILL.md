@@ -5,7 +5,7 @@ description: >
   week's story, the compass of filled reflections and trends, today's weather, chore rates, the
   goal ledger, the inbox, stale and archived notes, folder layout, project boards, and an
   editorial. Each suggestion has a choice and a comment, and the page builds two editable prompts:
-  vault maintenance for /journal:act-on-broadsheet, and skill suite changes for the engineering
+  vault maintenance for /journal:act-on-broadsheet, and skill suite changes for the dev
   flow. Use when the user says "broadsheet" or wants a newspaper of their
   vault.
 disable-model-invocation: true
@@ -18,7 +18,7 @@ The journal domain's weekly newspaper. The front page tells the last 7 days from
 inside pages look across the whole vault, and suggest what to file, archive, delete, or
 reorganise. The user picks a choice on each suggestion, and the page builds two prompts, which the
 user can edit before they copy them. The vault prompt goes to `/journal:act-on-broadsheet`, which
-applies it with no review. The suite prompt goes to the engineering flow (`/engineering:spec`,
+applies it with no review. The suite prompt goes to the dev flow (`/dev:spec`,
 then plan and build), so each change gets tests and review.
 
 `$SKILL_DIR` is this skill's base directory. The page is [`template.html`](template.html). The

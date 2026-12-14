@@ -9,7 +9,7 @@ This repo is **single-context**.
 
 ## Consumer rules
 
-- Skills that need domain language (`/improve-codebase-architecture`, `/diagnose`, `/tdd`) read
+- Skills that need domain language (`/dev:spec`, `/dev:diagnose`, `/dev:review`) read
   `CONTEXT.md` first and use its terms verbatim.
 - Respect ADRs in the area you're changing; record new decisions rather than silently
   reversing old ones.

@@ -5,7 +5,7 @@ no row for a role, use the session model.
 
 | Role              | Who                                                          | Model     | Effort |
 | ----------------- | ------------------------------------------------------------ | --------- | ------ |
-| judgement         | `/work-on`, `spec`, `plan`, `grill`, `retro`, review triage  | `opus`    | medium |
+| judgement         | `spec`, `plan`, `grill`, `retro`, review triage           | `opus`    | medium |
 | worker            | each `build` step, `implement`, `fix`                        | `opus`    | medium |
 | mechanical worker | a step that `/plan` marks mechanical: rename, codemod, move  | `sonnet`  | medium |
 | reviewer          | each persona lane                                            | `opus`    | medium |

@@ -289,7 +289,7 @@
   </div>
   <div class="prompt">
     <h3>Skill suite changes</h3>
-    <p class="legend">Goes to the engineering flow: spec, plan, build, test, review. A row can relate to a vault row. Edit it before you copy it.</p>
+    <p class="legend">Goes to the dev flow: spec, plan, build, test, review. A row can relate to a vault row. Edit it before you copy it.</p>
     <textarea id="prompt-suite" class="prompt-box" data-kind="suite" aria-label="Prompt for skill suite changes"></textarea>
     <div class="buttons"><button type="button" data-copy="suite">Copy</button> <button type="button" data-reset="suite">Reset</button></div>
   </div>
@@ -308,7 +308,7 @@
   const HEAD = {
     vault: ["/journal:act-on-broadsheet", "Rows (id | choice | section | row | comment):"],
     suite: [
-      "/engineering:spec",
+      "/dev:spec",
       "Change the skill suite from these broadsheet rows. Plan the changes, then build them with tests and review.",
       "Rows (id | choice | section | row | comment, with relates: <vault row id> when a row points at a vault row):",
     ],

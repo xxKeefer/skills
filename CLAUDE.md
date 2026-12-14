@@ -49,9 +49,9 @@ Everything-agnostic. Skills encode *how to think about problems*, not how to use
 A skill should work equally well whether you're writing Rust, TypeScript, Python, or anything
 else. No framework lock-in, no language assumptions, no tool dependencies beyond the agent itself.
 
-There are two exceptions: the rules that `/install-rules` ships, and the `engineering` personas.
-A rule is an opinionated convention for one file type, and a persona reviews one lane of a diff,
-so both name languages, frameworks, and tools. Neither names employer or client code.
+There is one exception: the rules that `/install-rules` ships. A rule is an opinionated convention
+for one file type, so it names languages, frameworks, and tools. It names no employer or client
+code.
 
 A skill does not restate an employer's internal docs, even with the names removed. No regex
 checks this rule, so it binds whoever imports a skill. The pre-commit hook checks only the names.
