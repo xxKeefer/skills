@@ -9,7 +9,7 @@ import sys
 BLOCK = re.compile(r'(<script type="application/json" id="runs">)(.*?)(</script>)', re.S)
 
 
-TYPES = ("mermaid", "bars", "table", "html")
+TYPES = ("mermaid", "bars", "table", "html", "radar", "code")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 
 
@@ -21,7 +21,7 @@ def texts(value):
             yield from texts(item)
     elif isinstance(value, dict):
         for key, item in value.items():
-            if key not in ("mermaid", "html"):
+            if key not in ("mermaid", "html", "radar", "code"):
                 yield from texts(item)
 
 
@@ -47,7 +47,68 @@ def check_visuals(visuals, label):
         if not isinstance(v.get("question"), str):
             found.append((f"{label} has a visual with no string `question`", "set `question` to the question that the visual answers"))
         if sum(key in v for key in TYPES) != 1:
-            found.append((f"{label} has a visual without exactly one of `mermaid`, `bars`, `table`, `html`", "give each visual one type"))
+            found.append((f"{label} has a visual without exactly one of `mermaid`, `bars`, `table`, `html`, `radar`, `code`", "give each visual one type"))
+        elif "radar" in v:
+            found.extend(check_radar(v["radar"], label))
+    return found
+
+
+def check_radar(radar, label):
+    levels = radar.get("levels") if isinstance(radar, dict) else None
+    axes = radar.get("axes") if isinstance(radar, dict) else None
+    if not (isinstance(levels, list) and len(levels) >= 2 and isinstance(axes, list) and axes):
+        return [(f"{label} has a radar with no `levels` or `axes`", "give `levels`, low to high, and `axes` as `[name, level]` pairs")]
+    return [
+        (f"{label}: radar axis `{axis[0] if isinstance(axis, list) and axis else axis}` has a level that is not in `levels`", "use one of the `levels` for each axis")
+        for axis in axes
+        if not (isinstance(axis, list) and len(axis) == 2 and axis[1] in levels)
+    ]
+
+
+def check_controls(row, label):
+    controls = row.get("controls")
+    if controls is None:
+        return []
+    if not isinstance(controls, list):
+        return [(f"{label} has bad `controls`", "make `controls` a list of objects")]
+    found = []
+    for c in controls:
+        if not isinstance(c, dict):
+            found.append((f"{label} has a control that is not an object", "make each control an object"))
+            continue
+        for key in ("key", "label"):
+            if not isinstance(c.get(key), str):
+                found.append((f"{label} has a control with no string `{key}`", f"set `{key}` to a string"))
+        kind = c.get("kind")
+        if kind not in ("choice", "ticks"):
+            found.append((f"{label}: control kind is `choice` or `ticks`", "set `kind` to `choice` or `ticks`"))
+        elif kind == "ticks" and not c.get("options"):
+            found.append((f"{label}: a `ticks` control `ticks` needs `options`", "list the actions to tick in `options`"))
+        elif kind == "choice" and not (c.get("options") or row.get("solutions")):
+            found.append((f"{label}: a `choice` control `choice` needs `options` or row `solutions`", "list the options, or give the row `solutions`"))
+    return found
+
+
+def check_solutions(row, label):
+    solutions = row.get("solutions")
+    if solutions is None:
+        return []
+    if not isinstance(solutions, list) or not solutions:
+        return [(f"{label} has bad `solutions`", "make `solutions` a list of objects")]
+    found = []
+    if not isinstance(row.get("before"), dict):
+        found.append((f"{label} has `solutions` but no `before` visual", "add a `before` visual of the code as it is"))
+    else:
+        found.extend(check_visuals([row["before"]], f"{label} `before`"))
+    for s in solutions:
+        sid = s.get("id") if isinstance(s, dict) else None
+        for key in ("title", "how"):
+            if not (isinstance(s, dict) and isinstance(s.get(key), str) and s[key]):
+                found.append((f"{label}: solution `{sid}` needs `{key}`", f"set `{key}` to a string"))
+        if not (isinstance(s, dict) and isinstance(s.get("after"), dict)):
+            found.append((f"{label}: solution `{sid}` needs `after`", "add an `after` visual of the same view as `before`"))
+        else:
+            found.extend(check_visuals([s["after"]], f"{label}: solution `{sid}` `after`"))
     return found
 
 
@@ -60,9 +121,8 @@ def check_row(row, label):
         found.append((f"{label}: a row has no string `id`", "set `id` to a string"))
     if not isinstance(row.get("cells"), dict):
         found.append((f"{label}: row `{row_id}` has no `cells` object", "set `cells` to an object"))
-    ticks = row.get("ticks")
-    if not (ticks is None or (isinstance(ticks, list) and all(isinstance(t, str) for t in ticks))):
-        found.append((f"{label}: row `{row_id}` has bad `ticks`", "make `ticks` a list of strings"))
+    found.extend(check_controls(row, f"{label}: row `{row_id}`"))
+    found.extend(check_solutions(row, f"{label}: row `{row_id}`"))
     found.extend(check_visuals(row.get("visuals"), f"{label}: row `{row_id}`"))
     return found
 
@@ -84,6 +144,15 @@ def check_run(run):
     visuals = run.get("visuals")
     shown = isinstance(visuals, list) and any(isinstance(v, dict) and not v.get("fold") for v in visuals)
     found.extend(check_visuals(visuals, label))
+    sections = run.get("sections")
+    if sections is not None:
+        names = [s.get("name") for s in sections] if isinstance(sections, list) and all(isinstance(s, dict) for s in sections) else None
+        if names is None or not all(isinstance(n, str) for n in names):
+            found.append((f"{label}: bad `sections`", "make `sections` a list of objects with a string `name`"))
+        else:
+            used = [x.get("section") for x in (visuals or []) + (rows if isinstance(rows, list) else []) if isinstance(x, dict) and x.get("section")]
+            for name in sorted(set(used) - set(names)):
+                found.append((f"{label}: section `{name}` is not in the run `sections`", "add it to `sections`, or fix the name"))
     if rows and not shown:
         found.append((f"{label}: has rows but no visual that shows unfolded", "add a visual before the rows, such as `bars` of the rows by status"))
     if rows and not isinstance(rows, list):

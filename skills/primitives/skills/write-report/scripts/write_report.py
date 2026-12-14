@@ -64,10 +64,10 @@ def main():
     new_run.setdefault("date", datetime.date.today().isoformat())
     for n, row in enumerate(new_run.get("rows", []), start=1):
         row.setdefault("id", f"r{new_run['run']}.{n}")
+        for solution, letter in zip(row.get("solutions", []), "ABCDEFGHIJ"):
+            solution.setdefault("id", letter)
 
     data = {"title": given.get("title", "Report"), "path": report, "skill": given.get("skill", "")}
-    if "track" in given:
-        data["track"] = given["track"]
     data["runs"] = sorted([new_run] + earlier, key=lambda r: r["run"], reverse=True)
 
     body = json.dumps(data, indent=1, ensure_ascii=False).replace("</", "<\\/")
