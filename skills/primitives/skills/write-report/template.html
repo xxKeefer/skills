@@ -383,12 +383,21 @@
         top.append(make("span", "kicker text-muted", kickers.join(" · ")));
         const title = headline(run, row);
         art.append(make("h3", "", title));
+        const folds = rest.filter((c) => c.fold && cells[c.key]);
+        const placed = new Set();
+        const foldCell = (col) => {
+          const fold = make("details", "mt-4 text-[16px]");
+          fold.append(make("summary", "label cursor-pointer", col.label), make("div", "cell mt-2 border-l-2 border-accent pl-3", cells[col.key]));
+          return fold;
+        };
         const fields = make("div", "fields");
         for (const col of rest.filter((c) => !c.mono && !c.fold && !short(c))) {
           let text = cells[col.key] ?? "";
           if (!row.title && text.startsWith(title)) text = text.slice(title.length).trim();
           if (!text) continue;
-          fields.appendChild(make("div")).append(make("p", "label", col.label), make("p", "cell", text));
+          const field = fields.appendChild(make("div"));
+          field.append(make("p", "label", col.label), make("p", "cell", text));
+          for (const under of folds.filter((c) => c.under === col.key)) { field.append(foldCell(under)); placed.add(under); }
         }
         if (fields.children.length) art.append(fields);
         if ((row.visuals || []).length) {
@@ -407,10 +416,7 @@
             afters.append(fig);
           });
         }
-        for (const col of rest.filter((c) => c.fold && cells[c.key])) {
-          const fold = art.appendChild(make("details", "mt-4 text-[16px]"));
-          fold.append(make("summary", "label cursor-pointer", col.label), make("div", "cell mt-2 border-l-2 border-accent pl-3", cells[col.key]));
-        }
+        for (const col of folds.filter((c) => !placed.has(c))) art.append(foldCell(col));
         if (data.skill) for (const c of row.controls || []) art.append(controlLine(row, c));
         return art;
       };

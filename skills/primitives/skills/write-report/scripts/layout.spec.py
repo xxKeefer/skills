@@ -66,6 +66,12 @@ setTimeout(() => {
     light: contrast("light"),
     dark: contrast("dark"),
     order,
+    folds: [...document.querySelectorAll("article details")].filter((n) => !n.closest("details.earlier")).map((n) => ({
+      label: n.querySelector("summary").textContent,
+      under: n.closest(".fields > div")?.querySelector(".label").textContent ?? null,
+      open: n.open,
+      text: n.querySelector(".cell").textContent,
+    })),
     earlierOpen: earlier ? earlier.open : null,
     earlierHolds: earlier ? Boolean(earlier.querySelector("#run-1")) : false,
   });
@@ -88,11 +94,14 @@ def payload(run_title):
                 {"key": "where", "label": "Where", "mono": True},
                 {"key": "what", "label": "What"},
                 {"key": "why", "label": "Why"},
+                {"key": "advice", "label": "Advice"},
+                {"key": "repro", "label": "How to reproduce", "fold": True, "under": "why"},
+                {"key": "log", "label": "Log", "fold": True, "under": "advice"},
             ],
             "rows": [{
                 "section": "Tests",
                 "title": "Two checks test nothing",
-                "cells": {"status": "valid", "where": "libs/" + "very-long-folder-name/" * 8 + "file.ts:96", "what": "The PR changes 37 files, and 7 of them have 3 or more importers.", "why": "A reviewer must read every change together, and a revert removes all of them."},
+                "cells": {"status": "valid", "where": "libs/" + "very-long-folder-name/" * 8 + "file.ts:96", "what": "The PR changes 37 files, and 7 of them have 3 or more importers.", "why": "A reviewer must read every change together, and a revert removes all of them.", "repro": "1. Open the cart.\n2. Stop the server.", "log": "No output."},
                 "before": {"code": "  " + LONG},
                 "solutions": [
                     {"title": "Drop both checks", "how": "Delete them.", "after": {"code": "- " + LONG + "\n+ " + LONG}},
@@ -173,6 +182,12 @@ class Layout(unittest.TestCase):
         self.assertLess(order.index("prompt-section"), order.index("details.earlier"))
         self.assertFalse(p["earlierOpen"])
         self.assertTrue(p["earlierHolds"])
+
+    def test_a_folded_cell_sits_closed_under_the_field_it_names_or_last_when_that_field_is_empty(self):
+        self.assertEqual(self.at[1440]["folds"], [
+            {"label": "How to reproduce", "under": "Why", "open": False, "text": "1. Open the cart.\n2. Stop the server."},
+            {"label": "Log", "under": None, "open": False, "text": "No output."},
+        ])
 
     def test_a_note_shows_its_whole_text_at_each_size_and_in_a_fold_that_opens_later(self):
         for width, p in self.at.items():

@@ -159,6 +159,9 @@ Follow these rules:
   `key` and `label`. Set `mono` for code, such as `file:line`. Set `fold` for long text, such as
   a draft reply. `cells` maps each column key to plain text, with the links in **Links**. Keep
   each cell that has no `fold` to about 25 words, and move the rest into a column with `fold`.
+  A column with `fold` can also set `under` to the `key` of a column that shows with its label, such
+  as `{"key": "repro", "label": "How to reproduce", "fold": true, "under": "why"}`. The closed fold
+  then sits directly below that cell. When that cell is empty, the fold goes with the other folded cells.
 - **Links.** Write each PR and each tracker issue as a link, `[#456](https://…)` or
   `[ABC-12](https://…)`, in `meta`, `answer`, cells, and `table` cells. Get a PR URL from the code
   host, such as the `url` field of `gh pr view <n> --json url`. Build an issue URL from the URL
@@ -185,7 +188,7 @@ Follow these rules:
 - **Cards.** The page shows each row as a card in its section. The first column, each short
   one-line cell, and the `mono` cells form the kicker. `title` is the headline. With no `title`,
   the first long cell is the headline up to its first blank line. Each other long cell shows with
-  its label, one under the other. The row visuals, the before and after, the folded cells, and the
+  its label, one under the other, with each fold that names it in `under`. The row visuals, the before and after, the folded cells, and the
   controls come next, in that order.
 - **Before and after.** A row can have a `before` visual and a `solutions` list. Each solution has
   a `title`, a one-sentence `how`, and an `after` visual of the same view as `before`. The first
