@@ -190,6 +190,10 @@ Follow these rules:
   the first long cell is the headline up to its first blank line. Each other long cell shows with
   its label, one under the other, with each fold that names it in `under`. The row visuals, the before and after, the folded cells, and the
   controls come next, in that order.
+- **Row fold.** Set `fold` on a row to close it by default, such as a row that the user will most
+  likely skip. `fold` is the text that shows while the row is closed, such as
+  `"Skip: outside the ticket's scope"`. The kicker and the headline stay in view, and all the rest,
+  controls included, goes in the fold. A click on the row in the timeline opens it.
 - **Before and after.** A row can have a `before` visual and a `solutions` list. Each solution has
   a `title`, a one-sentence `how`, and an `after` visual of the same view as `before`. The first
   solution is marked Recommended. The script gives each solution a letter, `A` first.

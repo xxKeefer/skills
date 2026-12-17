@@ -123,6 +123,8 @@ def check_row(row, label):
         found.append((f"{label}: a row has no string `id`", "set `id` to a string"))
     if not isinstance(row.get("cells"), dict):
         found.append((f"{label}: row `{row_id}` has no `cells` object", "set `cells` to an object"))
+    if "fold" in row and not (isinstance(row["fold"], str) and row["fold"].strip()):
+        found.append((f"{label}: row `{row_id}` `fold` is not a label", "set `fold` to the text that shows while the row is closed, or leave it out"))
     found.extend(check_controls(row, f"{label}: row `{row_id}`"))
     found.extend(check_solutions(row, f"{label}: row `{row_id}`"))
     found.extend(check_visuals(row.get("visuals"), f"{label}: row `{row_id}`"))

@@ -52,8 +52,16 @@ setTimeout(() => {
     noteSteps.fold = notes(earlier);
     earlier.open = false;
   }
+  const art = document.querySelector("article");
+  const rowFold = art.querySelector(":scope > details");
+  const rowFoldProbe = { parts: [...art.children].map((n) => n.tagName), label: rowFold?.querySelector("summary").textContent, open: rowFold?.open };
+  if (rowFold) {
+    document.querySelector(`[data-target="${art.id}"] button`).click();
+    Object.assign(rowFoldProbe, { openAfterClick: rowFold.open, cut: notes(document).map((n) => n.cut), controls: rowFold.querySelectorAll(".control").length });
+  }
   document.body.dataset.probe = JSON.stringify({
     noteSteps,
+    rowFoldProbe,
     noteLight: contrast("light", ".control textarea"),
     noteDark: contrast("dark", ".control textarea"),
     dot: mid(stop.querySelector("button"), "::before"),
@@ -117,9 +125,11 @@ def payload(run_title):
     }
 
 
-def write(path, title):
+def write(path, title, **row):
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
-        json.dump(payload(title), f)
+        data = payload(title)
+        data["run"]["rows"][0].update(row)
+        json.dump(data, f)
     subprocess.run(["python3", str(HERE / "write_report.py"), path, f.name], check=True, capture_output=True)
     os.remove(f.name)
 
@@ -146,6 +156,9 @@ class Layout(unittest.TestCase):
         path = os.path.join(cls.dir, "walkthrough_x.html")
         write(path, "First run")
         write(path, "Second run")
+        folded = os.path.join(cls.dir, "walkthrough_y.html")
+        write(folded, "Folded row", fold="Skip: outside the ticket's scope")
+        cls.folded = probe(folded, 1440)
         cls.at = {w: probe(path, w) for w in (1440, 2560)}
 
     @classmethod
@@ -188,6 +201,16 @@ class Layout(unittest.TestCase):
             {"label": "How to reproduce", "under": "Why", "open": False, "text": "1. Open the cart.\n2. Stop the server."},
             {"label": "Log", "under": None, "open": False, "text": "No output."},
         ])
+
+    def test_a_row_with_a_fold_label_shows_only_its_headline_until_a_click_on_the_timeline_opens_it(self):
+        self.assertEqual(self.folded["rowFoldProbe"], {
+            "parts": ["DIV", "H3", "DETAILS"],
+            "label": "Skip: outside the ticket's scope",
+            "open": False,
+            "openAfterClick": True,
+            "cut": [0, 0],
+            "controls": 2,
+        })
 
     def test_a_note_shows_its_whole_text_at_each_size_and_in_a_fold_that_opens_later(self):
         for width, p in self.at.items():

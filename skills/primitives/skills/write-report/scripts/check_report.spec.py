@@ -233,6 +233,13 @@ class CheckReport(unittest.TestCase):
         self.save(data)
         self.fails("link `[a.ts:3](vscode://file/a.ts:3)`")
 
+    def test_a_row_fold_that_is_not_a_label_fails(self):
+        for fold in (True, " "):
+            data = self.data()
+            data["runs"][0]["rows"][0]["fold"] = fold
+            self.save(data)
+            self.fails("`fold` is not a label")
+
     def test_editor_links_pass(self):
         data = self.data()
         data["runs"][0]["rows"][0]["cells"]["issue"] = "See [src/a.ts:3](zed://file/repo/src/a.ts:3)."

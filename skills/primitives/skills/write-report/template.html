@@ -239,6 +239,8 @@
         const node = document.getElementById(id);
         if (!node) return;
         for (let d = node.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+        const rowFold = node.querySelector(":scope > .row-fold");
+        if (rowFold) rowFold.open = true;
         node.scrollIntoView({ behavior: "smooth", block: "start" });
       };
 
@@ -383,6 +385,11 @@
         top.append(make("span", "kicker text-muted", kickers.join(" · ")));
         const title = headline(run, row);
         art.append(make("h3", "", title));
+        let body = art;
+        if (row.fold) {
+          body = art.appendChild(make("details", "row-fold mt-4"));
+          body.append(make("summary", "label cursor-pointer", row.fold));
+        }
         const folds = rest.filter((c) => c.fold && cells[c.key]);
         const placed = new Set();
         const foldCell = (col) => {
@@ -399,16 +406,16 @@
           field.append(make("p", "label", col.label), make("p", "cell", text));
           for (const under of folds.filter((c) => c.under === col.key)) { field.append(foldCell(under)); placed.add(under); }
         }
-        if (fields.children.length) art.append(fields);
+        if (fields.children.length) body.append(fields);
         if ((row.visuals || []).length) {
-          const grid = art.appendChild(make("div", "vgrid"));
+          const grid = body.appendChild(make("div", "vgrid"));
           for (const v of row.visuals) grid.append(visual(v));
         }
         if (row.before) {
           const one = row.solutions.length === 1;
-          const pair = art.appendChild(make("div", "pair"));
+          const pair = body.appendChild(make("div", "pair"));
           pair.append(visual({ ...row.before, question: row.before.question || "Before" }, "before"));
-          const afters = one ? pair : art.appendChild(make("div", "pair"));
+          const afters = one ? pair : body.appendChild(make("div", "pair"));
           row.solutions.forEach((s, i) => {
             const fig = visual({ ...s.after, question: `After · ${s.id}. ${s.title}` }, "after");
             if (i === 0) fig.querySelector("figcaption").append(" ", make("span", "rec", "Recommended"));
@@ -416,8 +423,8 @@
             afters.append(fig);
           });
         }
-        for (const col of folds.filter((c) => !placed.has(c))) art.append(foldCell(col));
-        if (data.skill) for (const c of row.controls || []) art.append(controlLine(row, c));
+        for (const col of folds.filter((c) => !placed.has(c))) body.append(foldCell(col));
+        if (data.skill) for (const c of row.controls || []) body.append(controlLine(row, c));
         return art;
       };
 
