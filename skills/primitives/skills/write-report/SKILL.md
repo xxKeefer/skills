@@ -165,7 +165,12 @@ Follow these rules:
   form in the tracker notes of the `## Tools on this machine` block. When you cannot find a URL,
   write plain text. A file link in the editor has the form `zed://file/<abs path>:<line>`. A file
   link on the code host names the run's `head` commit, not a branch, such as
-  `<repo url>/blob/<head sha>/<path>#L12-L14`, so the link stays correct after a new push. The
+  `<repo url>/blob/<head sha>/<path>#L12-L14`, so the link stays correct after a new push. A
+  link to a line in a GitHub PR's diff has the form
+  `<pr url>/files#diff-<sha256 of the path>R<line>`. Get the hash with
+  `printf %s '<path>' | shasum -a 256`, where `<path>` starts at the repo root. Use `L` in place of
+  `R` for a deleted line, and leave out `R<line>` when the diff does not show the line. One cell can
+  hold two links, such as `[a.ts:3](zed://…) · [PR](https://…)`. The
   page shows a link only for a `https://`, `http://`, or `zed://file/` URL, and
   `check_report.py` fails any other link. A web link opens in a new tab.
 - **Tones.** The first cell of a row and each bar label set a colour when they are one of these
