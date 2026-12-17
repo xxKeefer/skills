@@ -104,7 +104,11 @@
       .control { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-family: var(--body); font-size: 0.9rem; border-top: 1px dashed var(--rule); padding-top: 12px; }
       .control label { cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
       .control input[type="radio"], .control input[type="checkbox"] { accent-color: var(--omen); width: 1rem; height: 1rem; }
-      .control input[type="text"] { flex: 1 1 260px; font: inherit; border: 1px solid var(--rule); border-radius: 4px; padding: 6px 10px; background: var(--surface-2); }
+      .note { flex: 1 1 100%; min-width: 0; display: grid; }
+      .note::after { content: attr(data-text) " "; visibility: hidden; }
+      .note::after, .note textarea { grid-area: 1 / 1; min-width: 0; font: inherit; letter-spacing: normal; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--rule); border-radius: 4px; padding: 6px 10px; }
+      .note textarea { width: 100%; resize: none; overflow: hidden; color: var(--fg); background: var(--surface-2); }
+      .note textarea::placeholder { color: var(--muted); opacity: 1; }
       section.prompt { margin-top: 90px; border-top: 3px double var(--omen); padding-top: 24px; }
       section.prompt h2 { font: 700 2rem/1.2 var(--heading); margin-bottom: 14px; }
       #prompt { width: 100%; min-height: 170px; font: 400 0.82rem/1.5 var(--mono); padding: 14px; border: 1px solid var(--fg); background: var(--surface-1); border-radius: 4px; }
@@ -158,6 +162,13 @@
             rows: rows.filter((r) => (r.section || "Findings") === name),
           }));
         },
+        emptyLine(part) {
+          const { badge, tone, no_action } = part.meta;
+          if (part.rows.length) return null;
+          if (typeof no_action === "string" && no_action.trim()) return { text: no_action, good: false };
+          if (badge && tone !== "success") return { text: "This run gives no reason for no action.", good: false };
+          return part.visuals.length ? null : { text: "Nothing to act on here.", good: true };
+        },
         prompt(data, state) {
           const blocks = new Map();
           for (const run of data.runs) {
@@ -175,7 +186,7 @@
                 } else {
                   lines.push(`- ${row.id} ${c.key}: ${value.join("+")}`);
                 }
-                if (s.note && s.note.trim()) lines.push(`  Note: ${s.note.trim()}`);
+                if (s.note && s.note.trim()) lines.push(`  Note: ${s.note.trim().split(/\r\n|\r|\n/).join("\n    ")}`);
               }
             }
           }
@@ -340,9 +351,14 @@
             option(input, value);
           }
         }
-        const note = Object.assign(document.createElement("input"), { type: "text", placeholder: c.note || "Note", value: c.draft || "" });
-        note.addEventListener("input", () => set({ note: note.value }));
-        line.append(note);
+        const box = line.appendChild(make("div", "note"));
+        const note = Object.assign(document.createElement("textarea"), { rows: 1, autocomplete: "off", placeholder: c.note || "Note", value: c.draft || "", ariaLabel: `${row.id} ${c.label}: ${c.note || "Note"}` });
+        box.dataset.text = note.value;
+        note.addEventListener("input", () => {
+          box.dataset.text = note.value;
+          set({ note: note.value });
+        });
+        box.append(note);
         return line;
       };
 
@@ -462,7 +478,8 @@
               const grid = sec.appendChild(make("div", "vgrid"));
               for (const v of part.visuals) grid.append(visual(v));
             }
-            if (!part.rows.length && !part.visuals.length) sec.append(make("p", "mt-3 font-sans text-sm text-success", "Nothing to act on here."));
+            const empty = R.emptyLine(part);
+            if (empty) sec.append(make("p", `mt-3 font-sans text-sm ${empty.good ? "text-success" : "text-muted"}`, empty.text));
             for (const row of part.rows) sec.append(card(run, row));
             const children = part.rows.map((row) => [`row-${row.id}`, plain(headline(run, row)).slice(0, 70), (row.controls || []).length ? row.id : ""]);
             stop(ol, sec.id, part.name, part.meta.badge, toneName, children);

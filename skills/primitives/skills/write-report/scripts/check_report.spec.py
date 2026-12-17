@@ -259,6 +259,51 @@ class CheckReport(unittest.TestCase):
         result = check(self.path)
         self.assertEqual(result.returncode, 0, result.stdout)
 
+    def section(self, section, run=0, **extra):
+        data = self.data()
+        data["runs"][run]["sections"] = [{"name": "Tests", **section}]
+        data["runs"][run].update(extra)
+        self.save(data)
+
+    def passes(self):
+        result = check(self.path)
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_a_section_that_is_not_good_with_no_row_and_no_reason_fails(self):
+        for section in (
+            {"badge": "poor", "tone": "danger"},
+            {"badge": "ok"},
+            {"badge": "ok", "tone": "warning", "no_action": "  "},
+            {"badge": "ok", "tone": "warning", "no_action": 3},
+        ):
+            self.section(section)
+            self.fails("section `Tests` is not `success`, and has no row and no `no_action`")
+
+    def test_a_visual_does_not_replace_the_reason(self):
+        self.section({"badge": "ok", "tone": "warning"}, visuals=[{"question": "q", "section": "Tests", "bars": [["open", 2]]}])
+        self.fails("no `no_action`")
+
+    def test_an_empty_section_passes_with_a_reason_a_success_tone_or_no_badge(self):
+        for section in (
+            {"badge": "ok", "tone": "warning", "no_action": "Not worth it."},
+            {"badge": "pending", "tone": "info", "no_action": "This score is still running."},
+            {"badge": "good", "tone": "success"},
+            {},
+        ):
+            self.section(section)
+            self.passes()
+
+    def test_a_row_in_the_section_replaces_the_reason(self):
+        self.section({"badge": "poor", "tone": "danger"})
+        data = self.data()
+        data["runs"][0]["rows"][0]["section"] = "Tests"
+        self.save(data)
+        self.passes()
+
+    def test_an_earlier_run_needs_no_reason(self):
+        self.section({"badge": "poor", "tone": "danger"}, run=1)
+        self.passes()
+
 
 if __name__ == "__main__":
     unittest.main()

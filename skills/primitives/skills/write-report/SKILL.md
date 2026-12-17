@@ -33,7 +33,7 @@ The caller gives these:
 2. Name the file `<kind>_<KEY>.html`. This name replaces the `/write-to-file` naming pattern.
 3. Find the folder by the `/write-to-file` folder rule for doctype `report`. When the user's
    instructions give one folder per ticket, use `<KEY>` for it.
-4. If the file exists, read it. This run is a re-run.
+4. If the file exists, read it. This run is a re-run, or it replaces the latest run. See **Replace**.
 
 **Done when:** you have the absolute path, and you know if the file exists.
 
@@ -104,6 +104,12 @@ Follow these rules:
 - **Runs.** The script gives a new file one run, number 1. On a re-run, it gives the new run the
   highest earlier `run` plus 1, puts it first, and keeps each earlier run exactly as it is. It
   never drops a run. The page shows the latest run open, and each earlier run in a closed fold.
+- **Replace.** When a part of the latest run was not ready, such as a late score, write the report
+  without it, then run the script with `--replace-latest` when it arrives. Give the whole run again.
+  The new run takes the place of the latest run, with its number and its date, unless you give a
+  `date`. A row with the same `section` and `title` (with no `title`, the same `cells`) keeps its
+  ID, and a new row gets the next free number. Earlier runs do not change. Use it only for the same
+  `head`. The page saves no pick, so tell the user to reload the page before they pick.
 - **Head.** `head` is the commit that the run looked at. The caller gives it, else use
   `git rev-parse --short HEAD`. Two runs can have the same head.
 - **Top fields.** Set `title` and `skill` from this call. The script sets `path` to the absolute
@@ -138,6 +144,13 @@ Follow these rules:
   and on each visual that belongs to one. A visual with no `section` goes in the overview at the
   top. When the caller gives no sections, choose them yourself from the content, with no question.
   A row with no `section` goes in a last section named Findings.
+- **No action.** A section with no row shows its `no_action` text, in a neutral tone. Set the
+  optional string `no_action` to the reason that there is nothing to act on, such as "The split
+  costs more than it saves." `check_report.py` fails the latest run when a section has a `badge`, a
+  `tone` that is not `success`, no row, and no `no_action`. A visual is not a reason, and a missing
+  `tone` is not `success`. The green line "Nothing to act on here." shows only when the `tone` is
+  `success` or the section has no `badge`. For a part that is still running, set the `badge` to
+  `pending`, the `tone` to `info`, and `no_action` to what the section waits for.
 - **Fold.** Set `fold` on a visual that the user checks only sometimes, such as a long table.
   The page then shows only its question, and a click opens it. Do not fold a `mermaid` visual,
   because Mermaid can draw a closed graph at the wrong size.
@@ -175,15 +188,15 @@ Follow these rules:
 - **Controls.** `controls` lists the lines that the user acts on, one under the other. Each has a
   `key`, a `label`, and a `kind`. A `choice` shows one radio for each of its `options`, or for each
   solution when it has none, and Skip. A `ticks` control shows one checkbox for each of its
-  `options`, such as `["reply", "resolve"]`. Each line has its own note field. Set `note` for its
-  placeholder, and `draft` to fill it with a draft, such as a reply that the user can edit. Set `skill` on a control to send its lines to another skill than the top `skill`.
+  `options`, such as `["reply", "resolve"]`. Each line has its own note field, a text area that
+  grows with its text. Set `note` for its placeholder, and `draft` to fill it with a draft, such as a reply that the user can edit. Set `skill` on a control to send its lines to another skill than the top `skill`.
 
 **Done when:** the temp file holds the top fields and the new run.
 
 ## Step 3: Write the file
 
-1. Run `python3 $SKILL_DIR/scripts/write_report.py <path> <json>`. `$SKILL_DIR` is this skill's
-   base directory. `<path>` is the absolute path from Step 1. `<json>` is the temp file from
+1. Run `python3 $SKILL_DIR/scripts/write_report.py <path> <json>`. To replace the latest run, put
+   `--replace-latest` before `<path>`. `$SKILL_DIR` is this skill's base directory. `<path>` is the absolute path from Step 1. `<json>` is the temp file from
    Step 2. The script does these things:
    - It copies `template.html` with no change, except the `runs` block. On a re-run, it writes
      the whole file again from the current template.
@@ -223,11 +236,15 @@ The report saves no pick, because the prompt is the output. The prompt has this 
   Note: Keep the old name.
 - r2.1 reply: reply+resolve
   Note: Fixed in 4f2c9e1.
+    The old total no longer shows.
 ```
 
 - Each control with a value gives one line: the row ID, the control `key`, and the value. A pick
   of a solution names its letter, title, and `how`. Ticks join with `+`. Skip gives no line.
-- The note of that control goes on the next line, when it has text.
+- The note of that control goes on the next line, when it has text. Each later line of the note
+  starts with four extra spaces, blank lines too. So a line that starts with `- ` is always a
+  control line. To read the note, take each line up to the next line with less indent, and drop the
+  four spaces.
 - A control with its own `skill` puts its lines in a block for that skill. The blocks follow the order of the controls, with a blank line between them.
 
 The skill that the prompt runs reads each named row, and the run that holds it, from the JSON

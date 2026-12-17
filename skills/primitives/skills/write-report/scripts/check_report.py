@@ -129,6 +129,24 @@ def check_row(row, label):
     return found
 
 
+def check_empty_sections(run):
+    if not isinstance(run, dict) or not isinstance(run.get("sections"), list):
+        return []
+    rows = run.get("rows") if isinstance(run.get("rows"), list) else []
+    used = [row.get("section") for row in rows if isinstance(row, dict)]
+    found = []
+    for s in run["sections"]:
+        if not isinstance(s, dict) or not s.get("badge") or s.get("tone") == "success" or s.get("name") in used:
+            continue
+        reason = s.get("no_action")
+        if not (isinstance(reason, str) and reason.strip()):
+            found.append((
+                f"run {run.get('run')}: section `{s.get('name')}` is not `success`, and has no row and no `no_action`",
+                "add a row for each action, or set `no_action` to the reason that there is none",
+            ))
+    return found
+
+
 def check_run(run):
     if not isinstance(run, dict):
         return None, [("a run is not an object", "make each run an object")]
@@ -182,6 +200,8 @@ def problems(data):
     if not isinstance(runs, list):
         found.append(("top key `runs` is missing or not a list", "set `runs` to a list of runs"))
         return found
+    if runs:
+        found.extend(check_empty_sections(runs[0]))
     numbers = []
     for run in runs:
         number, run_found = check_run(run)

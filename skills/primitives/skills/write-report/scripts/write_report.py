@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Write or update an HTML report. Usage: write_report.py <report path> <run json path>
+"""Write or update an HTML report. Usage: write_report.py [--replace-latest] <report path> <run json path>
+With --replace-latest, the new run takes the place, the number, and the row IDs of the latest run.
 Rebuild a report from the current template, with its runs block unchanged: write_report.py --rebuild <report path>"""
 import datetime
 import json
@@ -39,13 +40,38 @@ def rebuild(report):
     print("file://" + report)
 
 
+def row_key(row):
+    return json.dumps([row.get("section"), row.get("title") or row.get("cells")], sort_keys=True)
+
+
+def keep_row_ids(rows, old_rows, number):
+    taken = {row["id"] for row in rows if "id" in row}
+    for row in rows:
+        if "id" in row:
+            continue
+        same = [old["id"] for old in old_rows if row_key(old) == row_key(row) and old["id"] not in taken]
+        if same:
+            row["id"] = same[0]
+            taken.add(same[0])
+    used = taken | {old["id"] for old in old_rows}
+    last = max([int(i.split(".")[1]) for i in used if re.fullmatch(rf"r{number}\.\d+", i)], default=0)
+    for row in rows:
+        if "id" not in row:
+            last += 1
+            row["id"] = f"r{number}.{last}"
+
+
 def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--rebuild":
         return rebuild(os.path.abspath(sys.argv[2]))
-    if len(sys.argv) != 3:
-        fail("Usage: write_report.py <report path> <run json path>")
-    report = os.path.abspath(sys.argv[1])
-    with open(sys.argv[2], encoding="utf-8") as f:
+    args = sys.argv[1:]
+    replace = args[:1] == ["--replace-latest"]
+    if replace:
+        args = args[1:]
+    if len(args) != 2:
+        fail("Usage: write_report.py [--replace-latest] <report path> <run json path>")
+    report = os.path.abspath(args[0])
+    with open(args[1], encoding="utf-8") as f:
         try:
             given = json.load(f)
         except ValueError as error:
@@ -60,7 +86,17 @@ def main():
             earlier = read_block(f.read(), "runs block in the report").get("runs", [])
 
     new_run = dict(new_run)
-    new_run["run"] = max([r["run"] for r in earlier], default=0) + 1
+    if replace:
+        if not earlier:
+            fail(f"{report}: no run to replace. Run the script with no --replace-latest.")
+        latest = max(earlier, key=lambda r: r["run"])
+        earlier = [r for r in earlier if r is not latest]
+        new_run["run"] = latest["run"]
+        if "date" in latest:
+            new_run.setdefault("date", latest["date"])
+        keep_row_ids(new_run.get("rows", []), latest.get("rows", []), latest["run"])
+    else:
+        new_run["run"] = max([r["run"] for r in earlier], default=0) + 1
     new_run.setdefault("date", datetime.date.today().isoformat())
     for n, row in enumerate(new_run.get("rows", []), start=1):
         row.setdefault("id", f"r{new_run['run']}.{n}")
