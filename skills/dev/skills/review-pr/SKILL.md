@@ -25,6 +25,7 @@ A walkthrough report is a `/write-report` report in one set layout. The user dec
    - `before`: one visual of the code as it is. `solutions`: one or more, the recommended one first, each with a `title`, a one-sentence `how`, and an `after` visual of the same view.
    - Each visual is the smallest of `code` (a line that starts with `+` or `-` is a diff line), `mermaid` (imports, calls, a PR stack), or `html` (inline SVG for counts or coverage). Keep it under 15 lines or 8 nodes. Draw the same nodes before and after, so that only the change moves.
    - An `invalid` row, or a row whose advice is Skip, recommends "No change" first, with the code as it is for its `after`.
+   - A row whose advice is Skip is closed by default: set the row's `fold` to `Skip: <the reason in under ten words>`. Keep the full reason in `advice`. An `invalid` row with no Skip advice stays open, so that the user sees its draft reply.
    - On someone else's PR, the advice on an action outside the ticket's scope is Skip. With no ticket, the PR body sets the scope.
    - A section that is not `good` and has no row is one where the scorer found no action. Set its `no_action` to the reason.
 6. **Controls.** Give each row two lines:
