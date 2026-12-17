@@ -8,7 +8,7 @@ Foundational skills that other domains compose. Always install this domain.
 |---|---|
 | `/grill` | Relentless questioning until shared understanding is reached |
 | `/write-to-file` | Write output files to the place that the artifact strategy names (local, github, vault, or project), for later `@`-reference |
-| `/write-report` | Write an HTML report that reads like a walkthrough: a timeline of sections on the left, before and after pictures, and controls that build a prompt to copy. A re-run adds a run to the same file |
+| `/write-report` | Write an HTML report that reads like a walkthrough: a timeline of sections on the left, before and after pictures, and controls that build a prompt to copy. A section with nothing to act on says why. A re-run adds a run to the same file, or replaces the latest run |
 | `/look-up` | Fetch and ingest resources (files, web, tracker tickets, wiki pages) |
 | `/explain` | Layered what/how/why explanation of any target |
 | `/show-me` | Show a topic or a diff as the smallest visual that makes the point |

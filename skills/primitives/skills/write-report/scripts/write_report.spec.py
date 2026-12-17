@@ -15,12 +15,12 @@ TEMPLATE = os.path.join(HERE, "..", "template.html")
 BLOCK = re.compile(r'(<script type="application/json" id="runs">)(.*?)(</script>)', re.S)
 
 
-def run(report, payload, cwd=None):
+def run(report, payload, cwd=None, flags=()):
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
         json.dump(payload, f)
     try:
         return subprocess.run(
-            ["python3", SCRIPT, report, f.name],
+            ["python3", SCRIPT, *flags, report, f.name],
             capture_output=True,
             text=True,
             cwd=cwd,
@@ -223,6 +223,50 @@ class WriteReport(unittest.TestCase):
         self.assertEqual(BLOCK.search(new).group(2), block)
         self.assertEqual(BLOCK.sub("", new), BLOCK.sub("", template))
         self.assertEqual(result.stdout.strip(), "file://" + os.path.abspath(self.path))
+
+    def replace(self):
+        return run(self.path, self.payload, flags=["--replace-latest"])
+
+    def test_replace_latest_keeps_the_run_number_the_date_and_the_earlier_runs(self):
+        run(self.path, self.payload)
+        self.payload["run"]["date"] = "2026-01-02"
+        run(self.path, self.payload)
+        earlier = runs_of(self.path)["runs"][1:]
+        del self.payload["run"]["date"]
+        self.payload["run"]["title"] = "All scores"
+        result = self.replace()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "file://" + os.path.abspath(self.path))
+        runs = runs_of(self.path)["runs"]
+        self.assertEqual([r["run"] for r in runs], [2, 1])
+        self.assertEqual((runs[0]["title"], runs[0]["date"]), ("All scores", "2026-01-02"))
+        self.assertEqual(runs[1:], earlier)
+
+    def test_replace_latest_keeps_each_row_id_when_a_row_lands_before_it(self):
+        rows = self.payload["run"]["rows"]
+        rows[0].update({"section": "Damage", "title": "First"})
+        run(self.path, self.payload)
+        rows[0]["cells"] = {"issue": "one, in new words"}
+        rows.insert(0, {"section": "Radius", "title": "Late", "cells": {"issue": "late"}})
+        self.replace()
+        ids = [r["id"] for r in runs_of(self.path)["runs"][0]["rows"]]
+        self.assertEqual(ids, ["r1.3", "r1.1", "r1.2"])
+
+    def test_replace_latest_never_gives_two_rows_one_id(self):
+        rows = self.payload["run"]["rows"]
+        rows[1]["cells"] = rows[0]["cells"]
+        run(self.path, self.payload)
+        rows[0]["id"] = "r1.2"
+        rows.append({"cells": {"issue": "new"}})
+        self.replace()
+        ids = [r["id"] for r in runs_of(self.path)["runs"][0]["rows"]]
+        self.assertEqual(ids, ["r1.2", "r1.1", "r1.3"])
+
+    def test_replace_latest_with_no_run_to_replace_exits_1(self):
+        result = self.replace()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("no run to replace", result.stderr)
+        self.assertFalse(os.path.exists(self.path))
 
 
 if __name__ == "__main__":

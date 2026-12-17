@@ -29,7 +29,7 @@ Ten commands and fifteen skills. Type `/dev:<name>`. A command calls a skill, an
 | `checkpoint` | Stop at a safe point, write the resume note into the plan, and make one wip commit. `run` calls it at each stop. |
 | `verify` | Find the verification drivers for a diff, run each against the live app, and return the evidence paths, or `no driver`. |
 | `why` | Answer why a line, a block, or a file is the way it is, from its commits and PR threads. Only reads. |
-| `review-pr` | Review a PR, yours or someone else's, as a walkthrough report of its seven `refine` scores: a radial chart, a before and after picture for each problem, and prompts that your picks and replies build. Picks go to `resolve-feedback`, and replies and comments go to `provide-feedback`. `refine` offers it. |
+| `review-pr` | Review a PR, yours or someone else's, as a walkthrough report of its seven `refine` scores: a radial chart, a before and after picture for each problem, the gain and the advice for each action, and prompts that your picks and replies build. Picks go to `resolve-feedback`, and replies and comments go to `provide-feedback`. `refine` offers it. |
 | `provide-feedback` | Post what you chose on a `review-pr` report: one review on someone else's PR, or your replies and resolves on your own. Posts after a yes. |
 | `tidy-up` | Delete the local state of finished work in one repo, and fix the plan lines that it made stale. Deletes after you pick rows. |
 

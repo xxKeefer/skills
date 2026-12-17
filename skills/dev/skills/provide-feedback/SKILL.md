@@ -6,7 +6,7 @@ argument-hint: "@<walkthrough report> <lines from its prompt>"
 
 # Provide Feedback
 
-The prompt comes from a `/dev:review-pr` report. It lists the rows and the controls that the user set.
+The prompt comes from a `/dev:review-pr` report. It lists the rows and the controls that the user set. A Note can have more than one line: each later line has four extra spaces in front. Drop them, and keep the line breaks.
 
 1. **Read.** Read the runs block of the report. For each row in the prompt, get its `where`, `title`, `source` (in older runs, `thread`), solutions, and the run that holds it. Get the PR from the run `meta`, and the head commit from the run `head`.
 2. **Check.** Run `gh pr view <n> --json state,author,headRefOid`. If the PR is not open, stop. If the head moved since the run, say so, and check that each `where` still points at the same code. Name each line that moved.

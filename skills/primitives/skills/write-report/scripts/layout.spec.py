@@ -12,6 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 LONG = "expect(wrapper.find('[data-testid=\"request-public-ip-address\"]').exists()).toBe(false) " * 3
+DRAFT = "The total stays old after a failed fetch, so a reader sees a wrong price. " * 12 + "\n\nShow an error, and keep the old total out of the page."
 
 PROBE = """
 <script>
@@ -19,9 +20,9 @@ setTimeout(() => {
   const main = document.querySelector("main");
   const wide = [...document.querySelectorAll("main *")].filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX !== "visible");
   const lefts = (sel) => [...document.querySelectorAll(sel)].map((n) => Math.round(n.getBoundingClientRect().left));
-  const contrast = (scheme) => {
+  const contrast = (scheme, sel = "pre.code .add") => {
     document.documentElement.style.colorScheme = scheme;
-    const span = document.querySelector("pre.code .add");
+    const span = document.querySelector(sel);
     if (!span) return 0;
     const lum = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
     const [a, b] = [lum(getComputedStyle(span).backgroundColor), lum(getComputedStyle(span).color)].sort((x, y) => y - x);
@@ -31,7 +32,38 @@ setTimeout(() => {
   const earlier = document.querySelector("main details.earlier");
   const stop = document.querySelector(".stop");
   const mid = (n, pseudo) => { const c = getComputedStyle(n, pseudo); return parseFloat(c.left) + parseFloat(c.width) / 2; };
+  const notes = (root) => [...root.querySelectorAll(".control textarea")].filter((n) => !n.closest("details.earlier") || root !== document).map((n) => ({
+    cut: n.scrollHeight - n.clientHeight,
+    height: n.offsetHeight,
+    width: n.offsetWidth / n.closest(".control").offsetWidth,
+    label: n.getAttribute("aria-label"),
+  }));
+  const layout = document.querySelector(".layout");
+  const noteSteps = { load: notes(document) };
+  layout.style.width = "900px";
+  noteSteps.narrow = notes(document);
+  layout.style.width = "";
+  const typed = document.querySelectorAll(".control textarea")[1];
+  typed.value = "one\\ntwo\\nthree\\n";
+  typed.dispatchEvent(new Event("input"));
+  noteSteps.typed = notes(document);
+  if (earlier) {
+    earlier.open = true;
+    noteSteps.fold = notes(earlier);
+    earlier.open = false;
+  }
+  const art = document.querySelector("article");
+  const rowFold = art.querySelector(":scope > details");
+  const rowFoldProbe = { parts: [...art.children].map((n) => n.tagName), label: rowFold?.querySelector("summary").textContent, open: rowFold?.open };
+  if (rowFold) {
+    document.querySelector(`[data-target="${art.id}"] button`).click();
+    Object.assign(rowFoldProbe, { openAfterClick: rowFold.open, cut: notes(document).map((n) => n.cut), controls: rowFold.querySelectorAll(".control").length });
+  }
   document.body.dataset.probe = JSON.stringify({
+    noteSteps,
+    rowFoldProbe,
+    noteLight: contrast("light", ".control textarea"),
+    noteDark: contrast("dark", ".control textarea"),
     dot: mid(stop.querySelector("button"), "::before"),
     line: mid(stop, "::before"),
     pageScroll: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -42,6 +74,12 @@ setTimeout(() => {
     light: contrast("light"),
     dark: contrast("dark"),
     order,
+    folds: [...document.querySelectorAll("article details")].filter((n) => !n.closest("details.earlier")).map((n) => ({
+      label: n.querySelector("summary").textContent,
+      under: n.closest(".fields > div")?.querySelector(".label").textContent ?? null,
+      open: n.open,
+      text: n.querySelector(".cell").textContent,
+    })),
     earlierOpen: earlier ? earlier.open : null,
     earlierHolds: earlier ? Boolean(earlier.querySelector("#run-1")) : false,
   });
@@ -64,26 +102,34 @@ def payload(run_title):
                 {"key": "where", "label": "Where", "mono": True},
                 {"key": "what", "label": "What"},
                 {"key": "why", "label": "Why"},
+                {"key": "advice", "label": "Advice"},
+                {"key": "repro", "label": "How to reproduce", "fold": True, "under": "why"},
+                {"key": "log", "label": "Log", "fold": True, "under": "advice"},
             ],
             "rows": [{
                 "section": "Tests",
                 "title": "Two checks test nothing",
-                "cells": {"status": "valid", "where": "libs/" + "very-long-folder-name/" * 8 + "file.ts:96", "what": "The PR changes 37 files, and 7 of them have 3 or more importers.", "why": "A reviewer must read every change together, and a revert removes all of them."},
+                "cells": {"status": "valid", "where": "libs/" + "very-long-folder-name/" * 8 + "file.ts:96", "what": "The PR changes 37 files, and 7 of them have 3 or more importers.", "why": "A reviewer must read every change together, and a revert removes all of them.", "repro": "1. Open the cart.\n2. Stop the server.", "log": "No output."},
                 "before": {"code": "  " + LONG},
                 "solutions": [
                     {"title": "Drop both checks", "how": "Delete them.", "after": {"code": "- " + LONG + "\n+ " + LONG}},
                     {"title": "Keep one", "how": "Delete one.", "after": {"code": "- " + LONG}},
                     {"title": "Move them", "how": "Move them.", "after": {"code": "+ " + LONG}},
                 ],
-                "controls": [{"key": "pick", "label": "Your pick", "kind": "choice", "note": "Note"}],
+                "controls": [
+                    {"key": "pick", "label": "Your pick", "kind": "choice", "note": "Note for this pick", "draft": DRAFT},
+                    {"key": "feedback", "label": "Your feedback", "kind": "choice", "options": ["post", "ask"], "note": "Comment"},
+                ],
             }],
         },
     }
 
 
-def write(path, title):
+def write(path, title, **row):
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
-        json.dump(payload(title), f)
+        data = payload(title)
+        data["run"]["rows"][0].update(row)
+        json.dump(data, f)
     subprocess.run(["python3", str(HERE / "write_report.py"), path, f.name], check=True, capture_output=True)
     os.remove(f.name)
 
@@ -110,6 +156,9 @@ class Layout(unittest.TestCase):
         path = os.path.join(cls.dir, "walkthrough_x.html")
         write(path, "First run")
         write(path, "Second run")
+        folded = os.path.join(cls.dir, "walkthrough_y.html")
+        write(folded, "Folded row", fold="Skip: outside the ticket's scope")
+        cls.folded = probe(folded, 1440)
         cls.at = {w: probe(path, w) for w in (1440, 2560)}
 
     @classmethod
@@ -146,6 +195,39 @@ class Layout(unittest.TestCase):
         self.assertLess(order.index("prompt-section"), order.index("details.earlier"))
         self.assertFalse(p["earlierOpen"])
         self.assertTrue(p["earlierHolds"])
+
+    def test_a_folded_cell_sits_closed_under_the_field_it_names_or_last_when_that_field_is_empty(self):
+        self.assertEqual(self.at[1440]["folds"], [
+            {"label": "How to reproduce", "under": "Why", "open": False, "text": "1. Open the cart.\n2. Stop the server."},
+            {"label": "Log", "under": None, "open": False, "text": "No output."},
+        ])
+
+    def test_a_row_with_a_fold_label_shows_only_its_headline_until_a_click_on_the_timeline_opens_it(self):
+        self.assertEqual(self.folded["rowFoldProbe"], {
+            "parts": ["DIV", "H3", "DETAILS"],
+            "label": "Skip: outside the ticket's scope",
+            "open": False,
+            "openAfterClick": True,
+            "cut": [0, 0],
+            "controls": 2,
+        })
+
+    def test_a_note_shows_its_whole_text_at_each_size_and_in_a_fold_that_opens_later(self):
+        for width, p in self.at.items():
+            for step in ("load", "narrow", "typed", "fold"):
+                self.assertEqual([n["cut"] for n in p["noteSteps"][step]], [0, 0], (width, step))
+            load, narrow, typed = (p["noteSteps"][s] for s in ("load", "narrow", "typed"))
+            self.assertLess(load[1]["height"], 50, width)
+            self.assertGreater(narrow[0]["height"], load[0]["height"], width)
+            self.assertGreater(typed[1]["height"], load[1]["height"] + 40, width)
+
+    def test_a_note_has_the_full_width_a_label_and_readable_text_in_both_schemes(self):
+        for width, p in self.at.items():
+            load = p["noteSteps"]["load"]
+            self.assertTrue(all(n["width"] > 0.95 for n in load), width)
+            self.assertEqual([n["label"] for n in load], ["r2.1 Your pick: Note for this pick", "r2.1 Your feedback: Comment"])
+            self.assertGreaterEqual(p["noteLight"], 4.5)
+            self.assertGreaterEqual(p["noteDark"], 4.5)
 
 
 if __name__ == "__main__":

@@ -123,9 +123,29 @@ def check_row(row, label):
         found.append((f"{label}: a row has no string `id`", "set `id` to a string"))
     if not isinstance(row.get("cells"), dict):
         found.append((f"{label}: row `{row_id}` has no `cells` object", "set `cells` to an object"))
+    if "fold" in row and not (isinstance(row["fold"], str) and row["fold"].strip()):
+        found.append((f"{label}: row `{row_id}` `fold` is not a label", "set `fold` to the text that shows while the row is closed, or leave it out"))
     found.extend(check_controls(row, f"{label}: row `{row_id}`"))
     found.extend(check_solutions(row, f"{label}: row `{row_id}`"))
     found.extend(check_visuals(row.get("visuals"), f"{label}: row `{row_id}`"))
+    return found
+
+
+def check_empty_sections(run):
+    if not isinstance(run, dict) or not isinstance(run.get("sections"), list):
+        return []
+    rows = run.get("rows") if isinstance(run.get("rows"), list) else []
+    used = [row.get("section") for row in rows if isinstance(row, dict)]
+    found = []
+    for s in run["sections"]:
+        if not isinstance(s, dict) or not s.get("badge") or s.get("tone") == "success" or s.get("name") in used:
+            continue
+        reason = s.get("no_action")
+        if not (isinstance(reason, str) and reason.strip()):
+            found.append((
+                f"run {run.get('run')}: section `{s.get('name')}` is not `success`, and has no row and no `no_action`",
+                "add a row for each action, or set `no_action` to the reason that there is none",
+            ))
     return found
 
 
@@ -182,6 +202,8 @@ def problems(data):
     if not isinstance(runs, list):
         found.append(("top key `runs` is missing or not a list", "set `runs` to a list of runs"))
         return found
+    if runs:
+        found.extend(check_empty_sections(runs[0]))
     numbers = []
     for run in runs:
         number, run_found = check_run(run)
