@@ -6,6 +6,7 @@ Skills about skills -- writing, auditing, and lifecycle management.
 
 | Skill | Purpose |
 |---|---|
+| `/absorb` | Sort each idea in a corpus about agentic work as adopt, adapt, or ignore against the skills, show it as a report with a radar chart, then apply the rows you pick |
 | `/audit-workflow` | Audit Claude Code config and the token spend of recent sessions, suggest 3 optimizations ranked by saving, and save a report |
 | `/compress-a-skill` | Shrink a skill over its size limit with terms of art, then prove with a blind trial that it does the same work |
 | `/eval-skill` | Run a blind A/B trial of two versions of a skill, and report a winner or "no difference" |
