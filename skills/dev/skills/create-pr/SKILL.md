@@ -28,9 +28,16 @@ A run of this skill is the request to push. Never force-push.
    - Scan the title and the body, and fix each hit: a line that repeats the diff, the ticket, or CI, an agent word such as gate, lane, slice, seam, or surface, an em or en dash used as a connector, `e.g.`, `i.e.`, `etc.`, `vs.`, or `via`, a list of three or more with no Oxford comma, the name of a personal skill, an agent, or a review tool, and AI attribution.
 
    The hard-to-roll-back list comes from Matt Pocock's `pr` skill.
-3. **Push.** Run `git push -u origin <branch>`. On a failure, show the error and stop.
-4. **Open or update.** With no open PR, run `gh pr create --draft --base <base> --head <branch> --title "<title>" --body-file <file>`. With an open PR, run `gh pr edit <n> --title "<title>" --body-file <file>`, and keep each part of its body that a person added, such as images or links.
-5. **Link the stack.** When the base is another open PR's head branch, run `gh stack link <PR numbers, bottom to top>` once the PRs exist. Chained bases alone do not make a stack, and this links PRs only: it does not push or rewrite branches.
-6. **Read back.** Run `gh pr view <n> --json url,isDraft,title,body`. Compare it with what you sent, and show each difference. Show each file in `git status --porcelain`, since a PR holds only commits.
+3. **Commits.** When the branch is not on the remote yet, regroup its commits so that a reviewer can read the PR one commit at a time:
+   - Sort the changes into themes, the goals that a reviewer can read apart. In each theme, make one commit for the change, then one for the mechanical update that it forces (imports, renames, call sites, lint or codemod output), then one for the cleanup. Leave out an empty one.
+   - Fold each fix-up, such as a review fix, a removed import, or a `wip:` commit, into its theme.
+   - Record the head, run `git reset --soft <merge base>`, and commit each group in order with `git add <paths>`, in the repo's commit format. A file with lines in two groups goes in the first one.
+   - Check that `git diff <old head> HEAD` prints nothing, then run the plan's checks on the head.
+
+   Never rewrite a branch that is on the remote. A later change, such as feedback, is a new commit on top.
+4. **Push.** Run `git push -u origin <branch>`. On a failure, show the error and stop.
+5. **Open or update.** With no open PR, run `gh pr create --draft --base <base> --head <branch> --title "<title>" --body-file <file>`. With an open PR, run `gh pr edit <n> --title "<title>" --body-file <file>`, and keep each part of its body that a person added, such as images or links.
+6. **Link the stack.** When the base is another open PR's head branch, run `gh stack link <PR numbers, bottom to top>` once the PRs exist. Chained bases alone do not make a stack, and this links PRs only: it does not push or rewrite branches.
+7. **Read back.** Run `gh pr view <n> --json url,isDraft,title,body`. Compare it with what you sent, and show each difference. Show each file in `git status --porcelain`, since a PR holds only commits.
 
 Done when the branch is on the remote, and the user has the PR link and whether it is a draft.
