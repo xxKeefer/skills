@@ -1,6 +1,6 @@
 # dev
 
-Ten commands and fifteen skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own.
+Ten commands and sixteen skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own.
 
 | Command | Does |
 | --- | --- |
@@ -32,5 +32,6 @@ Ten commands and fifteen skills. Type `/dev:<name>`. A command calls a skill, an
 | `review-pr` | Review a PR, yours or someone else's, as a walkthrough report of its seven `refine` scores: a radial chart, a before and after picture for each problem, the gain and the advice for each action, and prompts that your picks and replies build. Picks go to `resolve-feedback`, and replies and comments go to `provide-feedback`. `refine` offers it. |
 | `provide-feedback` | Post what you chose on a `review-pr` report: one review on someone else's PR, or your replies and resolves on your own. Posts after a yes. |
 | `tidy-up` | Delete the local state of finished work in one repo, and fix the plan lines that it made stale. Deletes after you pick rows. |
+| `sync-main` | Merge the latest default branch into the branch, resolve the conflicts, run the checks, and push. Asks on a conflict where both sides change the logic. |
 
 Flow: `spec`, `plan`, `refine` on the plan, `build`, `review`, `refine` on the code, `ship`. `build` makes it work, `review` finds what is wrong, and `refine` makes it better. Run `refine` again when feedback arrives. `run` runs this flow from `scope` to `ship` in one go.

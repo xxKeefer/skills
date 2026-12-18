@@ -18,8 +18,8 @@ Answer one question: does this hold one goal that fits in one reviewable PR? Siz
    - a migration of many call sites that no AC states
    - an AC that cannot pass until someone investigates
 
-   Keep it whole when no cut gives slices that each work end to end, or when the change is big but atomic, such as a codemod.
-3. **Probe.** In one parallel batch, run `git grep -l`, `git grep -c`, `git ls-files`, and `git log` on what changes. Count the files, the call sites to move, and the subsystems. Leave out generated files and lockfiles. Place it in one row:
+   Keep it whole when no cut gives slices that each work end to end, or when the change is big but atomic, such as a codemod. Keep it whole when the parts share one goal and differ only in kind, such as a new lint rule, the code it fixes, and the cleanup. Those parts become commits in one PR, not tickets.
+3. **Probe.** In one parallel batch, run `git grep -l`, `git grep -c`, `git ls-files`, and `git log` on what changes. Count the files, the call sites to move, and the subsystems. Leave out generated files, lockfiles, and the edits that a rename, a codemod, or a lint fix makes. Place it in one row:
 
    | Points | Lines | Files | Subsystems |
    | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ Answer one question: does this hold one goal that fits in one reviewable PR? Siz
    | 5 | over 600, or over 20 files | | up to 2 |
    | 8 | over two of these limits | | over 2 |
 
-   Between two rows, take the larger, and name the probe that would settle it. More than 15 call sites also crosses a limit.
+   Between two rows, take the larger, and name the probe that would settle it. More than 15 call sites that each need their own logic also crosses a limit.
 4. **Verdict.** Give exactly one:
    - **SCOPED:** one goal at 3 points or less, or 5 with a one-line reason.
    - **SPLIT:** give the slices in order. Each has one goal, works end to end once merged, names its files, has 1 to 3 lettered ACs, and is 3 points or less. Each parent AC is in exactly one slice. Slice 1 is the narrowest path a user can exercise.
