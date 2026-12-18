@@ -1,7 +1,7 @@
 {
   "name": "dev",
-  "description": "Ten commands from idea to PR: spec, plan, build, test, refine, review, webperf, ship, run, retro. Fifteen skills they call: create-pr, qa-screenshots, review-pr, resolve-feedback, provide-feedback, fix, diagnose, loop-until, refine-ticket, scope, interrogate, checkpoint, verify, why, tidy-up. Requires primitives.",
-  "version": "0.14.0",
+  "description": "Ten commands from idea to PR: spec, plan, build, test, refine, review, webperf, ship, run, retro. Sixteen skills they call: create-pr, qa-screenshots, review-pr, resolve-feedback, provide-feedback, fix, diagnose, loop-until, refine-ticket, scope, interrogate, checkpoint, verify, why, tidy-up, sync-main. Requires primitives.",
+  "version": "0.15.0",
   "author": {
     "name": "xxkeefer"
   }
