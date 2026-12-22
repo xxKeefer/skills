@@ -199,7 +199,7 @@ def added(root, key, skills):
     return dates[-1] if dates else None
 
 
-def build(root, events, today, plugins_file, user_dir, domains=None):
+def build(root, events, today, plugins_file, user_dir, domains=None, machines=()):
     skills, past = usage.repo_skills(root), usage.past_domains(root)
     domains_of = {n: d for n, d in skills.items() if domains is None or d in domains}
     third, loose = installed_skills(plugins_file, user_dir, own_marketplace(root))
@@ -212,6 +212,7 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
     calls = collections.defaultdict(list)
     deleted_calls = collections.defaultdict(list)
     reads = collections.defaultdict(list)
+    by_machine = collections.defaultdict(list)
     dates_of = {"mine": calls, "third": third_calls, "deleted": deleted_calls}
     first = None
     for event in events:
@@ -225,6 +226,7 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
         if not target or is_read and target[0] != "mine":
             continue
         dates_of[target[0]][target[1]].append(date)
+        by_machine[(event.get("machine"), target[1])].append(date)
         if is_read:
             reads[target[1]].append(date)
 
@@ -274,7 +276,8 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
     by_domain = collections.defaultdict(list)
     for n in names:
         by_domain[domains_of[n]].append(n)
-    columns = ["", "Called", "Read", "Skill name", "Skill description", "Added", "Modified"]
+    columns = ["", "Called", "Read", *machines, "Skill name", "Skill description", "Added", "Modified"]
+    name_at = columns.index("Skill name")
     sections = []
     for domain in sorted(by_domain, key=lambda d: (-len(by_domain[d]), d)):
         members = by_domain[domain]
@@ -294,14 +297,23 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
             kind = "Existing" if born[n] < w30[0] else "Added"
             times = count_in(calls[n], *w30)
             read = count_in(reads[n], *w30)
-            row = [DOT[(kind, times > 0)], times - read, read, usage.bare(n), purpose(root, domain, usage.bare(n)), ago(born[n], today), ago(modified[n], today)]
+            row = [
+                DOT[(kind, times > 0)],
+                times - read,
+                read,
+                *(count_in(by_machine[(m, n)], *w30) for m in machines),
+                usage.bare(n),
+                purpose(root, domain, usage.bare(n)),
+                ago(born[n], today),
+                ago(modified[n], today),
+            ]
             (used if times else stale).append(row)
-        used.sort(key=lambda r: (-r[1], -r[2], r[3]))
-        stale.sort(key=lambda r: (DOT_ORDER[r[0]], r[3]))
+        used.sort(key=lambda r: (-r[1], -r[2], r[name_at]))
+        stale.sort(key=lambda r: (DOT_ORDER[r[0]], r[name_at]))
         if used:
-            visuals.append({"section": domain, **fold("Used Skills", columns, used, {3})})
+            visuals.append({"section": domain, **fold("Used Skills", columns, used, {name_at})})
         if stale:
-            visuals.append({"section": domain, **fold("Stale Skills", columns, stale, {3})})
+            visuals.append({"section": domain, **fold("Stale Skills", columns, stale, {name_at})})
 
     deleted = {n: (count_in(d, *w7), count_in(d, *w30)) for n, d in deleted_calls.items()}
     rows = sorted(([n, *counts] for n, counts in deleted.items() if counts[1]), key=lambda r: (-r[2], r[0]))
@@ -364,6 +376,8 @@ def main():
     parser.add_argument("--html", help="write the HTML report to this file")
     parser.add_argument("--writer", type=Path, default=DEFAULT_WRITER)
     parser.add_argument("--domains", help="keep only these domains, as a comma list. Drops the third party section.")
+    parser.add_argument("--shared", type=Path, help="join the counts of each machine through this folder")
+    parser.add_argument("--machine-file", type=Path, default=Path.home() / ".claude" / "skill-usage.machine")
     args = parser.parse_args()
     if not args.json and not args.html:
         parser.error("give --json or --html")
@@ -374,8 +388,16 @@ def main():
         if unknown:
             parser.error(f"unknown domain: {', '.join(sorted(unknown))}")
 
+    machine = args.machine_file.read_text().strip() if args.shared and args.machine_file.is_file() else ""
+    if args.shared and not usage.MACHINE.fullmatch(machine):
+        print(f"error: no machine name. Fix: write one word, such as work, to {args.machine_file}", file=sys.stderr)
+        return 1
+
     events = usage.ingest(args.projects, args.store, args.today, usage.main_worktree(args.root))
-    doc = build(args.root, events, args.today, args.plugins, args.user_skills, domains)
+    machines = ()
+    if args.shared:
+        events, machines = usage.join_machines(events, args.shared, machine, args.today)
+    doc = build(args.root, events, args.today, args.plugins, args.user_skills, domains, machines)
     text = json.dumps(doc, indent=1)
     if args.json == "-":
         print(text)

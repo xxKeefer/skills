@@ -64,6 +64,8 @@ class Cli(unittest.TestCase):
         self.store = os.path.join(self.dir, "usage.jsonl")
         self.plugins = os.path.join(self.dir, "installed_plugins.json")
         self.user_skills = os.path.join(self.dir, "user-skills")
+        self.shared = Path(self.dir, "vault", "skill-usage")
+        self.machine = Path(self.dir, "skill-usage.machine")
         os.makedirs(self.projects)
         os.makedirs(self.root)
         os.makedirs(os.path.join(self.root, ".claude-plugin"))
@@ -254,6 +256,75 @@ class Cli(unittest.TestCase):
         self.call("plan", days_ago(1))
         r = self.run_tool("--json", "-", "--domains", "deprecated")
         self.assertIn("0 of 1 skills in the last 7 days", json.loads(r.stdout)["run"]["answer"])
+
+    def shared_run(self, *extra):
+        r = self.run_tool("--json", "-", "--shared", str(self.shared), "--machine-file", str(self.machine), *extra)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)["run"]
+
+    def other_machine(self, name, *events):
+        self.shared.mkdir(parents=True, exist_ok=True)
+        lines = [e if isinstance(e, str) else json.dumps(dict(zip(("id", "ts", "skill", "kind"), e))) for e in events]
+        (self.shared / f"{name}.jsonl").write_text("".join(f"{l}\n" for l in lines))
+
+    def used(self, run, section="engineering"):
+        found = [v["html"] for v in run["visuals"] if v["question"] == "Used Skills" and v["section"] == section]
+        rows = [re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.S) for row in re.findall(r"<tr[^>]*>(.*?)</tr>", "".join(found), re.S)]
+        return rows
+
+    def test_each_machine_writes_its_own_file_with_no_session_id(self):
+        self.fixture()
+        self.machine.write_text("work\n")
+        self.other_machine("home", ("h1", days_ago(1), "scribe:note", "typed"))
+        before = (self.shared / "home.jsonl").read_text()
+        self.shared_run()
+        self.assertEqual((self.shared / "home.jsonl").read_text(), before)
+        events = [json.loads(l) for l in (self.shared / "work.jsonl").read_text().splitlines()]
+        self.assertEqual(len(events), 3)
+        self.assertEqual({tuple(e) for e in events}, {("id", "ts", "skill", "kind")})
+        self.assertEqual(sorted(p.name for p in self.shared.iterdir()), ["home.jsonl", "work.jsonl"])
+
+    def test_the_report_has_one_column_for_each_machine(self):
+        self.fixture()
+        self.machine.write_text("work")
+        self.other_machine("home", ("h1", days_ago(1), "engineering:plan", "typed"), ("h2", days_ago(1), "engineering:idle", "read"))
+        run = self.shared_run()
+        rows = self.used(run)
+        self.assertEqual(rows[0][:6], ["", "Called", "Read", "home", "work", "Skill name"])
+        counts = {r[5]: r[1:5] for r in rows[1:]}
+        self.assertEqual(counts, {"plan": ["2", "0", "1", "1"], "fresh": ["1", "0", "0", "1"], "idle": ["0", "1", "1", "0"]})
+
+    def test_an_event_in_two_machine_files_counts_once(self):
+        self.fixture()
+        self.machine.write_text("work")
+        self.other_machine("home", ("t1", days_ago(2), "engineering:plan", "model"))
+        counts = {r[5]: r[1:5] for r in self.used(self.shared_run())[1:]}
+        self.assertEqual(counts["plan"], ["1", "0", "0", "1"])
+
+    def test_bad_machine_files_do_not_stop_the_run(self):
+        self.fixture()
+        self.machine.write_text("work")
+        self.other_machine("empty")
+        self.other_machine("broken", "}}garbage", "[1]", '{"id": "x", "skill": "plan"}', ("b1", days_ago(1), "engineering:idle", "typed"))
+        counts = {r[6]: r[1:6] for r in self.used(self.shared_run())[1:]}
+        self.assertEqual(counts["idle"], ["1", "0", "1", "0", "0"])
+
+    def test_events_older_than_ninety_days_leave_the_machine_file(self):
+        self.fixture()
+        self.machine.write_text("work")
+        self.other_machine("work", ("old", days_ago(91), "plan", "typed"))
+        self.shared_run()
+        self.assertNotIn('"old"', (self.shared / "work.jsonl").read_text())
+
+    def test_shared_with_no_machine_name_exits_1_and_names_the_file(self):
+        self.fixture()
+        for text in (None, "", "../home"):
+            if text is not None:
+                self.machine.write_text(text)
+            r = self.run_tool("--json", "-", "--shared", str(self.shared), "--machine-file", str(self.machine))
+            self.assertEqual(r.returncode, 1)
+            self.assertIn(str(self.machine), r.stderr)
+        self.assertFalse(self.shared.exists())
 
     def test_json_has_no_rows_and_no_prompt_skill(self):
         self.fixture()

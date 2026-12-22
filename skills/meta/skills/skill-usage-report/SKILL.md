@@ -10,15 +10,23 @@ description: >
 
 Show which skills the user calls and which they do not. `$SKILL_DIR` is this skill's base directory.
 
-```sh
-python3 $SKILL_DIR/scripts/usage_report.py --html <folder>/usage_<branch>.html
-```
+1. Run `/discover-vault-directory *meta`. `<shared>` is `skill-usage/` in that folder. With no vault on
+   the machine, leave out `--shared`, and say that the counts are from this machine only.
+2. When `~/.claude/skill-usage.machine` is missing, ask for a one-word name for this machine, such as
+   `work` or `home`, and write it to that file. A host name can change with the network.
+3. Run the script:
+
+   ```sh
+   python3 $SKILL_DIR/scripts/usage_report.py --shared <shared> --html <folder>/usage_<branch>.html
+   ```
 
 `<folder>` is the place that the artifact strategy of `/write-to-file` names for a `report`.
 
 [`scripts/usage_report.py`](scripts/usage_report.py) reads each transcript under
 `~/.claude/projects`, subagents included. It writes each skill call to `~/.claude/skill-usage.jsonl`,
-so the history outlives the transcript cleanup. The store keeps the last 90 days and drops older calls. The report has pies for the last 7 and 30 days
+so the history outlives the transcript cleanup. The store keeps the last 90 days and drops older calls.
+With `--shared`, it copies the store to `<shared>/<machine>.jsonl`, with no session ID, and reads the file of each other
+machine. The tables then have one count column for each machine, and every other count is the sum. It never writes the file of another machine. The report has pies for the last 7 and 30 days
 against the periods before, and for each domain a masthead, the pies, and a folded table of used
 skills and one of stale skills. At the bottom, a "Third Party Skills" table lists each installed
 skill from another plugin or from `~/.claude/skills`, with its calls in the last 7 and 30 days and a dot: 🔴 none in 30 days, 🟡 none in 7 days, 🔵 used

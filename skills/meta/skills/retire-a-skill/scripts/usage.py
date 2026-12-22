@@ -15,6 +15,7 @@ SKILL_FILE = re.compile(r"(?:^|/)(?:skills/([^/]+)|([^/]+)/\d[^/]*)/skills/([\w-
 PRINTED = re.compile(r"^\s*(?:cat|head|sed(?!.*\s(?:-[A-Za-z]*i|--in-place)))\s")
 REDIRECT = re.compile(r">>?\s*\S+")
 SKILL_PATH = re.compile(r"[^\s'\"<>=()]+/SKILL\.md\b")
+MACHINE = re.compile(r"[\w-]+")
 KEEP_DAYS = 90
 COLUMNS = ["skill", "domain", "cur", "prev", "all", "typed", "model", "read", "last_used", "idle_days"]
 
@@ -126,13 +127,35 @@ def ingest(projects, store, today, repo=None):
         except OSError:
             continue
     if fresh or len(events) != len(stored):
-        os.makedirs(os.path.dirname(os.path.abspath(store)), exist_ok=True)
-        tmp = f"{store}.{os.getpid()}.tmp"
-        with open(tmp, "w") as f:
-            for event in events + fresh:
-                f.write(json.dumps(event) + "\n")
-        os.replace(tmp, store)
+        write_events(store, events + fresh)
     return events + fresh
+
+
+def write_events(path, events):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = f"{path}.{os.getpid()}.tmp"
+    with open(tmp, "w") as f:
+        for event in events:
+            f.write(json.dumps(event) + "\n")
+    os.replace(tmp, path)
+
+
+def join_machines(events, folder, machine, today):
+    """Writes this machine's events to the shared folder, with no session ID, and returns the events of every machine."""
+    folder = Path(folder)
+    write_events(folder / f"{machine}.jsonl", [{k: e.get(k) for k in ("id", "ts", "skill", "kind")} for e in events])
+    joined = [{**e, "machine": machine} for e in events]
+    machines = {machine}
+    seen = {e["id"] for e in events}
+    for path in sorted(folder.glob("*.jsonl")):
+        if path.stem == machine or not MACHINE.fullmatch(path.stem):
+            continue
+        machines.add(path.stem)
+        for event in read_store(path):
+            if event["id"] not in seen and recent(event, today):
+                seen.add(event["id"])
+                joined.append({**event, "machine": path.stem})
+    return joined, sorted(machines)
 
 
 def repo_skills(root):
