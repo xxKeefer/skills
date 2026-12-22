@@ -8,7 +8,7 @@ argument-hint: "[base ref]"
 
 A driver is a skill that runs one app the way a user does. This skill finds the drivers for a diff, runs them, and returns what they saw. Each driver holds its own steps. `$SKILL_DIR` is this skill's base directory. Adapted from pstack `verify`.
 
-1. **Base.** Use the argument, else the base branch of the plan, else the default branch of the repo.
+1. **Base.** The base is the one that the caller names, else `baseRefName` from `gh pr view --json baseRefName`, else the plan's base, else the default branch. Compare against `origin/<base>` after a fetch. Print the base and the count of changed files before you start a subagent.
 2. **Find.** Run `python3 $SKILL_DIR/scripts/find_drivers.py --repo <repo root> --base <base>`. It reads the repo name from `git remote get-url origin`, takes the diff from the merge base plus the working tree, and prints one driver path per line.
    - A `no app-paths: <path>` or `no repo: <path>` line on stderr names a driver that cannot match. Tell the user, and keep going.
    - When the output is `no driver`, return `no driver` and stop. Write no driver here. When a plan exists, write `no driver` in its Progress.
