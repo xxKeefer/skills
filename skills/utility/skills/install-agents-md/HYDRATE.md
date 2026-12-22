@@ -15,7 +15,7 @@ Read the machine, not the repo. Never write a value into a file in this repo.
 | `browser_notes` | The path of a file with browser rules, or `none` | `~/.claude/tools/` |
 | `editor_tool` | The editor that opens a file at a line, and its URL form, such as Zed, `zed://file/<abs path>:<line>`. Write `none` when the machine has none. `/dev:review-pr` reads it to link each problem to its line on the user's own PR | The installed apps: `command -v zed code` |
 | `editor_notes` | The path of a file with editor rules, or `none` | `~/.claude/tools/` |
-| `complexity_tool` | The CLI that measures complexity for each function, and its install command, such as `lizard --csv`, install with `pipx install lizard`. Write `none` when the machine has none. `/dev:refine` reads it to score Complexity | The installed CLIs: `command -v lizard` |
+| `complexity_tool` | The CLI that measures complexity for each function, and its install command, such as `lizard --csv -V -Ecognitive -ENS`, install with `pipx install lizard`. The options must give cognitive complexity and nesting. In lizard, `NLOC` is the own lines of a function, `CogC` its cognitive complexity, and `NS` its nesting. Write `none` when the machine has none. `/dev:refine` reads it to score Complexity | The installed CLIs: `command -v lizard` |
 | `complexity_notes` | The path of a file with complexity rules, or `none` | `~/.claude/tools/` |
 | `web_reader_command` | A shell command that takes a URL and prints clean Markdown, such as `defuddle parse <url> --md`. Write `none` when the machine has none. `/look-up` reads it | The installed CLIs: `command -v defuddle` |
 | `web_reader_notes` | The path of a file with web reader rules, or `none` | `~/.claude/tools/` |
