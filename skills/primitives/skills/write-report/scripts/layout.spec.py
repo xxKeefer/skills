@@ -16,7 +16,7 @@ DRAFT = "The total stays old after a failed fetch, so a reader sees a wrong pric
 
 PROBE = """
 <script>
-setTimeout(() => {
+setTimeout(async () => {
   const main = document.querySelector("main");
   const wide = [...document.querySelectorAll("main *")].filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX !== "visible");
   const lefts = (sel) => [...document.querySelectorAll(sel)].map((n) => Math.round(n.getBoundingClientRect().left));
@@ -59,8 +59,22 @@ setTimeout(() => {
     document.querySelector(`[data-target="${art.id}"] button`).click();
     Object.assign(rowFoldProbe, { openAfterClick: rowFold.open, cut: notes(document).map((n) => n.cut), controls: rowFold.querySelectorAll(".control").length });
   }
+  const copied = [];
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text) => { copied.push(text); } } });
+  const chips = [];
+  for (const chip of document.querySelectorAll("article .tag")) {
+    const before = chip.textContent;
+    chip.click();
+    await new Promise((done) => setTimeout(done, 50));
+    const during = chip.textContent;
+    chip.click();
+    await new Promise((done) => setTimeout(done, 1700));
+    chips.push({ tag: chip.tagName, before, during, after: chip.textContent, icons: chip.querySelectorAll("i").length });
+  }
   document.body.dataset.probe = JSON.stringify({
     noteSteps,
+    copied,
+    chips,
     rowFoldProbe,
     noteLight: contrast("light", ".control textarea"),
     noteDark: contrast("dark", ".control textarea"),
@@ -139,7 +153,7 @@ def probe(path, width):
     page = Path(path).with_name(f"probe_{width}.html")
     page.write_text(html)
     out = subprocess.run(
-        [CHROME, "--headless=new", "--disable-gpu", f"--window-size={width},1000", "--virtual-time-budget=6000", "--dump-dom", page.as_uri()],
+        [CHROME, "--headless=new", "--disable-gpu", f"--window-size={width},1000", "--virtual-time-budget=12000", "--dump-dom", page.as_uri()],
         capture_output=True, text=True, timeout=60,
     ).stdout
     found = re.search(r'data-probe="([^"]*)"', out)
@@ -211,6 +225,12 @@ class Layout(unittest.TestCase):
             "cut": [0, 0],
             "controls": 2,
         })
+
+    def test_a_click_on_a_row_chip_copies_its_sharpen_prompt_and_the_chip_comes_back(self):
+        p = self.at[1440]
+        self.assertEqual([c.split("/")[-1] for c in p["copied"]], ["walkthrough_x.html r2.1"] * 2 + ["walkthrough_x.html r1.1"] * 2)
+        self.assertTrue(all(c.startswith("/dev:sharpen @/") for c in p["copied"]))
+        self.assertEqual(p["chips"], [{"tag": "BUTTON", "before": i, "during": "Copied", "after": i, "icons": 1} for i in ("r2.1", "r1.1")])
 
     def test_a_note_shows_its_whole_text_at_each_size_and_in_a_fold_that_opens_later(self):
         for width, p in self.at.items():

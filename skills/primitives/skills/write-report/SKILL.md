@@ -23,7 +23,8 @@ The caller gives these:
 - `key`: optional. Without it, Step 1 finds it.
 - `title`: the report title.
 - `skill`: the skill that the prompt runs, with its plugin prefix, such as
-  `/dev:resolve-feedback`. Without it, the report has no controls and no prompt.
+  `/dev:resolve-feedback`. Without it, the report has no controls and no prompt
+  section. The row chips still work.
 - The run: its title, `head`, `meta`, `answer`, `sections`, `visuals`, `columns`, and `rows`.
 
 ## Step 1: Find the path
@@ -190,6 +191,9 @@ Follow these rules:
   the first long cell is the headline up to its first blank line. Each other long cell shows with
   its label, one under the other, with each fold that names it in `under`. The row visuals, the before and after, the folded cells, and the
   controls come next, in that order.
+- **Row chip.** The chip above the headline shows the row ID. A click copies
+  `/dev:sharpen @<path> <row ID>`, in each run and with no `skill` set. The page builds it, so add
+  no field for it.
 - **Row fold.** Set `fold` on a row to close it by default, such as a row that the user will most
   likely skip. `fold` is the text that shows while the row is closed, such as
   `"Skip: outside the ticket's scope"`. The kicker and the headline stay in view, and all the rest,
