@@ -1,6 +1,6 @@
 # dev
 
-Ten commands and seventeen skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own.
+Eleven commands and seventeen skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own, except the ones that only the agent can start.
 
 | Command | Does |
 | --- | --- |
@@ -14,6 +14,7 @@ Ten commands and seventeen skills. Type `/dev:<name>`. A command calls a skill, 
 | `ship` | Check that the branch is ready, then open a draft PR. |
 | `run` | Take a spec through `scope`, `plan`, `refine`, `build`, `review`, `refine`, and `ship` to a draft PR, under the repo's and the tracker's rules. Offers `retro` at the end. |
 | `retro` | Read a session, find what slowed the agent, and apply the approved fixes to the dev skills or your instructions. |
+| `sync-main` | Bring a branch or a stack up to date with the default branch. A router: it picks the skill that fits, and runs it. |
 
 | Skill | Does |
 | --- | --- |
@@ -32,7 +33,7 @@ Ten commands and seventeen skills. Type `/dev:<name>`. A command calls a skill, 
 | `review-pr` | Review a PR, yours or someone else's, as a walkthrough report of its seven `refine` scores: a radial chart, a before and after picture for each problem, the gain and the advice for each action, and prompts that your picks and replies build. Picks go to `resolve-feedback`, and replies and comments go to `provide-feedback`. `refine` offers it. |
 | `provide-feedback` | Post what you chose on a `review-pr` report: one review on someone else's PR, or your replies and resolves on your own. Posts after a yes. |
 | `tidy-up` | Delete the local state of finished work in one repo, and fix the plan lines that it made stale. Deletes after you pick rows. |
-| `sync-main` | Merge the latest default branch into the branch, resolve the conflicts, run the checks, and push. Asks on a conflict where both sides change the logic. |
+| `sync-branch` | Merge the latest default branch into a branch that is in no stack, resolve the conflicts, run the checks, and push. Asks on a conflict where both sides change the logic. Only the agent can start it, through `sync-main` or your request in chat. |
 | `sharpen` | Deep dive one topic, or one axis of a report, and return a verdict on the finding, the measure, and the advice, with options and a prompt. Changes nothing. |
 
 Flow: `spec`, `plan`, `refine` on the plan, `build`, `review`, `refine` on the code, `ship`. `build` makes it work, `review` finds what is wrong, and `refine` makes it better. Run `refine` again when feedback arrives. `run` runs this flow from `scope` to `ship` in one go.
