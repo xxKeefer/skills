@@ -20,6 +20,7 @@ block in `~/.claude/AGENTS.md` maps each role to a tool. `/install-agents-md` wr
 | Web reader | `/look-up` | `defuddle parse <url> --md` |
 | Editor | `/dev:review-pr` | Zed, `zed://file/<abs path>:<line>` |
 | Complexity | `/dev:refine` | `lizard --csv -V -Ecognitive -ENS` |
+| Worktree | `/dev:plan` | `wt switch --create <branch> --base <base>` |
 
 A role that says `none` makes the skill skip the step and say so. [ADR 0018](adr/0018-named-cli-tools-through-tool-roles.md) sets this rule: a skill depends on a named CLI tool only through a role.
 
@@ -35,7 +36,7 @@ Run `/check-dependencies` to see which of these tools this machine lacks. It rea
 | `gh` | Hard | `/dev:create-pr`, `/dev:review-pr`, `/dev:resolve-feedback`, `/dev:provide-feedback` | No PR is opened or read |
 | `gh stack` | Soft | `/dev:create-pr`, `/dev:tidy-up` | The skill treats the branch as a plain branch |
 | `jq` | Hard where used | `/setup-statusline`, `/install-agent-voice`, `/setup-tool-policy` | The step that reads or writes JSON fails |
-| `wt` (worktrunk) | Soft | `/install-agents-md` | The skill skips the worktree view |
+| `wt` (worktrunk) | Soft | `/install-agents-md`, and `/dev:plan` through the Worktree role | `/install-agents-md` skips the worktree view, and `/dev:plan` uses `git worktree add` |
 | `lizard` | Soft | `/dev:refine`, through the Complexity role | The Complexity score counts by reading, and says that its counts are estimates |
 | `defuddle` | Soft | `/look-up`, through the Web reader role | `/look-up` uses the agent's own fetch tool |
 

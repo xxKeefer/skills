@@ -186,6 +186,28 @@ def write_target(target, original, result):
     return status
 
 
+def copy_files(source, target):
+    report = []
+    for name in sorted(os.listdir(source)) if os.path.isdir(source) else []:
+        with open(os.path.join(source, name), "rb") as f:
+            new = f.read()
+        path = os.path.join(os.path.dirname(os.path.abspath(target)), "tools", name)
+        old = None
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                old = f.read()
+        if old == new:
+            report.append(f"tools/{name}: unchanged")
+            continue
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        if old is not None:
+            shutil.copyfile(path, path + ".bak")
+        with open(path, "wb") as f:
+            f.write(new)
+        report.append(f"tools/{name}: " + ("created" if old is None else f"updated (backup: {name}.bak)"))
+    return report
+
+
 def load_values(path):
     if not os.path.exists(path):
         return {}
@@ -196,7 +218,7 @@ def load_values(path):
         raise Fail(f"values file {path} is not valid JSON: {e}")
 
 
-def install(target, values_path, sections_dir, drops):
+def install(target, values_path, sections_dir, files_dir, drops):
     sections = load_sections(sections_dir)
     for name in drops:
         if name not in sections or not sections[name]["replaces"]:
@@ -208,7 +230,7 @@ def install(target, values_path, sections_dir, drops):
             original = f.read().decode()
     items, report = scan(parse(original or "", sections), sections, drops)
     status = write_target(target, original, assemble(items, sections, rendered))
-    return status, report
+    return status, copy_files(files_dir, target) + report
 
 
 def main():
@@ -218,10 +240,11 @@ def main():
     p.add_argument("--target", default=os.path.join(home, "AGENTS.md"))
     p.add_argument("--values", default=os.path.join(home, "agents-md.values.json"))
     p.add_argument("--sections", default=os.path.join(here, "..", "sections"))
+    p.add_argument("--files", default=os.path.join(here, "..", "files"))
     p.add_argument("--drop", action="append", default=[])
     args = p.parse_args()
     try:
-        status, report = install(args.target, args.values, args.sections, args.drop)
+        status, report = install(args.target, args.values, args.sections, args.files, args.drop)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)
         sys.exit(1)
