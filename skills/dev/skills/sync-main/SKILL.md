@@ -14,8 +14,10 @@ Pick the skill that fits the branch, and run it with the Skill tool. Change noth
 
    | Result | Do |
    | --- | --- |
-   | Exit 0, and a branch has `isCurrent: true` | Update the stack with the stack tool that the user's instructions name |
-   | Exit 0 with no `isCurrent: true`, exit 2, or no `gh stack` on this machine | Run `/dev:sync-branch` |
+   | Exit 0, and a branch has `isCurrent: true` | Run `/dev:sync-stack` |
+   | Exit 0 with no `isCurrent: true`, exit 2, or no `gh stack` on this machine | Check for a chain in step 3 |
    | Any other error | Show it, and stop |
+
+3. **Chain.** Run `gh pr list --state open --limit 200 --json number,headRefName,baseRefName,isCrossRepository`. Ignore a PR whose head is the default branch, and a PR from a fork, since neither is a layer of this stack. When the base of this branch's PR is the head of another open PR, or this branch is the base of one, run `/dev:sync-stack`. Else, or when the repo has no code host, run `/dev:sync-branch`.
 
 Done when the skill that you picked is done, or the user has the reason for the stop.

@@ -16,7 +16,7 @@ Claude Code skills for idiomatic, agnostic workflows. Organized into domains.
 | Domain | Purpose |
 |---|---|
 | [**primitives**](skills/primitives/README.md) | Foundational building blocks |
-| [**dev**](skills/dev/README.md) | Idea to PR -- eleven commands and seventeen skills, needs only primitives |
+| [**dev**](skills/dev/README.md) | Idea to PR -- eleven commands and eighteen skills, needs only primitives |
 | [**journal**](skills/journal/README.md) | Life admin + personal growth |
 | [**meta**](skills/meta/README.md) | Skills about skills |
 | [**scribe**](skills/scribe/README.md) | Capture vault procedures + edit notes |
