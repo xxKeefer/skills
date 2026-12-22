@@ -10,6 +10,9 @@ Write each `sections/<name>.md` of this skill into `~/.claude/AGENTS.md` as a ma
 `<!-- managed: <name> -->` and `<!-- end managed -->`. The text outside the markers is the user's
 own, and this skill never changes it without a yes.
 
+Copy each file in `files/` to `~/.claude/tools/`, for text that an agent needs only at times, such as
+the models table.
+
 The repo holds only generic text. A `{{key}}` in a section is a machine fact. It comes from
 `~/.claude/agents-md.values.json`, which stays outside the repo.
 
@@ -34,7 +37,8 @@ keeps the earlier backup.
 A missing value renders as `none`, and the script prints a warning that names the key. Go back to
 Step 1 for that key, then run the script again.
 
-**Done when:** the script exits 0, and prints `created`, `updated`, or `unchanged`.
+**Done when:** the script exits 0, and prints `created`, `updated`, or `unchanged` for `AGENTS.md`
+and for each file in `tools/`.
 
 ## Step 3: Drop the old sections
 
@@ -88,6 +92,6 @@ user has seen each system map line.
 
 ## Step 6: Verify
 
-Run the script a second time, with no `--drop`. The output must say `unchanged`.
+Run the script a second time, with no `--drop`. Each line must say `unchanged`.
 
 The blocks take effect in the **next** session.

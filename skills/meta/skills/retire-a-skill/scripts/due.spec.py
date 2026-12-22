@@ -75,9 +75,23 @@ class Due(unittest.TestCase):
             "used\t2026-10-01\t91\t7\nunused\t2026-10-02\t90\t0\n",
         )
 
-    def test_calls_under_a_plugin_prefix_count_for_the_bare_name(self):
+    def live_skill(self, domain, name):
+        path = os.path.join(self.root, "skills", domain, "skills", name)
+        os.makedirs(path)
+        with open(os.path.join(path, "SKILL.md"), "w") as f:
+            f.write(f"---\nname: {name}\ndescription: x\n---\n")
+
+    def test_a_call_to_a_live_skill_of_the_same_name_does_not_count(self):
+        self.skill("checkpoint", "2026-10-01")
+        self.live_skill("dev", "checkpoint")
+        self.write_store({"dev:checkpoint": 4, "checkpoint": 1})
+        r = run(self.root, self.store)
+        self.assertEqual(r.stdout, "checkpoint\t2026-10-01\t91\t0\n")
+
+    def test_calls_from_before_the_move_to_deprecated_count(self):
         self.skill("used", "2026-10-01")
-        self.write_store({"engineering:used": 2, "used": 1})
+        self.live_skill("primitives", "other")
+        self.write_store({"primitives:used": 2, "used": 1})
         r = run(self.root, self.store)
         self.assertEqual(r.stdout, "used\t2026-10-01\t91\t3\n")
 

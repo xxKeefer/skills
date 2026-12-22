@@ -78,6 +78,31 @@ class SkillFolderExempt(unittest.TestCase):
         self.assertNotIn("skills", out)
 
 
+class SkillCaseFolder(unittest.TestCase):
+    def test_a_case_that_was_copied_with_the_skill_is_listed_with_its_path(self):
+        code, out = Env(self, [".claude/skills/upload/SKILL.md", ".claude/skills/upload/evals/slow-retry.md"]).run()
+        self.assertEqual(code, 1)
+        self.assertIn(".claude/skills/upload/evals/slow-retry.md: evals", out)
+
+    def test_the_other_files_of_the_skill_stay_exempt_beside_a_listed_case(self):
+        code, out = Env(self, [".claude/skills/upload/scripts/test.py", ".claude/skills/upload/evals/slow-retry.md"]).run()
+        self.assertEqual(code, 1)
+        self.assertNotIn("test.py", out)
+
+    def test_a_skill_with_no_case_folder_is_exempt_when_its_name_path_or_text_holds_a_listed_word(self):
+        env = Env(self, [
+            ".claude/skills/evals/SKILL.md",
+            ".claude/skills/evals/scripts/judge.py",
+            ".claude/skills/evals/references/evals/x.md",
+            ".claude/skills/evals/evals.md",
+        ])
+        with open(os.path.join(env.folder, ".claude/skills/evals/SKILL.md"), "w") as f:
+            f.write("Run the test and compare the score.\n")
+        code, out = env.run()
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "")
+
+
 class CleanInput(unittest.TestCase):
     def test_clean_names_and_prompt_exit_0_with_no_output(self):
         code, out = Env(self, ["src/upload_client.py", "README.md"]).run()

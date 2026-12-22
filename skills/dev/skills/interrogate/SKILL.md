@@ -6,7 +6,7 @@ argument-hint: "[plan location | branch]"
 
 # Interrogate
 
-1. **Frame.** The scope is the diff of the branch against its base, plus the working tree. Write the intent in one to three sentences, from the plan's goal and ACs, the commits, and the PR body. If the intent is unclear, ask. Record the head SHA.
+1. **Frame.** The scope is the diff of the branch against its base, plus the working tree. The base is the one that the caller names, else `baseRefName` from `gh pr view --json baseRefName`, else the plan's base, else the default branch. Compare against `origin/<base>` after a fetch. Print the base and the count of changed files before you start a subagent. Write the intent in one to three sentences, from the plan's goal and ACs, the commits, and the PR body. If the intent is unclear, ask. Record the head SHA.
 2. **Fan out.** Start one adversary for each model that the user's instructions give a panel, else two on the session model. Give each its own worktree: `git worktree add --detach /tmp/interrogate-<n> <head SHA>`, then copy in the uncommitted changes with `git diff HEAD --binary | git -C <worktree> apply --allow-empty`. Start them all in one message, in the background, each with the scope, the intent, its worktree, and this brief:
 
    > Break this change. Work only in your worktree. Prove each finding with a run against the real code: a failing test, or a repro script that exits non-zero when the bug is present. Report only what you ran. Style, naming, and future risks are not findings. No findings is a valid result. Return a JSON list of `{"title", "command", "evidence", "intent"}`: the exact command from the worktree root, one output line that shows the failure, and how it breaks the intent.

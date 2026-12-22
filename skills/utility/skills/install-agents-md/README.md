@@ -4,6 +4,7 @@ Writes managed blocks into `~/.claude/AGENTS.md` from version-controlled section
 loads the same coding rule, tool table, and model table.
 
 - **Source:** `sections/*.md` in this folder (one block for each file)
+- **On-demand text:** `files/*.md`, copied to `~/.claude/tools/`, with the previous bytes in a `.bak` file
 - **Writes to:** `~/.claude/AGENTS.md`, with the previous bytes in `AGENTS.md.bak`
 - **Machine facts:** `{{key}}` placeholders, filled from `~/.claude/agents-md.values.json` (see `HYDRATE.md`)
 - **Worktrunk template:** `worktrunk.toml`, offered after the blocks (Step 5 of the skill)

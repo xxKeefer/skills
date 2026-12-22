@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "install_agents_md.py")
+REAL_FILES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "files")
 REAL_SECTIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sections")
 
 ALPHA = "Alpha rule.\n"
@@ -32,7 +33,11 @@ class Env:
         for name, text in (sections or SECTIONS).items():
             with open(os.path.join(self.sections, name), "w") as f:
                 f.write(text)
-        self.target = os.path.join(self.dir, "AGENTS.md")
+        self.files = os.path.join(self.dir, "files")
+        os.makedirs(self.files)
+        self.target = os.path.join(self.dir, "claude", "AGENTS.md")
+        os.makedirs(os.path.dirname(self.target))
+        self.tools = os.path.join(self.dir, "claude", "tools")
         self.bak = self.target + ".bak"
         self.values = os.path.join(self.dir, "values.json")
         if values is not None:
@@ -50,7 +55,7 @@ class Env:
     def run(self, *extra):
         p = subprocess.run(
             [sys.executable, SCRIPT, "--target", self.target, "--values", self.values,
-             "--sections", self.sections, *extra],
+             "--sections", self.sections, "--files", self.files, *extra],
             capture_output=True, text=True,
         )
         return p.returncode, p.stdout, p.stderr
@@ -113,6 +118,51 @@ class SecondRun(unittest.TestCase):
         e.write("<!-- managed: beta -->\nstale\n<!-- end managed -->\nmine\n")
         e.run()
         self.assertEqual(e.read(), ALPHA_BLOCK + "\n" + BETA_BLOCK + "mine\n")
+
+
+class ToolFiles(unittest.TestCase):
+    def put(self, path, text):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(text)
+
+    def get(self, path):
+        with open(path) as f:
+            return f.read()
+
+    def test_each_file_goes_to_the_tools_folder_beside_the_target(self):
+        e = Env(self)
+        self.put(os.path.join(e.files, "models.md"), "new\n")
+        code, out, err = e.run()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.get(os.path.join(e.tools, "models.md")), "new\n")
+        self.assertIn("tools/models.md: created", out)
+
+    def test_a_changed_file_gets_a_backup_and_other_files_stay(self):
+        e = Env(self)
+        self.put(os.path.join(e.files, "models.md"), "new\n")
+        self.put(os.path.join(e.tools, "models.md"), "old\n")
+        self.put(os.path.join(e.tools, "browser.md"), "mine\n")
+        _, out, _ = e.run()
+        self.assertIn("tools/models.md: updated", out)
+        self.assertEqual(self.get(os.path.join(e.tools, "models.md.bak")), "old\n")
+        self.assertEqual(self.get(os.path.join(e.tools, "browser.md")), "mine\n")
+
+    def test_a_second_run_says_unchanged_and_keeps_the_first_backup(self):
+        e = Env(self)
+        self.put(os.path.join(e.files, "models.md"), "new\n")
+        self.put(os.path.join(e.tools, "models.md"), "old\n")
+        e.run()
+        _, out, _ = e.run()
+        self.assertEqual(out, "unchanged\ntools/models.md: unchanged\n")
+        self.assertEqual(self.get(os.path.join(e.tools, "models.md.bak")), "old\n")
+
+    def test_a_bad_marker_writes_no_tool_file(self):
+        e = Env(self)
+        self.put(os.path.join(e.files, "models.md"), "new\n")
+        e.write("<!-- managed: alpha -->\nno end\n")
+        self.assertEqual(e.run()[0], 1)
+        self.assertFalse(os.path.exists(e.tools))
 
 
 class Hydration(unittest.TestCase):
@@ -285,6 +335,12 @@ class ShippedSections(unittest.TestCase):
         e.run()
         self.assertEqual(e.read(), first)
 
+    def test_tools_block_has_a_worktree_row(self):
+        e = Env(self, sections={}, values={"worktree_tool": "hammer"})
+        e.sections = REAL_SECTIONS
+        e.run()
+        self.assertIn("| Worktree | hammer | none |", e.read())
+
     def test_coding_block_holds_the_comments_rule(self):
         e = Env(self, sections={}, values={})
         e.sections = REAL_SECTIONS
@@ -294,11 +350,15 @@ class ShippedSections(unittest.TestCase):
             e.read(),
         )
 
-    def test_models_block_holds_the_effort_ladder_and_the_ceiling(self):
+    def test_the_models_file_holds_the_effort_ladder_and_the_block_points_to_it(self):
         e = Env(self, sections={}, values={})
-        e.sections = REAL_SECTIONS
+        e.sections, e.files = REAL_SECTIONS, REAL_FILES
         e.run()
-        text = " ".join(e.read().split())
+        self.assertIn("~/.claude/tools/models.md", e.read())
+        self.assertNotIn("| Role ", e.read().split("## Tools")[0])
+        with open(os.path.join(e.tools, "models.md")) as f:
+            text = " ".join(f.read().split())
+        self.assertNotIn("persona", text)
         self.assertIn("`low`, `medium`, `high`, `xhigh`, `max`", text)
         self.assertIn("write the premise down and test it", text)
         self.assertIn("the next step is `opus` at `max`", text)

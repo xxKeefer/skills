@@ -12,6 +12,8 @@ def main(folder, prompt_file):
     for path in sorted(Path(folder).rglob("*")):
         rel = path.relative_to(folder).as_posix()
         if rel.startswith(".claude/skills/"):
+            if rel.split("/")[3:4] == ["evals"]:
+                hits.append(f"{rel}: evals")
             continue
         for w in dict.fromkeys(m.lower() for m in PATTERN.findall(rel)):
             hits.append(f"{rel}: {w}")

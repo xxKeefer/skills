@@ -71,7 +71,9 @@
       main { padding: 56px clamp(40px, 4vw, 112px) 120px; min-width: 0; }
       .kicker { overflow-wrap: anywhere; font: 700 0.72rem/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
       .label { font: 700 0.66rem/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--omen); }
-      .tag { display: inline-block; font: 700 0.66rem/1.6 var(--mono); color: var(--on-omen); background: var(--omen); padding: 0 6px; border-radius: var(--radius); text-transform: uppercase; letter-spacing: 0.08em; }
+      .tag { display: inline-block; font: 700 0.66rem/1.6 var(--mono); color: var(--on-omen); background: var(--omen); padding: 0 6px; border-radius: var(--radius); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; }
+      .tag:hover { filter: brightness(1.12); }
+      .tag:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
       .hero { border-bottom: 1px solid var(--rule); padding-bottom: 40px; }
       .hero.has-radar { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 40px; align-items: center; min-height: min(78vh, 680px); }
       .hero h2 { font: 700 2.6rem/1.1 var(--heading); margin: 10px 0 14px; letter-spacing: -0.01em; }
@@ -168,6 +170,9 @@
           if (typeof no_action === "string" && no_action.trim()) return { text: no_action, good: false };
           if (badge && tone !== "success") return { text: "This run gives no reason for no action.", good: false };
           return part.visuals.length ? null : { text: "Nothing to act on here.", good: true };
+        },
+        sharpen(data, row) {
+          return `/dev:sharpen @${data.path} ${row.id}`;
         },
         prompt(data, state) {
           const blocks = new Map();
@@ -364,6 +369,22 @@
         return line;
       };
 
+      const copyOnClick = (button, text) => {
+        const face = [...button.childNodes];
+        let timer;
+        button.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(text()); } catch {
+            const box = document.body.appendChild(Object.assign(document.createElement("textarea"), { value: text() }));
+            box.select();
+            document.execCommand("copy");
+            box.remove();
+          }
+          button.replaceChildren(icon("check-square"), "Copied");
+          clearTimeout(timer);
+          timer = setTimeout(() => button.replaceChildren(...face), 1500);
+        });
+      };
+
       const headline = (run, row) => {
         if (row.title) return row.title;
         const cells = row.cells || {};
@@ -379,9 +400,10 @@
         const short = (col) => !row.title && !col.mono && !col.fold && plain(cells[col.key]).length < 40 && !(cells[col.key] ?? "").includes("\n");
         const kickers = [first, ...rest.filter(short), ...rest.filter((c) => c.mono)].filter(Boolean).map((col) => cells[col.key]).filter(Boolean);
         const top = art.appendChild(make("div", "flex flex-wrap items-baseline gap-3"));
-        const tag = top.appendChild(make("span", "tag", row.id));
+        const tag = top.appendChild(Object.assign(make("button", "tag", row.id), { type: "button", title: "Copy a sharpen prompt for this row" }));
         const rowTone = first && tone(cells[first.key]);
         if (rowTone) { tag.style.background = palette[rowTone]; tag.prepend(icon(toneIcons[rowTone])); }
+        copyOnClick(tag, () => R.sharpen(data, row));
         top.append(make("span", "kicker text-muted", kickers.join(" · ")));
         const title = headline(run, row);
         art.append(make("h3", "", title));
@@ -505,11 +527,7 @@
           const box = Object.assign(document.createElement("textarea"), { id: "prompt", readOnly: true });
           const copy = Object.assign(make("button", "copy", "Copy prompt"), { type: "button" });
           copy.prepend(icon("copy"));
-          copy.addEventListener("click", async () => {
-            try { await navigator.clipboard.writeText(box.value); } catch { box.select(); document.execCommand("copy"); }
-            copy.replaceChildren(icon("check-square"), "Copied");
-            setTimeout(() => (copy.textContent = "Copy prompt"), 1500);
-          });
+          copyOnClick(copy, () => box.value);
           const sec = main.appendChild(make("section", "prompt"));
           sec.id = "prompt-section";
           sec.append(make("h2", "", "Your prompt"), box, copy);

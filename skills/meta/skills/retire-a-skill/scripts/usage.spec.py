@@ -58,9 +58,10 @@ class Usage(unittest.TestCase):
             "message": {"content": f"<command-message>x</command-message>\n<command-name>/{skill}</command-name>"},
         }
 
-    def read(self, ts, path, sid="s1"):
+    def read(self, ts, path, sid="s1", cwd="/work/app"):
         self.n += 1
         return {
+            "cwd": cwd,
             "type": "assistant",
             "timestamp": ts,
             "sessionId": sid,
@@ -69,6 +70,75 @@ class Usage(unittest.TestCase):
                 "content": [{"type": "tool_use", "id": f"toolu_{self.n}", "name": "Read", "input": {"file_path": path}}]
             },
         }
+
+    def bash(self, ts, command, cwd="/work/app"):
+        record = self.read(ts, "", cwd=cwd)
+        record["message"]["content"][0].update(name="Bash", input={"command": command})
+        return record
+
+    def reads(self, *records):
+        self.transcript("a.jsonl", records)
+        return {k: v["read"] for k, v in self.rows(self.run_tool()).items()}
+
+    def test_a_read_of_a_skill_file_counts_as_a_read_of_that_skill(self):
+        self.skill("dev", "review")
+        self.skill("dev", "spec")
+        ts = "2026-11-20T01:00:00Z"
+        self.assertEqual(
+            self.reads(
+                self.read(ts, "/x/skills/dev/skills/run/../review/SKILL.md"),
+                self.read(ts, "/cache/xxkeefer-skills/dev/0.17.0/skills/run/../review/SKILL.md"),
+                self.read(ts, "/x/skills/dev/skills/review/NOTES.md"),
+            ),
+            {"review": "2", "spec": "0"},
+        )
+
+    def test_a_shell_command_that_prints_a_skill_file_counts_as_a_read(self):
+        self.skill("dev", "review")
+        self.skill("dev", "spec")
+        ts = "2026-11-20T01:00:00Z"
+        self.assertEqual(
+            self.reads(
+                self.bash(ts, "cd /x && cat /x/skills/dev/skills/review/SKILL.md '/x/skills/dev/skills/spec/SKILL.md'"),
+                self.bash(ts, "sed -n 1,40p /x/skills/dev/skills/review/SKILL.md"),
+                self.bash(ts, "head -5 /x/skills/dev/skills/review/SKILL.md | wc -l"),
+                self.bash(ts, "sed -i '' s/a/b/ /x/skills/dev/skills/spec/SKILL.md"),
+                self.bash(ts, "git add /x/skills/dev/skills/spec/SKILL.md"),
+            ),
+            {"review": "3", "spec": "1"},
+        )
+
+    def test_a_shell_command_that_writes_a_skill_file_is_not_a_read(self):
+        self.skill("dev", "review")
+        self.skill("dev", "spec")
+        ts, path = "2026-11-20T01:00:00Z", "/x/skills/dev/skills/review/SKILL.md"
+        self.assertEqual(
+            self.reads(
+                self.bash(ts, f"cat > {path} <<EOF"),
+                self.bash(ts, f"cat <<EOF >>{path}"),
+                self.bash(ts, f"cat /x/skills/dev/skills/spec/SKILL.md > {path}"),
+                self.bash(ts, f"sed -Ei s/a/b/ {path}"),
+                self.bash(ts, f"sed --in-place s/a/b/ {path}"),
+            ),
+            {"review": "0", "spec": "1"},
+        )
+
+    def test_a_read_from_a_session_in_this_repo_or_a_worktree_of_it_does_not_count(self):
+        self.skill("dev", "review")
+        self.skill("dev", "persona-naming")
+        self.git("init", "-q")
+        root = os.path.realpath(self.root)
+        ts, path = "2026-11-20T01:00:00Z", "/x/skills/dev/skills/review/SKILL.md"
+        self.assertEqual(
+            self.reads(
+                self.read(ts, path, cwd=root),
+                self.read(ts, path, cwd=root + "/skills"),
+                self.read(ts, path, cwd=root + ".some-branch/docs"),
+                self.read(ts, path, cwd=root + "-other"),
+                self.read(ts, "/x/skills/dev/skills/persona-naming/SKILL.md", cwd=root),
+            ),
+            {"review": "1", "persona-naming": "1"},
+        )
 
     def run_tool(self, *extra):
         return subprocess.run(
@@ -114,6 +184,50 @@ class Usage(unittest.TestCase):
         self.assertEqual(row["model"], "2")
         self.assertEqual(row["domain"], "engineering")
 
+    def git(self, *args):
+        subprocess.run(["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True, capture_output=True)
+
+    def delete_domain(self, domain):
+        path = os.path.join(self.root, "skills", domain, ".claude-plugin")
+        os.makedirs(path)
+        with open(os.path.join(path, "plugin.json"), "w") as f:
+            f.write("{}")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "add")
+        shutil.rmtree(os.path.join(self.root, "skills", domain))
+        self.git("add", "-A")
+        self.git("commit", "-qm", "delete")
+
+    def counts(self, r):
+        return {f"{x['domain']}:{x['skill']}": x["all"] for x in (dict(zip(r.stdout.splitlines()[0].split("\t"), l.split("\t"))) for l in r.stdout.splitlines()[1:])}
+
+    def test_two_skills_with_one_name_have_their_own_rows(self):
+        self.skill("dev", "checkpoint")
+        self.skill("deprecated", "checkpoint")
+        self.skill("primitives", "grill")
+        self.transcript(
+            "a.jsonl",
+            [
+                self.tool("2026-11-20T01:00:00Z", "dev:checkpoint"),
+                self.tool("2026-11-20T01:00:00Z", "checkpoint"),
+                self.tool("2026-11-20T01:00:00Z", "primitives:checkpoint"),
+            ],
+        )
+        self.assertEqual(self.counts(self.run_tool()), {"dev:checkpoint": "2", "deprecated:checkpoint": "1", "primitives:grill": "0"})
+
+    def test_a_skill_that_moved_to_another_domain_keeps_its_calls(self):
+        self.skill("dev", "fix")
+        self.skill("scribe", "note")
+        self.transcript("a.jsonl", [self.tool("2026-11-20T01:00:00Z", "scribe:fix")])
+        self.assertEqual(self.counts(self.run_tool())["dev:fix"], "1")
+
+    def test_a_call_to_a_deleted_domain_does_not_count_for_a_live_skill(self):
+        self.skill("dev", "build")
+        self.delete_domain("engineering")
+        self.transcript("a.jsonl", [self.tool("2026-11-20T01:00:00Z", "engineering:build")])
+        self.assertEqual(self.counts(self.run_tool()), {"dev:build": "0"})
+
     def test_reading_a_persona_or_principle_skill_file_counts_as_a_read(self):
         self.skill("engineering", "persona-naming")
         self.skill("engineering", "principle-small-steps")
@@ -131,7 +245,7 @@ class Usage(unittest.TestCase):
         rows = self.rows(self.run_tool())
         self.assertEqual((rows["persona-naming"]["all"], rows["persona-naming"]["read"]), ("2", "2"))
         self.assertEqual(rows["principle-small-steps"]["read"], "1")
-        self.assertEqual(rows["plan"]["all"], "0")
+        self.assertEqual(rows["plan"]["read"], "1")
 
     def test_skill_with_no_use_is_listed_with_zero(self):
         self.skill("engineering", "idle")
@@ -143,7 +257,8 @@ class Usage(unittest.TestCase):
 
     def test_built_in_commands_and_unknown_skills_are_ignored(self):
         self.skill("engineering", "plan")
-        self.transcript("a.jsonl", [self.command("2026-11-20T01:00:00Z", "clear")])
+        self.transcript("a.jsonl", [self.command("2026-11-20T01:00:00Z", "clear"), self.tool("2026-11-20T01:00:00Z", "ghost:plan")])
+        self.assertEqual(self.rows(self.run_tool())["plan"]["all"], "0")
         self.assertEqual(list(self.rows(self.run_tool())), ["plan"])
 
     def test_windows_split_current_and_previous(self):

@@ -64,6 +64,10 @@ class Cli(unittest.TestCase):
         self.store = os.path.join(self.dir, "usage.jsonl")
         self.plugins = os.path.join(self.dir, "installed_plugins.json")
         self.user_skills = os.path.join(self.dir, "user-skills")
+        self.shared = Path(self.dir, "vault", "skill-usage")
+        self.machine = Path(self.dir, "skill-usage.machine")
+        self.expected = Path(self.dir, "expected_use.json")
+        self.expected.write_text("{}")
         os.makedirs(self.projects)
         os.makedirs(self.root)
         os.makedirs(os.path.join(self.root, ".claude-plugin"))
@@ -187,6 +191,8 @@ class Cli(unittest.TestCase):
                 self.plugins,
                 "--user-skills",
                 self.user_skills,
+                "--expected",
+                str(self.expected),
                 *extra,
             ],
             capture_output=True,
@@ -210,6 +216,156 @@ class Cli(unittest.TestCase):
         self.call("plan", days_ago(40))
         self.call("fresh", days_ago(1))
 
+    def delete_domain(self, domain):
+        path = Path(self.root, "skills", domain, ".claude-plugin")
+        path.mkdir(parents=True)
+        (path / "plugin.json").write_text("{}")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "add domain")
+        shutil.rmtree(Path(self.root, "skills", domain))
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "delete domain")
+
+    def deleted_rows(self):
+        visuals = self.data()["run"]["visuals"]
+        found = [v["html"] for v in visuals if v.get("section") == "Deleted skills"]
+        cells = [re.findall(r"<td[^>]*>(.*?)</td>", row, re.S) for row in re.findall(r"<tr[^>]*>(.*?)</tr>", "".join(found), re.S)]
+        return {c[0]: c[1:] for c in cells if c}
+
+    def test_calls_to_a_deleted_domain_or_skill_get_their_own_table(self):
+        self.fixture()
+        self.delete_domain("developer")
+        self.call("developer:plan", days_ago(2))
+        self.call("developer:plan", days_ago(20))
+        self.call("scribe:handoff", days_ago(2))
+        self.assertEqual(self.deleted_rows(), {"developer:plan": ["1", "2"], "scribe:handoff": ["1", "1"]})
+        used = next(v["html"] for v in self.data()["run"]["visuals"] if v["question"] == "Used Skills")
+        self.assertNotRegex(used, r"<td[^>]*>[23]</td><td[^>]*>0</td><td[^>]*>plan</td>")
+
+    def test_no_deleted_calls_gives_no_deleted_section(self):
+        self.fixture()
+        self.assertEqual(self.deleted_rows(), {})
+
+    def test_two_skills_with_one_name_show_in_their_own_domains(self):
+        self.fixture()
+        self.skill("scribe", "plan", "2026-03-01")
+        run = self.data()["run"]
+        self.assertIn("of 6 skills in the last 7 days", run["answer"])
+        stale = next(v["html"] for v in run["visuals"] if v["question"] == "Stale Skills" and v["section"] == "scribe")
+        self.assertIn(">plan<", stale)
+
+    def test_the_domains_flag_does_not_change_who_owns_a_call(self):
+        self.fixture()
+        self.skill("deprecated", "plan", "2026-03-01")
+        self.call("plan", days_ago(1))
+        r = self.run_tool("--json", "-", "--domains", "deprecated")
+        self.assertIn("0 of 1 skills in the last 7 days", json.loads(r.stdout)["run"]["answer"])
+
+    def shared_run(self, *extra):
+        r = self.run_tool("--json", "-", "--shared", str(self.shared), "--machine-file", str(self.machine), *extra)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)["run"]
+
+    def other_machine(self, name, *events):
+        self.shared.mkdir(parents=True, exist_ok=True)
+        lines = [e if isinstance(e, str) else json.dumps(dict(zip(("id", "ts", "skill", "kind"), e))) for e in events]
+        (self.shared / f"{name}.jsonl").write_text("".join(f"{l}\n" for l in lines))
+
+    def used(self, run, section="engineering"):
+        found = [v["html"] for v in run["visuals"] if v["question"] == "Used Skills" and v["section"] == section]
+        rows = [re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.S) for row in re.findall(r"<tr[^>]*>(.*?)</tr>", "".join(found), re.S)]
+        return rows
+
+    def test_each_machine_writes_its_own_file_with_no_session_id(self):
+        self.fixture()
+        self.machine.write_text("work\n")
+        self.other_machine("home", ("h1", days_ago(1), "scribe:note", "typed"))
+        before = (self.shared / "home.jsonl").read_text()
+        self.shared_run()
+        self.assertEqual((self.shared / "home.jsonl").read_text(), before)
+        events = [json.loads(l) for l in (self.shared / "work.jsonl").read_text().splitlines()]
+        self.assertEqual(len(events), 3)
+        self.assertEqual({tuple(e) for e in events}, {("id", "ts", "skill", "kind")})
+        self.assertEqual(sorted(p.name for p in self.shared.iterdir()), ["home.jsonl", "work.jsonl"])
+
+    def test_the_report_has_one_column_for_each_machine(self):
+        self.fixture()
+        self.machine.write_text("work")
+        self.other_machine("home", ("h1", days_ago(1), "engineering:plan", "typed"), ("h2", days_ago(1), "engineering:idle", "read"))
+        run = self.shared_run()
+        rows = self.used(run)
+        self.assertEqual(rows[0][:6], ["", "Called", "Read", "home", "work", "Skill name"])
+        counts = {r[5]: r[1:5] for r in rows[1:]}
+        self.assertEqual(counts, {"plan": ["2", "0", "1", "1"], "fresh": ["1", "0", "0", "1"], "idle": ["0", "1", "1", "0"]})
+
+    def test_an_event_in_two_machine_files_counts_once(self):
+        self.fixture()
+        self.machine.write_text("work")
+        self.other_machine("home", ("t1", days_ago(2), "engineering:plan", "model"))
+        counts = {r[5]: r[1:5] for r in self.used(self.shared_run())[1:]}
+        self.assertEqual(counts["plan"], ["1", "0", "0", "1"])
+
+    def test_bad_machine_files_do_not_stop_the_run(self):
+        self.fixture()
+        self.machine.write_text("work")
+        self.other_machine("empty")
+        self.other_machine("broken", "}}garbage", "[1]", '{"id": "x", "skill": "plan"}', ("b1", days_ago(1), "engineering:idle", "typed"))
+        counts = {r[6]: r[1:6] for r in self.used(self.shared_run())[1:]}
+        self.assertEqual(counts["idle"], ["1", "0", "1", "0", "0"])
+
+    def test_events_older_than_ninety_days_leave_the_machine_file(self):
+        self.fixture()
+        self.machine.write_text("work")
+        self.other_machine("work", ("old", days_ago(91), "plan", "typed"))
+        self.shared_run()
+        self.assertNotIn('"old"', (self.shared / "work.jsonl").read_text())
+
+    def test_shared_with_no_machine_name_exits_1_and_names_the_file(self):
+        self.fixture()
+        for text in (None, "", "../home"):
+            if text is not None:
+                self.machine.write_text(text)
+            r = self.run_tool("--json", "-", "--shared", str(self.shared), "--machine-file", str(self.machine))
+            self.assertEqual(r.returncode, 1)
+            self.assertIn(str(self.machine), r.stderr)
+        self.assertFalse(self.shared.exists())
+
+    def stale(self, run):
+        return [v["section"] for v in run["visuals"] if v["question"] == "Stale Skills"]
+
+    def test_a_rare_domain_has_no_stale_table_and_no_red_dot(self):
+        self.fixture()
+        self.expected.write_text('{"engineering": "rare"}')
+        run = self.data()["run"]
+        self.assertEqual(self.stale(run), ["scribe"])
+        self.assertNotIn("🔴", json.dumps([v for v in run["visuals"] if v.get("section") == "engineering"], ensure_ascii=False))
+        self.assertIn("Low use is normal here.", run["sections"][0]["summary"])
+
+    def test_a_home_domain_is_not_judged_until_the_home_machine_has_a_store(self):
+        self.fixture()
+        self.machine.write_text("work")
+        self.expected.write_text('{"scribe": "home"}')
+        self.assertEqual(self.stale(self.data()["run"]), ["engineering"])
+        run = self.shared_run()
+        self.assertEqual(self.stale(run), ["engineering"])
+        self.assertIn("No counts from the home machine yet.", run["sections"][1]["summary"])
+        self.other_machine("home")
+        self.assertEqual(self.stale(self.shared_run()), ["engineering", "scribe"])
+
+    def test_a_home_domain_is_judged_on_the_calls_of_both_machines(self):
+        self.fixture()
+        self.machine.write_text("work")
+        self.expected.write_text('{"scribe": "home"}')
+        self.other_machine("home", ("h1", days_ago(1), "scribe:note", "typed"))
+        run = self.shared_run()
+        self.assertEqual(self.stale(run), ["engineering"])
+        self.assertEqual([r[5] for r in self.used(run, "scribe")[1:]], ["note"])
+
+    def test_the_shipped_expected_use_names_only_domains_that_exist(self):
+        shipped = json.loads((HERE / "expected_use.json").read_text())
+        self.assertLessEqual(set(shipped), {p.name for p in HERE.parents[3].iterdir()})
+        self.assertLessEqual(set(shipped.values()), {"rare", "home"})
+
     def test_json_has_no_rows_and_no_prompt_skill(self):
         self.fixture()
         doc = self.data()
@@ -228,6 +384,22 @@ class Cli(unittest.TestCase):
         text = json.dumps(self.data())
         self.assertIn("persona-a11y", text)
         self.assertIn("3 of 5 skills in the last 7 days", self.data()["run"]["answer"])
+
+    def test_a_skill_that_is_only_read_by_path_is_used_and_not_stale(self):
+        self.fixture()
+        self.read("/x/skills/engineering/skills/idle/SKILL.md", days_ago(1))
+        self.read("/x/skills/engineering/skills/idle/SKILL.md", days_ago(2))
+        visuals = [v for v in self.data()["run"]["visuals"] if v.get("section") == "engineering"]
+        used = next(v["html"] for v in visuals if v["question"] == "Used Skills")
+        self.assertRegex(used, r"<th[^>]*>Called</th><th[^>]*>Read</th>")
+        self.assertRegex(used, r"<td[^>]*>0</td><td[^>]*>2</td><td[^>]*>idle</td>")
+        self.assertNotIn(">idle<", "".join(v["html"] for v in visuals if v["question"] == "Stale Skills"))
+
+    def test_a_read_of_a_third_party_skill_file_is_not_a_call(self):
+        self.third_party_fixture()
+        self.read("/cache/other-market/tools/1.0.0/skills/dull/SKILL.md", days_ago(1))
+        _, rows = self.third_party_rows()
+        self.assertEqual(rows["tools:dull"][1:], ["0", "0"])
 
     def test_each_domain_gets_a_section_largest_domain_first(self):
         self.fixture()
@@ -333,13 +505,13 @@ class Cli(unittest.TestCase):
         _, rows = self.third_party_rows()
         self.assertEqual(rows["plan"][1:], ["1", "1"])
         used = next(v["html"] for v in self.data()["run"]["visuals"] if v["question"] == "Used Skills")
-        self.assertRegex(used, r"<td[^>]*>1</td><td[^>]*>plan</td>")
-        self.assertNotRegex(used, r"<td[^>]*>2</td><td[^>]*>plan</td>")
+        self.assertRegex(used, r"<td[^>]*>1</td><td[^>]*>0</td><td[^>]*>plan</td>")
+        self.assertNotRegex(used, r"<td[^>]*>2</td><td[^>]*>0</td><td[^>]*>plan</td>")
 
     def test_a_prefixed_call_still_counts_for_mine(self):
         self.third_party_fixture()
         used = next(v["html"] for v in self.data()["run"]["visuals"] if v["question"] == "Used Skills")
-        self.assertRegex(used, r"<td[^>]*>1</td><td[^>]*>plan</td>")
+        self.assertRegex(used, r"<td[^>]*>1</td><td[^>]*>0</td><td[^>]*>plan</td>")
 
     def test_a_bare_call_to_a_third_party_skill_counts_for_it(self):
         self.third_party_fixture()

@@ -78,6 +78,9 @@ class Logic(unittest.TestCase):
             "  Note: Done.",
         )
 
+    def test_the_sharpen_prompt_names_the_report_and_the_row(self):
+        self.assertEqual(logic(f"window.Report.sharpen({json.dumps(report())}, {{id: 'r1.1'}})"), "/dev:sharpen @/abs/walkthrough_pr-7.html r1.1")
+
     def test_skip_and_empty_ticks_give_a_hint(self):
         state = {"r2.1": {"pick": {"value": ["skip"], "note": "x"}}}
         self.assertEqual(logic(f"window.Report.prompt({json.dumps(report())}, {json.dumps(state)})"), "Pick or tick a row to build the prompt.")

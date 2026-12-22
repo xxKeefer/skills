@@ -28,6 +28,7 @@ SLICES = [
     ("Added, not used", ("Added", False), "var(--warning)"),
 ]
 DOT = {("Existing", True): "🟢", ("Added", True): "🔵", ("Existing", False): "🔴", ("Added", False): "🟠"}
+EXCUSES = {"rare": " Low use is normal here.", "home": " No counts from the home machine yet."}
 DOT_ORDER = {dot: i for i, dot in enumerate(DOT.values())}
 
 spec = importlib.util.spec_from_file_location("usage", HERE.parents[1] / "retire-a-skill" / "scripts" / "usage.py")
@@ -176,21 +177,6 @@ def installed_skills(plugins_file, user_dir, own_market):
     return third, loose
 
 
-def route(skill, mine, third, loose):
-    name = usage.bare(skill)
-    if ":" in skill:
-        plugin = skill.split(":")[0]
-        if (plugin, name) in third:
-            return "third", f"{plugin}:{name}"
-        return ("mine", name) if name in mine else None
-    if skill in loose:
-        return "third", skill
-    if skill in mine:
-        return "mine", skill
-    owners = [key for key in third if key[1] == skill]
-    return ("third", f"{owners[0][0]}:{skill}") if len(owners) == 1 else None
-
-
 def use_dot(last7, last30):
     if not last30:
         return "🔴"
@@ -206,16 +192,29 @@ def third_summary(names, calls, today):
     return f"Skills: {len(names)} · Called in 7 days: {last7} · Called in 30 days: {last30} · Never called: {never}"
 
 
-def build(root, events, today, plugins_file, user_dir, domains=None):
-    domains_of = {n: d for n, d in usage.repo_skills(root).items() if domains is None or d in domains}
+def added(root, key, skills):
+    """Returns the date a skill first existed. A deprecated skill keeps its date from before the move."""
+    domain, name = key.split(":")
+    shared = domain != "deprecated" and sum(1 for k in skills if usage.bare(k) == name) > 1
+    dates = git_dates(root, "--diff-filter=A", "--", f"skills/{domain if shared else '*'}/skills/{name}/SKILL.md")
+    return dates[-1] if dates else None
+
+
+def build(root, events, today, plugins_file, user_dir, domains=None, machines=(), expected=None):
+    skills, past = usage.repo_skills(root), usage.past_domains(root)
+    domains_of = {n: d for n, d in skills.items() if domains is None or d in domains}
     third, loose = installed_skills(plugins_file, user_dir, own_marketplace(root))
     third_names = loose + [f"{plugin}:{name}" for plugin, name in third]
     third_calls = collections.defaultdict(list)
-    born = {
-        n: (git_dates(root, "--diff-filter=A", "--", f"skills/*/skills/{n}/SKILL.md") or [today])[-1] for n in domains_of
+    born = {n: added(root, n, skills) or today for n in domains_of}
+    modified = {
+        n: (git_dates(root, "-1", "--", f"skills/{d}/skills/{usage.bare(n)}") or [today])[0] for n, d in domains_of.items()
     }
-    modified = {n: (git_dates(root, "-1", "--", f"skills/{d}/skills/{n}") or [today])[0] for n, d in domains_of.items()}
     calls = collections.defaultdict(list)
+    deleted_calls = collections.defaultdict(list)
+    reads = collections.defaultdict(list)
+    by_machine = collections.defaultdict(list)
+    dates_of = {"mine": calls, "third": third_calls, "deleted": deleted_calls}
     first = None
     for event in events:
         try:
@@ -223,11 +222,14 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
         except ValueError:
             continue
         first = date if first is None else min(first, date)
-        target = route(event["skill"], domains_of, third, loose)
-        if target and target[0] == "mine":
-            calls[target[1]].append(date)
-        elif target:
-            third_calls[target[1]].append(date)
+        target = usage.owner(event["skill"], skills, past, third, loose)
+        is_read = event.get("kind") == "read"
+        if not target or is_read and target[0] != "mine":
+            continue
+        dates_of[target[0]][target[1]].append(date)
+        by_machine[(event.get("machine"), target[1])].append(date)
+        if is_read:
+            reads[target[1]].append(date)
 
     names = sorted(domains_of)
     w7, w30 = period(today, 7, 0), period(today, 30, 0)
@@ -275,11 +277,14 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
     by_domain = collections.defaultdict(list)
     for n in names:
         by_domain[domains_of[n]].append(n)
-    columns = ["", "Times used", "Skill name", "Skill description", "Added", "Modified"]
+    columns = ["", "Called", "Read", *machines, "Skill name", "Skill description", "Added", "Modified"]
+    name_at = columns.index("Skill name")
     sections = []
     for domain in sorted(by_domain, key=lambda d: (-len(by_domain[d]), d)):
         members = by_domain[domain]
-        sections.append({"name": domain, "summary": domain_summary(domain, members, calls, today)})
+        use = (expected or {}).get(domain)
+        excused = EXCUSES[use] if use == "rare" or use == "home" and "home" not in machines else ""
+        sections.append({"name": domain, "summary": domain_summary(domain, members, calls, today) + excused})
         for days in (7, 30):
             visuals.append(
                 {
@@ -294,14 +299,38 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
                 continue
             kind = "Existing" if born[n] < w30[0] else "Added"
             times = count_in(calls[n], *w30)
-            row = [DOT[(kind, times > 0)], times, n, purpose(root, domain, n), ago(born[n], today), ago(modified[n], today)]
+            read = count_in(reads[n], *w30)
+            row = [
+                DOT[(kind, times > 0)],
+                times - read,
+                read,
+                *(count_in(by_machine[(m, n)], *w30) for m in machines),
+                usage.bare(n),
+                purpose(root, domain, usage.bare(n)),
+                ago(born[n], today),
+                ago(modified[n], today),
+            ]
             (used if times else stale).append(row)
-        used.sort(key=lambda r: (-r[1], r[2]))
-        stale.sort(key=lambda r: (DOT_ORDER[r[0]], r[2]))
+        used.sort(key=lambda r: (-r[1], -r[2], r[name_at]))
+        stale.sort(key=lambda r: (DOT_ORDER[r[0]], r[name_at]))
         if used:
-            visuals.append({"section": domain, **fold("Used Skills", columns, used, {2})})
-        if stale:
-            visuals.append({"section": domain, **fold("Stale Skills", columns, stale, {2})})
+            visuals.append({"section": domain, **fold("Used Skills", columns, used, {name_at})})
+        if stale and not excused:
+            visuals.append({"section": domain, **fold("Stale Skills", columns, stale, {name_at})})
+
+    deleted = {n: (count_in(d, *w7), count_in(d, *w30)) for n, d in deleted_calls.items()}
+    rows = sorted(([n, *counts] for n, counts in deleted.items() if counts[1]), key=lambda r: (-r[2], r[0]))
+    if rows and domains is None:
+        sections.append(
+            {"name": "Deleted skills", "summary": "Calls to a skill or a domain that is gone. No other count includes them."}
+        )
+        visuals.append(
+            {
+                "section": "Deleted skills",
+                "question": "Which deleted skills had calls in the last 30 days?",
+                "html": table(["Skill", "Last 7 days", "Last 30 days"], rows, {0}),
+            }
+        )
 
     if third_names and domains is None:
         sections.append({"name": "Third party", "summary": third_summary(third_names, third_calls, today)})
@@ -350,6 +379,9 @@ def main():
     parser.add_argument("--html", help="write the HTML report to this file")
     parser.add_argument("--writer", type=Path, default=DEFAULT_WRITER)
     parser.add_argument("--domains", help="keep only these domains, as a comma list. Drops the third party section.")
+    parser.add_argument("--expected", type=Path, default=HERE / "expected_use.json")
+    parser.add_argument("--shared", type=Path, help="join the counts of each machine through this folder")
+    parser.add_argument("--machine-file", type=Path, default=Path.home() / ".claude" / "skill-usage.machine")
     args = parser.parse_args()
     if not args.json and not args.html:
         parser.error("give --json or --html")
@@ -360,8 +392,16 @@ def main():
         if unknown:
             parser.error(f"unknown domain: {', '.join(sorted(unknown))}")
 
-    events = usage.ingest(args.projects, args.store, args.today)
-    doc = build(args.root, events, args.today, args.plugins, args.user_skills, domains)
+    machine = args.machine_file.read_text().strip() if args.shared and args.machine_file.is_file() else ""
+    if args.shared and not usage.MACHINE.fullmatch(machine):
+        print(f"error: no machine name. Fix: write one word, such as work, to {args.machine_file}", file=sys.stderr)
+        return 1
+
+    events = usage.ingest(args.projects, args.store, args.today, usage.main_worktree(args.root))
+    machines = ()
+    if args.shared:
+        events, machines = usage.join_machines(events, args.shared, machine, args.today)
+    doc = build(args.root, events, args.today, args.plugins, args.user_skills, domains, machines, json.loads(args.expected.read_text()))
     text = json.dumps(doc, indent=1)
     if args.json == "-":
         print(text)
