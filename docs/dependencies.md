@@ -19,7 +19,7 @@ block in `~/.claude/AGENTS.md` maps each role to a tool. `/install-agents-md` wr
 | Browser | `/qa-screenshots` | A browser that the agent drives |
 | Web reader | `/look-up` | `defuddle parse <url> --md` |
 | Editor | `/dev:review-pr` | Zed, `zed://file/<abs path>:<line>` |
-| Complexity | `/dev:refine` | `lizard --csv` |
+| Complexity | `/dev:refine` | `lizard --csv -V -Ecognitive -ENS` |
 
 A role that says `none` makes the skill skip the step and say so. [ADR 0018](adr/0018-named-cli-tools-through-tool-roles.md) sets this rule: a skill depends on a named CLI tool only through a role.
 
