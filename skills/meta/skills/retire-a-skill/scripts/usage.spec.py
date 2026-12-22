@@ -58,9 +58,10 @@ class Usage(unittest.TestCase):
             "message": {"content": f"<command-message>x</command-message>\n<command-name>/{skill}</command-name>"},
         }
 
-    def read(self, ts, path, sid="s1"):
+    def read(self, ts, path, sid="s1", cwd="/work/app"):
         self.n += 1
         return {
+            "cwd": cwd,
             "type": "assistant",
             "timestamp": ts,
             "sessionId": sid,
@@ -69,6 +70,75 @@ class Usage(unittest.TestCase):
                 "content": [{"type": "tool_use", "id": f"toolu_{self.n}", "name": "Read", "input": {"file_path": path}}]
             },
         }
+
+    def bash(self, ts, command, cwd="/work/app"):
+        record = self.read(ts, "", cwd=cwd)
+        record["message"]["content"][0].update(name="Bash", input={"command": command})
+        return record
+
+    def reads(self, *records):
+        self.transcript("a.jsonl", records)
+        return {k: v["read"] for k, v in self.rows(self.run_tool()).items()}
+
+    def test_a_read_of_a_skill_file_counts_as_a_read_of_that_skill(self):
+        self.skill("dev", "review")
+        self.skill("dev", "spec")
+        ts = "2026-11-20T01:00:00Z"
+        self.assertEqual(
+            self.reads(
+                self.read(ts, "/x/skills/dev/skills/run/../review/SKILL.md"),
+                self.read(ts, "/cache/xxkeefer-skills/dev/0.17.0/skills/run/../review/SKILL.md"),
+                self.read(ts, "/x/skills/dev/skills/review/NOTES.md"),
+            ),
+            {"review": "2", "spec": "0"},
+        )
+
+    def test_a_shell_command_that_prints_a_skill_file_counts_as_a_read(self):
+        self.skill("dev", "review")
+        self.skill("dev", "spec")
+        ts = "2026-11-20T01:00:00Z"
+        self.assertEqual(
+            self.reads(
+                self.bash(ts, "cd /x && cat /x/skills/dev/skills/review/SKILL.md '/x/skills/dev/skills/spec/SKILL.md'"),
+                self.bash(ts, "sed -n 1,40p /x/skills/dev/skills/review/SKILL.md"),
+                self.bash(ts, "head -5 /x/skills/dev/skills/review/SKILL.md | wc -l"),
+                self.bash(ts, "sed -i '' s/a/b/ /x/skills/dev/skills/spec/SKILL.md"),
+                self.bash(ts, "git add /x/skills/dev/skills/spec/SKILL.md"),
+            ),
+            {"review": "3", "spec": "1"},
+        )
+
+    def test_a_shell_command_that_writes_a_skill_file_is_not_a_read(self):
+        self.skill("dev", "review")
+        self.skill("dev", "spec")
+        ts, path = "2026-11-20T01:00:00Z", "/x/skills/dev/skills/review/SKILL.md"
+        self.assertEqual(
+            self.reads(
+                self.bash(ts, f"cat > {path} <<EOF"),
+                self.bash(ts, f"cat <<EOF >>{path}"),
+                self.bash(ts, f"cat /x/skills/dev/skills/spec/SKILL.md > {path}"),
+                self.bash(ts, f"sed -Ei s/a/b/ {path}"),
+                self.bash(ts, f"sed --in-place s/a/b/ {path}"),
+            ),
+            {"review": "0", "spec": "1"},
+        )
+
+    def test_a_read_from_a_session_in_this_repo_or_a_worktree_of_it_does_not_count(self):
+        self.skill("dev", "review")
+        self.skill("dev", "persona-naming")
+        self.git("init", "-q")
+        root = os.path.realpath(self.root)
+        ts, path = "2026-11-20T01:00:00Z", "/x/skills/dev/skills/review/SKILL.md"
+        self.assertEqual(
+            self.reads(
+                self.read(ts, path, cwd=root),
+                self.read(ts, path, cwd=root + "/skills"),
+                self.read(ts, path, cwd=root + ".some-branch/docs"),
+                self.read(ts, path, cwd=root + "-other"),
+                self.read(ts, "/x/skills/dev/skills/persona-naming/SKILL.md", cwd=root),
+            ),
+            {"review": "1", "persona-naming": "1"},
+        )
 
     def run_tool(self, *extra):
         return subprocess.run(
@@ -175,7 +245,7 @@ class Usage(unittest.TestCase):
         rows = self.rows(self.run_tool())
         self.assertEqual((rows["persona-naming"]["all"], rows["persona-naming"]["read"]), ("2", "2"))
         self.assertEqual(rows["principle-small-steps"]["read"], "1")
-        self.assertEqual(rows["plan"]["all"], "0")
+        self.assertEqual(rows["plan"]["read"], "1")
 
     def test_skill_with_no_use_is_listed_with_zero(self):
         self.skill("engineering", "idle")

@@ -211,6 +211,7 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
     }
     calls = collections.defaultdict(list)
     deleted_calls = collections.defaultdict(list)
+    reads = collections.defaultdict(list)
     dates_of = {"mine": calls, "third": third_calls, "deleted": deleted_calls}
     first = None
     for event in events:
@@ -220,8 +221,12 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
             continue
         first = date if first is None else min(first, date)
         target = usage.owner(event["skill"], skills, past, third, loose)
-        if target:
-            dates_of[target[0]][target[1]].append(date)
+        is_read = event.get("kind") == "read"
+        if not target or is_read and target[0] != "mine":
+            continue
+        dates_of[target[0]][target[1]].append(date)
+        if is_read:
+            reads[target[1]].append(date)
 
     names = sorted(domains_of)
     w7, w30 = period(today, 7, 0), period(today, 30, 0)
@@ -269,7 +274,7 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
     by_domain = collections.defaultdict(list)
     for n in names:
         by_domain[domains_of[n]].append(n)
-    columns = ["", "Times used", "Skill name", "Skill description", "Added", "Modified"]
+    columns = ["", "Called", "Read", "Skill name", "Skill description", "Added", "Modified"]
     sections = []
     for domain in sorted(by_domain, key=lambda d: (-len(by_domain[d]), d)):
         members = by_domain[domain]
@@ -288,14 +293,15 @@ def build(root, events, today, plugins_file, user_dir, domains=None):
                 continue
             kind = "Existing" if born[n] < w30[0] else "Added"
             times = count_in(calls[n], *w30)
-            row = [DOT[(kind, times > 0)], times, usage.bare(n), purpose(root, domain, usage.bare(n)), ago(born[n], today), ago(modified[n], today)]
+            read = count_in(reads[n], *w30)
+            row = [DOT[(kind, times > 0)], times - read, read, usage.bare(n), purpose(root, domain, usage.bare(n)), ago(born[n], today), ago(modified[n], today)]
             (used if times else stale).append(row)
-        used.sort(key=lambda r: (-r[1], r[2]))
-        stale.sort(key=lambda r: (DOT_ORDER[r[0]], r[2]))
+        used.sort(key=lambda r: (-r[1], -r[2], r[3]))
+        stale.sort(key=lambda r: (DOT_ORDER[r[0]], r[3]))
         if used:
-            visuals.append({"section": domain, **fold("Used Skills", columns, used, {2})})
+            visuals.append({"section": domain, **fold("Used Skills", columns, used, {3})})
         if stale:
-            visuals.append({"section": domain, **fold("Stale Skills", columns, stale, {2})})
+            visuals.append({"section": domain, **fold("Stale Skills", columns, stale, {3})})
 
     deleted = {n: (count_in(d, *w7), count_in(d, *w30)) for n, d in deleted_calls.items()}
     rows = sorted(([n, *counts] for n, counts in deleted.items() if counts[1]), key=lambda r: (-r[2], r[0]))
@@ -368,7 +374,7 @@ def main():
         if unknown:
             parser.error(f"unknown domain: {', '.join(sorted(unknown))}")
 
-    events = usage.ingest(args.projects, args.store, args.today)
+    events = usage.ingest(args.projects, args.store, args.today, usage.main_worktree(args.root))
     doc = build(args.root, events, args.today, args.plugins, args.user_skills, domains)
     text = json.dumps(doc, indent=1)
     if args.json == "-":

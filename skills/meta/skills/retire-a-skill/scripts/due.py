@@ -32,7 +32,8 @@ def store_path():
 
 def count_calls(root, projects, store, today):
     skills, past = usage.repo_skills(root), usage.past_domains(root)
-    targets = (usage.owner(event["skill"], skills, past) for event in usage.ingest(projects, store, today))
+    events = usage.ingest(projects, store, today, usage.main_worktree(root))
+    targets = (usage.owner(event["skill"], skills, past) for event in events)
     return collections.Counter(target[1] for target in targets if target)
 
 

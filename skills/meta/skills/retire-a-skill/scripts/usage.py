@@ -11,6 +11,10 @@ from pathlib import Path
 DEFAULT_ROOT = Path(__file__).resolve().parents[5]
 COMMAND = re.compile(r"<command-name>/?([^<\s]+)</command-name>")
 READ_BY_PATH = re.compile(r"/((?:persona|principle)-[^/]+)/SKILL\.md$")
+SKILL_FILE = re.compile(r"(?:^|/)(?:skills/([^/]+)|([^/]+)/\d[^/]*)/skills/([\w-]+)/SKILL\.md$")
+PRINTED = re.compile(r"^\s*(?:cat|head|sed(?!.*\s(?:-[A-Za-z]*i|--in-place)))\s")
+REDIRECT = re.compile(r">>?\s*\S+")
+SKILL_PATH = re.compile(r"[^\s'\"<>=()]+/SKILL\.md\b")
 KEEP_DAYS = 90
 COLUMNS = ["skill", "domain", "cur", "prev", "all", "typed", "model", "read", "last_used", "idle_days"]
 
@@ -27,13 +31,36 @@ def recent(event, today):
     return (today - date).days <= KEEP_DAYS
 
 
-def events_in(record):
+def skill_file(path):
+    """Names the skill that a SKILL.md path belongs to, as domain:name, or None."""
+    match = SKILL_FILE.search(os.path.normpath(path))
+    return f"{match[1] or match[2]}:{match[3]}" if match else None
+
+
+def printed_skills(command):
+    parts = [part for part in re.split(r"[;&|\n]+", command) if PRINTED.match(part)]
+    return {skill for part in parts for path in SKILL_PATH.findall(REDIRECT.sub("", part)) if (skill := skill_file(path))}
+
+
+def main_worktree(root):
+    out = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True
+    ).stdout.strip()
+    return os.path.dirname(out) if out else os.path.realpath(root)
+
+
+def works_in(cwd, repo):
+    return bool(repo) and isinstance(cwd, str) and (cwd == repo or cwd.startswith((f"{repo}/", f"{repo}.")))
+
+
+def events_in(record, repo=None):
     message = record.get("message")
     ts = record.get("timestamp")
     if not isinstance(message, dict) or not ts:
         return
     content = message.get("content")
     session = record.get("sessionId", "")
+    edits_skills = works_in(record.get("cwd"), repo)
     if isinstance(content, str):
         match = COMMAND.search(content)
         if match and record.get("uuid"):
@@ -48,9 +75,17 @@ def events_in(record):
                     yield {"id": block["id"], "ts": ts, "session": session, "skill": skill, "kind": "model"}
             elif block.get("type") == "tool_use" and block.get("name") == "Read":
                 path = (block.get("input") or {}).get("file_path")
-                match = READ_BY_PATH.search(path) if isinstance(path, str) else None
-                if match and block.get("id"):
-                    yield {"id": block["id"], "ts": ts, "session": session, "skill": match.group(1), "kind": "read"}
+                if not isinstance(path, str) or not block.get("id"):
+                    continue
+                match = READ_BY_PATH.search(path)
+                skill = match.group(1) if match else None if edits_skills else skill_file(path)
+                if skill:
+                    yield {"id": block["id"], "ts": ts, "session": session, "skill": skill, "kind": "read"}
+            elif block.get("type") == "tool_use" and block.get("name") == "Bash" and not edits_skills:
+                command = (block.get("input") or {}).get("command")
+                if isinstance(command, str) and block.get("id"):
+                    for skill in sorted(printed_skills(command)):
+                        yield {"id": f"{block['id']}:{skill}", "ts": ts, "session": session, "skill": skill, "kind": "read"}
 
 
 def read_store(path):
@@ -69,7 +104,7 @@ def read_store(path):
     return events
 
 
-def ingest(projects, store, today):
+def ingest(projects, store, today, repo=None):
     stored = read_store(store)
     events = [e for e in stored if recent(e, today)]
     seen = {e["id"] for e in events}
@@ -84,7 +119,7 @@ def ingest(projects, store, today):
                         record = json.loads(line)
                     except ValueError:
                         continue
-                    for event in events_in(record):
+                    for event in events_in(record, repo):
                         if event["id"] not in seen and recent(event, today):
                             seen.add(event["id"])
                             fresh.append(event)
@@ -192,7 +227,7 @@ def main():
     parser.add_argument("--today", type=datetime.date.fromisoformat, default=datetime.date.today())
     args = parser.parse_args()
 
-    events = ingest(args.projects, args.store, args.today)
+    events = ingest(args.projects, args.store, args.today, main_worktree(args.root))
     rows = build_rows(repo_skills(args.root), events, args.today, args.days, past_domains(args.root))
     print("\t".join(COLUMNS))
     for row in rows:

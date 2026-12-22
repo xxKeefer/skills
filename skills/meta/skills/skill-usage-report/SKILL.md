@@ -33,8 +33,9 @@ When the user names domains, add `--domains <a>,<b>` and put the domains in the 
 `<folder>/usage_<branch>_dev-meta.html`. The report then shows only those domains and has no third party
 table. An unknown domain stops the run and names it.
 
-A `persona-` or `principle-` skill that another skill reads by path leaves no `Skill` call. The
-script counts each `Read` of its `SKILL.md` as a use, so these skills show in the report.
+A skill that another skill reads by path, as `/dev:run` does, leaves no `Skill` call. The script counts
+each `Read`, `cat`, `head`, or `sed` of its `SKILL.md` as a use, in a Read column. A read from a session that works in this
+repo does not count, because that session edits the skill.
 
 To retire a stale skill, run `/retire-a-skill`.
 

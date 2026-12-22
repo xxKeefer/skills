@@ -234,7 +234,7 @@ class Cli(unittest.TestCase):
         self.call("scribe:handoff", days_ago(2))
         self.assertEqual(self.deleted_rows(), {"developer:plan": ["1", "2"], "scribe:handoff": ["1", "1"]})
         used = next(v["html"] for v in self.data()["run"]["visuals"] if v["question"] == "Used Skills")
-        self.assertNotRegex(used, r"<td[^>]*>[23]</td><td[^>]*>plan</td>")
+        self.assertNotRegex(used, r"<td[^>]*>[23]</td><td[^>]*>0</td><td[^>]*>plan</td>")
 
     def test_no_deleted_calls_gives_no_deleted_section(self):
         self.fixture()
@@ -273,6 +273,22 @@ class Cli(unittest.TestCase):
         text = json.dumps(self.data())
         self.assertIn("persona-a11y", text)
         self.assertIn("3 of 5 skills in the last 7 days", self.data()["run"]["answer"])
+
+    def test_a_skill_that_is_only_read_by_path_is_used_and_not_stale(self):
+        self.fixture()
+        self.read("/x/skills/engineering/skills/idle/SKILL.md", days_ago(1))
+        self.read("/x/skills/engineering/skills/idle/SKILL.md", days_ago(2))
+        visuals = [v for v in self.data()["run"]["visuals"] if v.get("section") == "engineering"]
+        used = next(v["html"] for v in visuals if v["question"] == "Used Skills")
+        self.assertRegex(used, r"<th[^>]*>Called</th><th[^>]*>Read</th>")
+        self.assertRegex(used, r"<td[^>]*>0</td><td[^>]*>2</td><td[^>]*>idle</td>")
+        self.assertNotIn(">idle<", "".join(v["html"] for v in visuals if v["question"] == "Stale Skills"))
+
+    def test_a_read_of_a_third_party_skill_file_is_not_a_call(self):
+        self.third_party_fixture()
+        self.read("/cache/other-market/tools/1.0.0/skills/dull/SKILL.md", days_ago(1))
+        _, rows = self.third_party_rows()
+        self.assertEqual(rows["tools:dull"][1:], ["0", "0"])
 
     def test_each_domain_gets_a_section_largest_domain_first(self):
         self.fixture()
@@ -378,13 +394,13 @@ class Cli(unittest.TestCase):
         _, rows = self.third_party_rows()
         self.assertEqual(rows["plan"][1:], ["1", "1"])
         used = next(v["html"] for v in self.data()["run"]["visuals"] if v["question"] == "Used Skills")
-        self.assertRegex(used, r"<td[^>]*>1</td><td[^>]*>plan</td>")
-        self.assertNotRegex(used, r"<td[^>]*>2</td><td[^>]*>plan</td>")
+        self.assertRegex(used, r"<td[^>]*>1</td><td[^>]*>0</td><td[^>]*>plan</td>")
+        self.assertNotRegex(used, r"<td[^>]*>2</td><td[^>]*>0</td><td[^>]*>plan</td>")
 
     def test_a_prefixed_call_still_counts_for_mine(self):
         self.third_party_fixture()
         used = next(v["html"] for v in self.data()["run"]["visuals"] if v["question"] == "Used Skills")
-        self.assertRegex(used, r"<td[^>]*>1</td><td[^>]*>plan</td>")
+        self.assertRegex(used, r"<td[^>]*>1</td><td[^>]*>0</td><td[^>]*>plan</td>")
 
     def test_a_bare_call_to_a_third_party_skill_counts_for_it(self):
         self.third_party_fixture()
