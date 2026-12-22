@@ -1,9 +1,8 @@
 ---
 name: checkpoint
-description: >
-  Stop work at a safe point: finish or back out the current step, make one `wip:` commit, and
-  write the resume note into the plan. Use when the user says "checkpoint" or "pause", or when
-  the context window is about to fill.
+description: Stop work at a safe point, make one `wip:` commit, and write the resume note into the plan.
+disable-model-invocation: true
+deprecated: 2026-12-22
 argument-hint: "@path/to/plan.md"
 ---
 
@@ -25,4 +24,4 @@ Reply with the commit SHA, the words "tree clean", and the prompt to continue: `
 and do its next step`.
 
 Write every line you add in **Simplified Technical English**. Read
-[`STE.md`](../../STE.md) before you write, and follow every rule in it.
+[`STE.md`](../../../primitives/STE.md) before you write, and follow every rule in it.
