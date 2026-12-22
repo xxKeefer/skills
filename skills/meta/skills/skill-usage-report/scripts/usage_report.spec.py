@@ -210,6 +210,51 @@ class Cli(unittest.TestCase):
         self.call("plan", days_ago(40))
         self.call("fresh", days_ago(1))
 
+    def delete_domain(self, domain):
+        path = Path(self.root, "skills", domain, ".claude-plugin")
+        path.mkdir(parents=True)
+        (path / "plugin.json").write_text("{}")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "add domain")
+        shutil.rmtree(Path(self.root, "skills", domain))
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "delete domain")
+
+    def deleted_rows(self):
+        visuals = self.data()["run"]["visuals"]
+        found = [v["html"] for v in visuals if v.get("section") == "Deleted skills"]
+        cells = [re.findall(r"<td[^>]*>(.*?)</td>", row, re.S) for row in re.findall(r"<tr[^>]*>(.*?)</tr>", "".join(found), re.S)]
+        return {c[0]: c[1:] for c in cells if c}
+
+    def test_calls_to_a_deleted_domain_or_skill_get_their_own_table(self):
+        self.fixture()
+        self.delete_domain("developer")
+        self.call("developer:plan", days_ago(2))
+        self.call("developer:plan", days_ago(20))
+        self.call("scribe:handoff", days_ago(2))
+        self.assertEqual(self.deleted_rows(), {"developer:plan": ["1", "2"], "scribe:handoff": ["1", "1"]})
+        used = next(v["html"] for v in self.data()["run"]["visuals"] if v["question"] == "Used Skills")
+        self.assertNotRegex(used, r"<td[^>]*>[23]</td><td[^>]*>plan</td>")
+
+    def test_no_deleted_calls_gives_no_deleted_section(self):
+        self.fixture()
+        self.assertEqual(self.deleted_rows(), {})
+
+    def test_two_skills_with_one_name_show_in_their_own_domains(self):
+        self.fixture()
+        self.skill("scribe", "plan", "2026-03-01")
+        run = self.data()["run"]
+        self.assertIn("of 6 skills in the last 7 days", run["answer"])
+        stale = next(v["html"] for v in run["visuals"] if v["question"] == "Stale Skills" and v["section"] == "scribe")
+        self.assertIn(">plan<", stale)
+
+    def test_the_domains_flag_does_not_change_who_owns_a_call(self):
+        self.fixture()
+        self.skill("deprecated", "plan", "2026-03-01")
+        self.call("plan", days_ago(1))
+        r = self.run_tool("--json", "-", "--domains", "deprecated")
+        self.assertIn("0 of 1 skills in the last 7 days", json.loads(r.stdout)["run"]["answer"])
+
     def test_json_has_no_rows_and_no_prompt_skill(self):
         self.fixture()
         doc = self.data()

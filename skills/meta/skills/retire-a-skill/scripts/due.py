@@ -3,8 +3,9 @@
 
 A skill is due when its `deprecated:` date is more than 30 days before today.
 Output: one line per due skill, `<name>\t<deprecated date>\t<days>\t<count>`,
-oldest first. The count is the number of calls in the skill usage store, which
-this script first refreshes from the transcripts (0 when the store has none). A deprecated skill with no `deprecated:` key, or with a
+oldest first. The count is the number of calls that the skill owns in the skill usage store, which
+this script first refreshes from the transcripts (0 when the store has none). A call to a live skill
+of the same name does not count. A deprecated skill with no `deprecated:` key, or with a
 value that is not a YYYY-MM-DD date, gives an error line on stderr and exit 1.
 
 Usage: due.py [--root <repo>] [--store <file>] [--projects <dir>] [--today YYYY-MM-DD]
@@ -29,8 +30,10 @@ def store_path():
     return os.environ.get("SKILL_USAGE_FILE", os.path.expanduser("~/.claude/skill-usage.jsonl"))
 
 
-def count_calls(projects, store, today):
-    return collections.Counter(usage.bare(event["skill"]) for event in usage.ingest(projects, store, today))
+def count_calls(root, projects, store, today):
+    skills, past = usage.repo_skills(root), usage.past_domains(root)
+    targets = (usage.owner(event["skill"], skills, past) for event in usage.ingest(projects, store, today))
+    return collections.Counter(target[1] for target in targets if target)
 
 
 def deprecated_date(skill_md):
@@ -55,7 +58,7 @@ def main():
     parser.add_argument("--today", type=datetime.date.fromisoformat, default=datetime.date.today())
     args = parser.parse_args()
 
-    calls = count_calls(args.projects, args.store, args.today)
+    calls = count_calls(args.root, args.projects, args.store, args.today)
     due = []
     failed = False
     for skill_md in sorted((args.root / "skills" / "deprecated" / "skills").glob("*/SKILL.md")):
@@ -76,7 +79,7 @@ def main():
         days = (args.today - date).days
         if days > GRACE_DAYS:
             name = skill_md.parent.name
-            due.append((date, name, days, calls[name]))
+            due.append((date, name, days, calls[f"deprecated:{name}"]))
 
     for date, name, days, count in sorted(due):
         print(f"{name}\t{date.isoformat()}\t{days}\t{count}")

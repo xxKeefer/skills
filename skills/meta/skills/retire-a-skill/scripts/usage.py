@@ -4,6 +4,7 @@ import datetime
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -102,22 +103,55 @@ def ingest(projects, store, today):
 def repo_skills(root):
     skills = {}
     for skill_md in sorted(Path(root).glob("skills/*/skills/*/SKILL.md")):
-        skills[skill_md.parent.name] = skill_md.parents[2].name
+        domain = skill_md.parents[2].name
+        skills[f"{domain}:{skill_md.parent.name}"] = domain
     return skills
 
 
-def build_rows(skills, events, today, days):
+def past_domains(root):
+    out = subprocess.run(
+        ["git", "-C", str(root), "log", "--format=", "--name-only", "--", "*.claude-plugin/plugin.json"],
+        capture_output=True,
+        text=True,
+    ).stdout
+    return {Path(line).parts[-3] for line in out.splitlines() if len(Path(line).parts) >= 3}
+
+
+def owner(skill, skills, past=frozenset(), third=(), loose=()):
+    """Names the skill that a call counts for: mine, third party, deleted, or None."""
+    domain, _, name = skill.rpartition(":")
+    holders = [key for key in skills if bare(key) == name]
+    live = [key for key in holders if skills[key] != "deprecated"]
+    if domain:
+        if (domain, name) in third:
+            return "third", skill
+        if skill in skills:
+            return "mine", skill
+        if domain in skills.values():
+            if f"deprecated:{name}" in skills:
+                return "mine", f"deprecated:{name}"
+            return ("mine", holders[0]) if len(holders) == 1 else ("deleted", skill)
+        return ("deleted", skill) if domain in past else None
+    if name in loose:
+        return "third", name
+    if holders:
+        return "mine", (live or holders)[0]
+    owners = [key for key in third if key[1] == name]
+    return ("third", ":".join(owners[0])) if len(owners) == 1 else None
+
+
+def build_rows(skills, events, today, days, past=frozenset()):
     stats = {name: {"cur": 0, "prev": 0, "all": 0, "typed": 0, "model": 0, "read": 0, "last": None} for name in skills}
     for event in events:
-        name = bare(event["skill"])
-        if name not in stats:
+        target = owner(event["skill"], skills, past)
+        if not target or target[0] != "mine":
             continue
         try:
             date = datetime.date.fromisoformat(event["ts"][:10])
         except ValueError:
             continue
         age = (today - date).days
-        s = stats[name]
+        s = stats[target[1]]
         s["all"] += 1
         s[event["kind"]] += 1
         if 0 <= age < days:
@@ -131,7 +165,7 @@ def build_rows(skills, events, today, days):
         last = s["last"]
         rows.append(
             [
-                name,
+                bare(name),
                 skills[name],
                 s["cur"],
                 s["prev"],
@@ -143,7 +177,7 @@ def build_rows(skills, events, today, days):
                 (today - last).days if last else "-",
             ]
         )
-    rows.sort(key=lambda r: (r[2], r[4], r[0]))
+    rows.sort(key=lambda r: (r[2], r[4], r[0], r[1]))
     return rows
 
 
@@ -159,7 +193,7 @@ def main():
     args = parser.parse_args()
 
     events = ingest(args.projects, args.store, args.today)
-    rows = build_rows(repo_skills(args.root), events, args.today, args.days)
+    rows = build_rows(repo_skills(args.root), events, args.today, args.days, past_domains(args.root))
     print("\t".join(COLUMNS))
     for row in rows:
         print("\t".join(str(c) for c in row))

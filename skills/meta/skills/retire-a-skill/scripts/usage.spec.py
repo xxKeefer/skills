@@ -114,6 +114,50 @@ class Usage(unittest.TestCase):
         self.assertEqual(row["model"], "2")
         self.assertEqual(row["domain"], "engineering")
 
+    def git(self, *args):
+        subprocess.run(["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True, capture_output=True)
+
+    def delete_domain(self, domain):
+        path = os.path.join(self.root, "skills", domain, ".claude-plugin")
+        os.makedirs(path)
+        with open(os.path.join(path, "plugin.json"), "w") as f:
+            f.write("{}")
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "add")
+        shutil.rmtree(os.path.join(self.root, "skills", domain))
+        self.git("add", "-A")
+        self.git("commit", "-qm", "delete")
+
+    def counts(self, r):
+        return {f"{x['domain']}:{x['skill']}": x["all"] for x in (dict(zip(r.stdout.splitlines()[0].split("\t"), l.split("\t"))) for l in r.stdout.splitlines()[1:])}
+
+    def test_two_skills_with_one_name_have_their_own_rows(self):
+        self.skill("dev", "checkpoint")
+        self.skill("deprecated", "checkpoint")
+        self.skill("primitives", "grill")
+        self.transcript(
+            "a.jsonl",
+            [
+                self.tool("2026-11-20T01:00:00Z", "dev:checkpoint"),
+                self.tool("2026-11-20T01:00:00Z", "checkpoint"),
+                self.tool("2026-11-20T01:00:00Z", "primitives:checkpoint"),
+            ],
+        )
+        self.assertEqual(self.counts(self.run_tool()), {"dev:checkpoint": "2", "deprecated:checkpoint": "1", "primitives:grill": "0"})
+
+    def test_a_skill_that_moved_to_another_domain_keeps_its_calls(self):
+        self.skill("dev", "fix")
+        self.skill("scribe", "note")
+        self.transcript("a.jsonl", [self.tool("2026-11-20T01:00:00Z", "scribe:fix")])
+        self.assertEqual(self.counts(self.run_tool())["dev:fix"], "1")
+
+    def test_a_call_to_a_deleted_domain_does_not_count_for_a_live_skill(self):
+        self.skill("dev", "build")
+        self.delete_domain("engineering")
+        self.transcript("a.jsonl", [self.tool("2026-11-20T01:00:00Z", "engineering:build")])
+        self.assertEqual(self.counts(self.run_tool()), {"dev:build": "0"})
+
     def test_reading_a_persona_or_principle_skill_file_counts_as_a_read(self):
         self.skill("engineering", "persona-naming")
         self.skill("engineering", "principle-small-steps")
@@ -143,7 +187,8 @@ class Usage(unittest.TestCase):
 
     def test_built_in_commands_and_unknown_skills_are_ignored(self):
         self.skill("engineering", "plan")
-        self.transcript("a.jsonl", [self.command("2026-11-20T01:00:00Z", "clear")])
+        self.transcript("a.jsonl", [self.command("2026-11-20T01:00:00Z", "clear"), self.tool("2026-11-20T01:00:00Z", "ghost:plan")])
+        self.assertEqual(self.rows(self.run_tool())["plan"]["all"], "0")
         self.assertEqual(list(self.rows(self.run_tool())), ["plan"])
 
     def test_windows_split_current_and_previous(self):

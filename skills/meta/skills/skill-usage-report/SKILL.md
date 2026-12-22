@@ -23,7 +23,9 @@ against the periods before, and for each domain a masthead, the pies, and a fold
 skills and one of stale skills. At the bottom, a "Third Party Skills" table lists each installed
 skill from another plugin or from `~/.claude/skills`, with its calls in the last 7 and 30 days and a dot: 🔴 none in 30 days, 🟡 none in 7 days, 🔵 used
 in 7 days, 🟢 used in 7 days and `REGULAR_USE` calls or more in 30 (set at the top of
-`usage_report.py`). A skill that is no longer installed, and each built-in command, is left out. It needs `/write-report`,
+`usage_report.py`). A third party skill that is no longer installed, and each built-in command, is left out.
+A call counts only for the skill that owns it, by its plugin prefix. A call to a skill or a domain of this
+repo that is gone goes to a "Deleted skills" table, and no other count includes it. It needs `/write-report`,
 and the pies need at least two months of history to compare. [`../retire-a-skill/scripts/usage.py`](../retire-a-skill/scripts/usage.py) prints the same counts as a TSV, one
 row for each skill.
 
