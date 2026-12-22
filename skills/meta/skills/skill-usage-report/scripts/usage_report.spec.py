@@ -66,6 +66,8 @@ class Cli(unittest.TestCase):
         self.user_skills = os.path.join(self.dir, "user-skills")
         self.shared = Path(self.dir, "vault", "skill-usage")
         self.machine = Path(self.dir, "skill-usage.machine")
+        self.expected = Path(self.dir, "expected_use.json")
+        self.expected.write_text("{}")
         os.makedirs(self.projects)
         os.makedirs(self.root)
         os.makedirs(os.path.join(self.root, ".claude-plugin"))
@@ -189,6 +191,8 @@ class Cli(unittest.TestCase):
                 self.plugins,
                 "--user-skills",
                 self.user_skills,
+                "--expected",
+                str(self.expected),
                 *extra,
             ],
             capture_output=True,
@@ -325,6 +329,42 @@ class Cli(unittest.TestCase):
             self.assertEqual(r.returncode, 1)
             self.assertIn(str(self.machine), r.stderr)
         self.assertFalse(self.shared.exists())
+
+    def stale(self, run):
+        return [v["section"] for v in run["visuals"] if v["question"] == "Stale Skills"]
+
+    def test_a_rare_domain_has_no_stale_table_and_no_red_dot(self):
+        self.fixture()
+        self.expected.write_text('{"engineering": "rare"}')
+        run = self.data()["run"]
+        self.assertEqual(self.stale(run), ["scribe"])
+        self.assertNotIn("🔴", json.dumps([v for v in run["visuals"] if v.get("section") == "engineering"], ensure_ascii=False))
+        self.assertIn("Low use is normal here.", run["sections"][0]["summary"])
+
+    def test_a_home_domain_is_not_judged_until_the_home_machine_has_a_store(self):
+        self.fixture()
+        self.machine.write_text("work")
+        self.expected.write_text('{"scribe": "home"}')
+        self.assertEqual(self.stale(self.data()["run"]), ["engineering"])
+        run = self.shared_run()
+        self.assertEqual(self.stale(run), ["engineering"])
+        self.assertIn("No counts from the home machine yet.", run["sections"][1]["summary"])
+        self.other_machine("home")
+        self.assertEqual(self.stale(self.shared_run()), ["engineering", "scribe"])
+
+    def test_a_home_domain_is_judged_on_the_calls_of_both_machines(self):
+        self.fixture()
+        self.machine.write_text("work")
+        self.expected.write_text('{"scribe": "home"}')
+        self.other_machine("home", ("h1", days_ago(1), "scribe:note", "typed"))
+        run = self.shared_run()
+        self.assertEqual(self.stale(run), ["engineering"])
+        self.assertEqual([r[5] for r in self.used(run, "scribe")[1:]], ["note"])
+
+    def test_the_shipped_expected_use_names_only_domains_that_exist(self):
+        shipped = json.loads((HERE / "expected_use.json").read_text())
+        self.assertLessEqual(set(shipped), {p.name for p in HERE.parents[3].iterdir()})
+        self.assertLessEqual(set(shipped.values()), {"rare", "home"})
 
     def test_json_has_no_rows_and_no_prompt_skill(self):
         self.fixture()

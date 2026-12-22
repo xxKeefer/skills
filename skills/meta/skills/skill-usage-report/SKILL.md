@@ -45,6 +45,10 @@ A skill that another skill reads by path, as `/dev:run` does, leaves no `Skill` 
 each `Read`, `cat`, `head`, or `sed` of its `SKILL.md` as a use, in a Read column. A read from a session that works in this
 repo does not count, because that session edits the skill.
 
+[`scripts/expected_use.json`](scripts/expected_use.json) names the domains that are not judged like the
+rest. A `rare` domain, such as the installers, never has a stale table. A `home` domain has none until the
+vault holds a file named `home`. Add a domain there when its low use is normal.
+
 To retire a stale skill, run `/retire-a-skill`.
 
 **Done when:** the HTML file exists, and you have named its path.

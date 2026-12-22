@@ -28,6 +28,7 @@ SLICES = [
     ("Added, not used", ("Added", False), "var(--warning)"),
 ]
 DOT = {("Existing", True): "🟢", ("Added", True): "🔵", ("Existing", False): "🔴", ("Added", False): "🟠"}
+EXCUSES = {"rare": " Low use is normal here.", "home": " No counts from the home machine yet."}
 DOT_ORDER = {dot: i for i, dot in enumerate(DOT.values())}
 
 spec = importlib.util.spec_from_file_location("usage", HERE.parents[1] / "retire-a-skill" / "scripts" / "usage.py")
@@ -199,7 +200,7 @@ def added(root, key, skills):
     return dates[-1] if dates else None
 
 
-def build(root, events, today, plugins_file, user_dir, domains=None, machines=()):
+def build(root, events, today, plugins_file, user_dir, domains=None, machines=(), expected=None):
     skills, past = usage.repo_skills(root), usage.past_domains(root)
     domains_of = {n: d for n, d in skills.items() if domains is None or d in domains}
     third, loose = installed_skills(plugins_file, user_dir, own_marketplace(root))
@@ -281,7 +282,9 @@ def build(root, events, today, plugins_file, user_dir, domains=None, machines=()
     sections = []
     for domain in sorted(by_domain, key=lambda d: (-len(by_domain[d]), d)):
         members = by_domain[domain]
-        sections.append({"name": domain, "summary": domain_summary(domain, members, calls, today)})
+        use = (expected or {}).get(domain)
+        excused = EXCUSES[use] if use == "rare" or use == "home" and "home" not in machines else ""
+        sections.append({"name": domain, "summary": domain_summary(domain, members, calls, today) + excused})
         for days in (7, 30):
             visuals.append(
                 {
@@ -312,7 +315,7 @@ def build(root, events, today, plugins_file, user_dir, domains=None, machines=()
         stale.sort(key=lambda r: (DOT_ORDER[r[0]], r[name_at]))
         if used:
             visuals.append({"section": domain, **fold("Used Skills", columns, used, {name_at})})
-        if stale:
+        if stale and not excused:
             visuals.append({"section": domain, **fold("Stale Skills", columns, stale, {name_at})})
 
     deleted = {n: (count_in(d, *w7), count_in(d, *w30)) for n, d in deleted_calls.items()}
@@ -376,6 +379,7 @@ def main():
     parser.add_argument("--html", help="write the HTML report to this file")
     parser.add_argument("--writer", type=Path, default=DEFAULT_WRITER)
     parser.add_argument("--domains", help="keep only these domains, as a comma list. Drops the third party section.")
+    parser.add_argument("--expected", type=Path, default=HERE / "expected_use.json")
     parser.add_argument("--shared", type=Path, help="join the counts of each machine through this folder")
     parser.add_argument("--machine-file", type=Path, default=Path.home() / ".claude" / "skill-usage.machine")
     args = parser.parse_args()
@@ -397,7 +401,7 @@ def main():
     machines = ()
     if args.shared:
         events, machines = usage.join_machines(events, args.shared, machine, args.today)
-    doc = build(args.root, events, args.today, args.plugins, args.user_skills, domains, machines)
+    doc = build(args.root, events, args.today, args.plugins, args.user_skills, domains, machines, json.loads(args.expected.read_text()))
     text = json.dumps(doc, indent=1)
     if args.json == "-":
         print(text)
