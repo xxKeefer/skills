@@ -9,7 +9,7 @@ argument-hint: "[topic | @<report> <axis or row ID>]"
 Go deeper on one piece of feedback, not wider. Add no new topic. Adapted from the pstack `sharpen` skill.
 
 1. **Target.** Take one of these:
-   - A report and an axis, such as `Complexity`, or a row ID, such as `r1.2`. In a `/write-report` file, read the JSON in `<script id="runs">`, and take the latest run: the section with that name, and its rows. Also read each folded row.
+   - A report and an axis, such as `Complexity`, or a row ID, such as `r1.2`. In a `/write-report` file, read the JSON in `<script id="runs">`, and find the target: for an axis, the section with that name in the latest run, and its rows. For a row ID, that row in the run that holds it. Also read each folded row.
    - A topic, or pasted feedback.
    - No argument: the last finding in the conversation.
 
