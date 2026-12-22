@@ -21,8 +21,8 @@ Stop the work so that a fresh session can continue from the plan. Push nothing, 
    `wip: <step id> <one-line state>`. Follow the commit rules of the repo. Keep the hook on.
 5. Run `git status --porcelain`. If it prints a line, fix the cause and commit again.
 
-Reply with the commit SHA, the words "tree clean", and the command to continue: `/do-next @<plan
-path>`.
+Reply with the commit SHA, the words "tree clean", and the prompt to continue: `Read @<plan path>
+and do its next step`.
 
 Write every line you add in **Simplified Technical English**. Read
 [`STE.md`](../../STE.md) before you write, and follow every rule in it.

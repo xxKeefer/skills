@@ -1,8 +1,8 @@
 ---
 name: do-next
-description: >
-  Cold-start from a plan or plan, run its next step, and update the document for the next run.
-  Use when the user says "do next" or hands you a plan to continue.
+description: Read a plan as a cold agent, run its next step, and update the plan for the next run.
+disable-model-invocation: true
+deprecated: 2026-12-22
 argument-hint: "@path/to/plan.md"
 ---
 
@@ -14,7 +14,7 @@ document ready for the next run.
 Read the file. It is the only context you have — treat it as the source of truth for what's done
 and what's next. Follow any artifacts it references (plans, ADRs, issues, commits) as needed.
 
-If the file is a plan, run `python3 $SKILL_DIR/../write-to-file/scripts/check_plan.py <absolute plan path>`. `$SKILL_DIR` is this
+If the file is a plan, run `python3 $SKILL_DIR/../../../primitives/skills/write-to-file/scripts/check_plan.py <absolute plan path>`. `$SKILL_DIR` is this
 skill's base directory. A plan has `doctype: plan` in its YAML header, or a name that starts with `plan_` or `handoff_`.
 On exit 1, stop the run before Step 2, and give each error line. For a file with no YAML header,
 say that `/write-to-file` can migrate it to the plan layout.
