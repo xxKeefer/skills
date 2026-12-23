@@ -3,6 +3,7 @@
 Goals cascade down the journal levels: each level is a backlog for the level below. Open items
 move along their level or up to its parent. The journal skills follow the two rules below. Show
 each choice, and accept a skip without comment.
+A question with no answer is not a skip. See **Carry-forward**.
 
 ## Levels
 
@@ -40,5 +41,8 @@ A skill that finds open items in a file offers them as a multi-select:
 
 - Put each selected item where new items go in the next file at the same level.
 - Put each unselected item where new items go in the parent file.
+- When the parent's period ends before the next period starts, do not push to it. Ask where each
+  unselected item goes.
+- When the question has no answer, ask it again. Push and drop nothing until there is an answer.
 - At the yearly level, drop each unselected item. Say so in the prompt in place of the push-up
   line.
