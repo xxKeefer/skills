@@ -95,7 +95,7 @@ def is_separator(line):
     return line.strip().startswith("|") and all(re.fullmatch(r":?-+:?", c) for c in cells(line))
 
 
-def read(text, date):
+def read(text, date, tables=None):
     out = {"date": date.isoformat(), "daily": [], "due": {s: [] for s in SECTIONS}, "errors": [], "past": [],
            "old_layout": True}
     lines = text.split("\n")
@@ -106,12 +106,14 @@ def read(text, date):
                 start = i + 1
                 break
     heading = None
+    title = None
     old_columns = False
     for i in range(start, len(lines)):
         line = lines[i].rstrip("\r")
         number = i + 1
         if line.startswith("## "):
-            heading = line[3:].strip().lower()
+            title = line[3:].strip()
+            heading = title.lower()
             if heading == "daily":
                 out["old_layout"] = False
             continue
@@ -145,26 +147,48 @@ def read(text, date):
         if kind == "once":
             if test == date:
                 out["due"][section].append(item)
+                if tables is not None:
+                    tables.setdefault((section, item), []).append(title)
             elif test < date:
                 out["past"].append({"line": number, "item": item, "when": when, "section": section})
         elif test(date):
             out["due"][section].append(item)
+            if tables is not None:
+                tables.setdefault((section, item), []).append(title)
     out["old_layout"] = out["old_layout"] or old_columns
     return out
+
+
+def read_range(text, first, last):
+    due, errors = [], []
+    for offset in range((last - first).days + 1):
+        tables = {}
+        day = read(text, first + datetime.timedelta(days=offset), tables)
+        errors = day["errors"]
+        for section, items in day["due"].items():
+            for item in items:
+                due.append({"date": day["date"], "item": item, "section": section,
+                            "table": tables[section, item].pop(0)})
+    return {"due": due, "errors": errors}
 
 
 def main(argv):
     parser = argparse.ArgumentParser()
     parser.add_argument("file")
     parser.add_argument("--date", type=datetime.date.fromisoformat, default=datetime.date.today())
+    parser.add_argument("--from", dest="first", type=datetime.date.fromisoformat)
+    parser.add_argument("--to", dest="last", type=datetime.date.fromisoformat)
     args = parser.parse_args(argv)
+    if (args.first is None) != (args.last is None):
+        parser.error("--from and --to go together")
     try:
         with open(args.file, encoding="utf-8") as f:
             text = f.read()
     except (OSError, UnicodeDecodeError) as e:
         print(f"cannot read {args.file}: {e}", file=sys.stderr)
         return 2
-    json.dump(read(text, args.date), sys.stdout, ensure_ascii=False)
+    out = read_range(text, args.first, args.last) if args.first else read(text, args.date)
+    json.dump(out, sys.stdout, ensure_ascii=False)
     print()
     return 0
 
