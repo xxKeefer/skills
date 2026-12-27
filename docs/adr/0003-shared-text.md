@@ -5,6 +5,10 @@
 Updated 2026-11-16: [ADR 0017](0017-dated-skill-lifecycle.md) removed `experimental` and its
 `STE.md`. The `deprecated` plugin now holds skills.
 
+Updated 2026-12-28: `primitives`, `dev`, and `nix-manager` each hold an identical `PLAIN.md` with the ISO 24495-1
+plain language principles. Skills that report to the user link it. To change it, edit every copy
+(`ls skills/*/PLAIN.md`).
+
 ## Context
 
 Two blocks of rule text were copied across skills, so a change to a rule needed an edit in every

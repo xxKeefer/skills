@@ -44,7 +44,8 @@ Common causes:
 
 ## Step 4: Explain
 
-Explain the error in plain language:
+Write for the reader by [`PLAIN.md`](../../PLAIN.md). Read it before you write.
+Explain the error:
 - "This failed because X."
 - "In nix, Y works like Z." (teach the concept if relevant)
 - If the error stems from a pattern that `/nix-refine` would flag, mention that.

@@ -21,7 +21,7 @@ Make a ticket clear enough that the next person can scope and build it with no q
 
    Close a gap from the comments or linked tickets before you list it. With no gap and no caller question, say so in one line and stop.
 3. **Ask.** Ask one question at a time, caller questions first, each with your guess. A vague word becomes a bound: the list of screens, records, or cases. For a missing precedent, search the product and offer the nearest match. A gap that the user dismisses is closed.
-4. **Draft.** Write the ACs from the user story and the answers:
+4. **Draft.** Write for the reader by [`PLAIN.md`](../../PLAIN.md). Read it before you write. Write the ACs from the user story and the answers:
    - A kept or rewritten AC keeps its letter. Unlettered ACs get letters from A, in ticket order.
    - A new AC takes the next free letter.
    - A dropped AC stays, struck through: `- ~~**C.** <action> → <expected>~~`. Never re-letter.
