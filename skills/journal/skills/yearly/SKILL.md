@@ -55,16 +55,15 @@ structure enforced beyond a checklist.
 ## Step 5: Assemble Events
 
 Get the events from the occasions script. Do not read the `When` rules yourself. Run the
-script once for each date of this year, from Jan 1 to Dec 31:
+script once for the year:
 
 ```sh
-python3 $SKILL_DIR/../../scripts/occasions.py <journal directory>/occasions.md --date <YYYY-MM-DD>
+python3 $SKILL_DIR/../../scripts/occasions.py <journal directory>/occasions.md --from <YYYY>-01-01 --to <YYYY>-12-31
 ```
 
-Each run prints JSON: `due` (the items due on that date, in `chores`, `work`, and `tasks`),
-`errors` (each row it cannot read), and `past`. The events are the `due` items whose row is in
-the `## Yearly` or `## One-off` table.
-Find the table of an item by its name in `occasions.md`. Give each event with its date.
+It prints JSON: `due` (one entry for each item and date, with `date`, `item`, `section`, and
+`table`, which is the heading of its table) and `errors` (each row it cannot read). The events are
+the entries whose `table` is `Yearly` or `One-off`. Give each event with its date.
 
 When `errors` is not empty, say once: `occasions.md has {N} rows that occasions.py cannot read.
 Run /update-occasions-config.` Go on with the rows that it can read.

@@ -66,10 +66,10 @@ Then go on with the other parts of the daily.
 In the new layout, give one line for each row in `errors`: `occasions.md line {line}: {why}`. Use
 the rows that the script can read.
 
-List each `past` one-off for the user to prune: `Past one-offs in occasions.md: {item} ({when})`.
-Delete nothing from `occasions.md`.
-
 Give these lines once, with the Step 6 message.
+
+List each `past` one-off in the Step 4 confirm question: `Past one-offs in occasions.md: {item}
+({when}). Remove them?` Delete only those rows, and only after a yes.
 
 ## Step 3: Build At a Glance
 
@@ -92,7 +92,8 @@ Follow **Pull-down** in [CASCADE.md](../../CASCADE.md), with this week's file as
 
 Before the carry-forward, ask one question: which of the last daily's open items did the user do?
 List each open item in its `## 📋 Today`, numbered. List the children of a group, not the group
-line. Name the day and how many days back it is:
+line. Leave out the chores that come from the `daily` list of the occasions script, because each
+day gets them new. Name the day and how many days back it is:
 
 > Still open from {day} ({N} days ago). Which did you do? (`all`, `none`, numbers, or `skip`)
 > 1. {item}
@@ -110,7 +111,7 @@ the last daily's file. Ask no question when there is no last daily or it has no 
 ### Carry Forward
 
 Follow **Carry-forward** in [CASCADE.md](../../CASCADE.md) on the items in the last daily's file
-that are still open after the backfill. With no last daily, carry nothing forward.
+that are still open after the backfill, without the `daily` chores. With no last daily, carry nothing forward.
 
 ### Confirm
 

@@ -45,6 +45,27 @@ class Occasions(unittest.TestCase):
         for date in no:
             self.assertEqual(self.due(date), [], f"{when} on {date}")
 
+    def run_range(self, first, last):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = occasions.main([self.path, "--from", first, "--to", last])
+        return code, json.loads(out.getvalue())
+
+    def test_a_range_lists_each_due_item_with_its_date_and_table(self):
+        self.write(HEAD + "## Weekly\n\n" + TABLE + "| Vacuum | Sun |  |\n"
+                   + "\n## One-off\n\n" + TABLE + "| Tour | 2026-11-23 | tasks |\n")
+        code, out = self.run_range("2026-11-22", "2026-11-23")
+        self.assertEqual(code, 0)
+        self.assertEqual(out["due"], [
+            {"date": "2026-11-22", "item": "Vacuum", "section": "chores", "table": "Weekly"},
+            {"date": "2026-11-23", "item": "Tour", "section": "tasks", "table": "One-off"},
+        ])
+
+    def test_a_range_gives_each_bad_row_once(self):
+        self.rows("Thing | someday | chores")
+        _, out = self.run_range("2026-11-01", "2026-11-30")
+        self.assertEqual(len(out["errors"]), 1)
+
     def test_a_weekday_is_due_on_that_day_only(self):
         self.assert_due_on("Sun", ["2026-11-22", "2026-11-29"], ["2026-11-23", "2026-11-21"])
 

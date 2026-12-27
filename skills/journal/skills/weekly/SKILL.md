@@ -27,7 +27,8 @@ Find the journal directory with `/discover-vault-directory * holding occasions.m
 
 Read these files from the journal directory:
 
-- `YYYY-MM-mon.md` -- this month's goals (for pull-down)
+- `YYYY-MM-mon.md` -- this month's goals (for pull-down). When the journal directory does not hold
+  it, read it from `chronicles/{YYYY}/`
 - Previous week's file (if exists) -- check reflect section
 - Previous week's Sunday daily (if exists) -- check its `## 🗓️ Weekly Reflect` section
 - This week's existing daily files (if any) -- for theme detection
@@ -57,16 +58,15 @@ Ask:
 ## Step 5: Assemble Events
 
 Get the events from the occasions script. Do not read the `When` rules yourself. Run the
-script once for each date of this week, Monday to Sunday:
+script once for the week:
 
 ```sh
-python3 $SKILL_DIR/../../scripts/occasions.py <journal directory>/occasions.md --date <YYYY-MM-DD>
+python3 $SKILL_DIR/../../scripts/occasions.py <journal directory>/occasions.md --from <Monday> --to <Sunday>
 ```
 
-Each run prints JSON: `due` (the items due on that date, in `chores`, `work`, and `tasks`),
-`errors` (each row it cannot read), and `past`. The events are the `due` items whose row is in
-the `## Yearly`, `## Maintenance`, or `## One-off` table.
-Find the table of an item by its name in `occasions.md`. Give each event with its date.
+It prints JSON: `due` (one entry for each item and date, with `date`, `item`, `section`, and
+`table`, which is the heading of its table) and `errors` (each row it cannot read). The events are
+the entries whose `table` is `Yearly`, `Maintenance`, or `One-off`. Give each event with its date.
 
 When `errors` is not empty, say once: `occasions.md has {N} rows that occasions.py cannot read.
 Run /update-occasions-config.` Go on with the rows that it can read.
