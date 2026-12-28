@@ -7,7 +7,7 @@ Knowledge work over a corpus -- procedure capture, prose editing, and CONTEXT.md
 | Skill | Purpose |
 |---|---|
 | `/add-procedure` | Capture a just-solved task into the best-fit procedure file (or a new one) |
-| `/proof-read` | One pass against the user's voice: STE, Orwell, Grice's Quantity, and plain English for Claudish words |
+| `/proof-read` | One pass against the user's voice: ISO 24495-1 plain language, STE, Orwell, Grice's Quantity, and plain English for Claudish words |
 | `/define-concept` | Mine a corpus for one concept's terms, verify term-by-term, write a CONTEXT.md |
 | `/define-term` | Add a single term to a CONTEXT.md under a user-specified section |
 | `/define-language` | Compare a conversation against a CONTEXT.md, propose restrained edits/additions |

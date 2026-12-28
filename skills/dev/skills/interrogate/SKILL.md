@@ -13,7 +13,7 @@ argument-hint: "[plan location | branch]"
 
 3. **Re-run.** Run each finding's command yourself, in its adversary's worktree. Keep it only if it exits non-zero and its output holds the evidence line. Drop each other one with its reason: no command, passed, or no evidence.
 4. **Check intent.** Drop a kept finding that tests behaviour outside the scope, or that the intent allows. Merge findings with one root cause, and name each adversary that found it.
-5. **Report.** For each proven finding: the title, the command, the lines of output around the evidence, and how it breaks the intent. Then a count of dropped findings for each adversary, with the reasons. Apply no fix. Each finding goes to `fix`.
+5. **Report.** Write for the reader by [`PLAIN.md`](../../PLAIN.md). Read it before you write. For each proven finding: the title, the command, the lines of output around the evidence, and how it breaks the intent. Then a count of dropped findings for each adversary, with the reasons. Apply no fix. Each finding goes to `fix`.
 6. **Clean up.** Remove each adversary worktree with `git worktree remove --force`.
 
 Done when each kept finding is proven by your own re-run, the user or the caller has the report, and no adversary worktree is left.

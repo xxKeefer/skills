@@ -17,7 +17,7 @@ Read only. Write no file, and post nothing. Adapted from the pstack `why` skill.
    - The description and review threads of each PR, through the code host that the user's instructions name.
 
    Put each source that you cannot read in Unanswered, with the reason, such as no code host, or a squashed commit with no PR number.
-3. **Answer.** Write three parts:
+3. **Answer.** Write for the reader by [`PLAIN.md`](../../PLAIN.md). Read it before you write. Write three parts:
    - **Answer:** one to three sentences on why the target is this way now.
    - **History:** oldest first, one bullet for each change that matters, with what it did and why.
    - **Unanswered:** what the record does not say, and each source that you could not read.

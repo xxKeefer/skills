@@ -1,0 +1,8 @@
+{
+  "name": "moonshot",
+  "description": "Radical, token-expensive prompts that you run on purpose. Requires primitives.",
+  "version": "0.3.0",
+  "author": {
+    "name": "xxkeefer"
+  }
+}

@@ -1,7 +1,7 @@
 ---
 name: proof-read
 description: >
-  Proof-read a document against the user's voice: Simplified Technical English, Orwell, Grice's
+  Proof-read a document against the user's voice: ISO 24495-1 plain language, Simplified Technical English, Orwell, Grice's
   Quantity, and plain English for Claudish words, in one pass with one check-in. Use when the user
   says "proof read" or "proofread", or wants a document in their voice.
 ---

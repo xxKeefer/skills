@@ -13,5 +13,5 @@ alternatives, constraints). Drop layers that add nothing.
 After explaining, check: "Does that track?" Go deeper if asked. Trace to source — abstract
 explanations are useless.
 
-Write the explanation in **Simplified Technical English**. Read [`STE.md`](../../STE.md) before
-you write, and follow every rule in it.
+Write the explanation in **Simplified Technical English**. Read [`STE.md`](../../STE.md) and
+[`PLAIN.md`](../../PLAIN.md) before you write, and follow every rule in them.

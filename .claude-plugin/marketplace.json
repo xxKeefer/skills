@@ -14,7 +14,7 @@
     },
     {
       "name": "dev",
-      "description": "Eleven commands from idea to PR and eighteen skills they call: create-pr, qa-screenshots, review-pr, resolve-feedback, provide-feedback, fix, diagnose, loop-until, refine-ticket, scope, interrogate, checkpoint, verify, why, tidy-up, sync-branch, sync-stack, sharpen. Requires primitives.",
+      "description": "Eleven commands from idea to PR and nineteen skills they call: create-pr, qa-screenshots, review-pr, resolve-feedback, provide-feedback, fix, diagnose, loop-until, refine-ticket, scope, interrogate, checkpoint, verify, why, tidy-up, sync-branch, sync-stack, sharpen, implicit-state. Requires primitives.",
       "category": "development",
       "source": "./skills/dev"
     },
@@ -47,6 +47,12 @@
       "description": "Installers for the dev environment -- hooks, the status line, output styles, coding rules, and repo config. Each installer ships its own assets.",
       "category": "development",
       "source": "./skills/utility"
+    },
+    {
+      "name": "moonshot",
+      "description": "Radical, token-expensive prompts that you run on purpose. Requires primitives.",
+      "category": "development",
+      "source": "./skills/moonshot"
     },
     {
       "name": "deprecated",

@@ -32,5 +32,5 @@ Give each item three lines:
 
 Order the items by risk, highest first.
 
-Write every line you add in **Simplified Technical English**. Read [`STE.md`](../../STE.md) before
-you write, and follow every rule in it.
+Write every line you add in **Simplified Technical English**. Read [`STE.md`](../../STE.md) and
+[`PLAIN.md`](../../PLAIN.md) before you write, and follow every rule in them.

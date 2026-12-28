@@ -23,6 +23,18 @@ Pick the register from the reader and the text:
 - **Casual**: chat, notes, and replies to people. Contractions are fine, and the length caps can
   flex. The other rules hold.
 
+## Plain language (ISO 24495-1:2023)
+
+The four principles decide what to say and in what order. The numbered sections below decide how to
+word it.
+
+- **Relevant**: know who reads and what they need to do. Keep only what helps them do it.
+- **Findable**: put the answer first. Order the rest by what the reader needs. Use headings, lists,
+  or tables when the reader must scan.
+- **Understandable**: familiar words, short sentences and paragraphs, one name for each thing, and
+  each point connected to the one before. Be respectful.
+- **Usable**: the reader can act with no other context. Say what to do next, if anything.
+
 ## 1. STE (ASD-STE100)
 
 - Use the short common word: use, start, help, get, show, about, before, after, also.
@@ -113,6 +125,7 @@ Cut each of these, or say the plain thing:
 
 Run this before you send a response:
 
+0. Plain language: can this reader find the answer, understand it, and act on it?
 1. Quantity: is the answer first, and is each point made once? Enough to act on, and nothing more?
 2. STE: any sentence over its cap, semicolon, dash connector, or passive with a known actor?
 3. Orwell: any stale figure, cuttable word, or jargon? Did a fix make the sentence worse? Undo it.

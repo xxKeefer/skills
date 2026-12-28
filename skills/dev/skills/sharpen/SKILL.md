@@ -30,7 +30,7 @@ Go deeper on one piece of feedback, not wider. Add no new topic. Adapted from th
    - **The finding:** is it true?
    - **The measure:** does the score count the thing that hurts a reader or a user? A `poor` score with the advice to do nothing means that the measure or the advice is wrong. Say which one, or both.
    - **The advice:** does it hold after the dig?
-5. **Report.** Print this in the chat, in short plain sentences:
+5. **Report.** Write for the reader by [`PLAIN.md`](../../PLAIN.md). Read it before you write. Print this in the chat:
    - **Answer:** what to do, in two sentences.
    - **What is going on:** the finding in plain words, with one small picture or code block, and a `file:line` or a command for each claim.
    - **Options:** a table with `#`, `Option`, `Gain`, `Cost`, and `Where`. `Where` is this PR, a follow-up, the measure, or nowhere. The recommended option is first. Always include "do nothing", with what it costs later.
