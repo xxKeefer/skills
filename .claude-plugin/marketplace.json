@@ -49,6 +49,12 @@
       "source": "./skills/utility"
     },
     {
+      "name": "moonshot",
+      "description": "Radical, token-expensive prompts that you run on purpose. Requires primitives.",
+      "category": "development",
+      "source": "./skills/moonshot"
+    },
+    {
       "name": "deprecated",
       "description": "Personal skills awaiting a keep/kill decision. Disable freely; delete once confirmed unused.",
       "category": "development",

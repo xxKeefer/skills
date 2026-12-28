@@ -22,6 +22,7 @@ Claude Code skills for idiomatic, agnostic workflows. Organized into domains.
 | [**scribe**](skills/scribe/README.md) | Capture vault procedures + edit notes |
 | [**nix-manager**](skills/nix-manager/README.md) | NixOS config management |
 | [**utility**](skills/utility/README.md) | Dev-environment setup |
+| [**moonshot**](skills/moonshot/README.md) | Radical, token-expensive prompts |
 | [**deprecated**](skills/deprecated/README.md) | Holding pen for skills awaiting a keep/kill decision |
 
 ## The dev flow
@@ -62,6 +63,7 @@ Add to `~/.claude/settings.json`:
     "scribe@xxkeefer-skills": true,
     "nix-manager@xxkeefer-skills": true,
     "utility@xxkeefer-skills": true,
+    "moonshot@xxkeefer-skills": true,
     "deprecated@xxkeefer-skills": true
   }
 }
