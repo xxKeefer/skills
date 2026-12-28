@@ -1,6 +1,6 @@
 # dev
 
-Eleven commands and eighteen skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own, except the ones that only the agent can start.
+Eleven commands and nineteen skills. Type `/dev:<name>`. A command calls a skill, and each skill also runs on its own, except the ones that only the agent can start.
 
 | Command | Does |
 | --- | --- |
@@ -35,6 +35,7 @@ Eleven commands and eighteen skills. Type `/dev:<name>`. A command calls a skill
 | `tidy-up` | Delete the local state of finished work in one repo, and fix the plan lines that it made stale. Deletes after you pick rows. |
 | `sync-branch` | Merge the latest default branch into a branch that is in no stack, resolve the conflicts, run the checks, and push. Asks on a conflict where both sides change the logic. Only the agent can start it, through `sync-main` or your request in chat. |
 | `sync-stack` | Rebase a stack onto the latest default branch, run the checks, and push it. Shows one table: the base, the CI failures sorted by cause, and the open threads of each PR. Asks before the push when another person wrote part of the stack. Only the agent can start it, through `sync-main` or your request in chat. |
+| `implicit-state` | Find implicit state machines, prove which invalid transitions retries and async order can reach, and write a report. Changes no app code. |
 | `sharpen` | Deep dive one topic, or one axis of a report, and return a verdict on the finding, the measure, and the advice, with options and a prompt. Changes nothing. |
 
 Flow: `spec`, `plan`, `refine` on the plan, `build`, `review`, `refine` on the code, `ship`. `build` makes it work, `review` finds what is wrong, and `refine` makes it better. Run `refine` again when feedback arrives. `run` runs this flow from `scope` to `ship` in one go.
